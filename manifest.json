@@ -1,7 +1,7 @@
 {
   "name": "Dekho",
   "short_name": "Dekho",
-  "description": "Dekho - apna video app. Design preview.",
+  "description": "Dekho - your own video app. Design preview.",
   "id": "/",
   "start_url": "./?source=pwa",
   "scope": "./",
@@ -10,7 +10,7 @@
   "orientation": "portrait",
   "background_color": "#000000",
   "theme_color": "#000000",
-  "lang": "hi",
+  "lang": "en",
   "dir": "ltr",
   "categories": ["entertainment", "video"],
   "icons": [
