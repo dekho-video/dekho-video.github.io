@@ -1,16 +1,23 @@
 // Minimal service worker: enough for Chrome to treat the app as installable,
 // and deliberately conservative so a new build is never hidden by the cache.
-//   icons / manifest -> cache-first (they rarely change, and they must be there
-//                       when Android paints the home-screen icon)
+//   icons / manifest / fonts -> cache-first (they rarely change, and the fonts
+//                       must be there offline so the app keeps its typeface)
 //   everything else  -> network-first with {cache: 'no-store'}, so the page a
 //                       person opens is always the build on the server
-const CACHE = 'dekho-icons-v1';
-const ICONS = ['./icon-192.png', './icon-512.png', './maskable-512.png', './manifest.json'];
+const CACHE = 'dekho-assets-v2';
+const PRECACHE = [
+    './icon-192.png',
+    './icon-512.png',
+    './maskable-512.png',
+    './manifest.json',
+    './fonts/figtree-latin.woff2',
+    './fonts/noto-devanagari.woff2'
+];
 
 self.addEventListener('install', (event) => {
     event.waitUntil((async () => {
         const cache = await caches.open(CACHE);
-        await Promise.all(ICONS.map((url) => cache.add(url).catch(() => {})));
+        await Promise.all(PRECACHE.map((url) => cache.add(url).catch(() => {})));
         await self.skipWaiting();
     })());
 });
@@ -30,9 +37,9 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
 
-    const isIcon = /\.(png|jpe?g|webp|svg|ico)$/i.test(url.pathname) || url.pathname.endsWith('/manifest.json');
+    const isAsset = /\.(png|jpe?g|webp|svg|ico|woff2?)$/i.test(url.pathname) || url.pathname.endsWith('/manifest.json');
 
-    if (isIcon) {
+    if (isAsset) {
         event.respondWith((async () => {
             const hit = await caches.match(request);
             if (hit) return hit;
