@@ -1,17 +1,16 @@
 // Minimal service worker: enough for Chrome to treat the app as installable,
 // and deliberately conservative so a new build is never hidden by the cache.
-//   icons / manifest / fonts -> cache-first (they rarely change, and the fonts
-//                       must be there offline so the app keeps its typeface)
-//   everything else  -> network-first with {cache: 'no-store'}, so the page a
-//                       person opens is always the build on the server
-const CACHE = 'dekho-assets-v2';
+//   icons / manifest / fonts -> cache-first, precached at install
+//   page (navigation)       -> network-first, with the shell kept in the cache
+//                              so the app opens with no connection at all
+const CACHE = 'dekho-assets-v3';
+const SHELL = ['./', './index.html'];
 const PRECACHE = [
-    './icon-192.png',
-    './icon-512.png',
-    './maskable-512.png',
-    './manifest.json',
-    './fonts/figtree-latin.woff2',
-    './fonts/noto-devanagari.woff2'
+    './icon-192.png', './icon-512.png', './maskable-512.png', './manifest.json',
+    // Self-hosted fonts: cached at install so the installed app keeps its type
+    // face with no network at all.
+    './fonts/figtree-latin.woff2', './fonts/noto-devanagari.woff2',
+    ...SHELL,
 ];
 
 self.addEventListener('install', (event) => {
@@ -30,12 +29,39 @@ self.addEventListener('activate', (event) => {
     })());
 });
 
+async function shell() {
+    const cache = await caches.open(CACHE);
+    return (await cache.match('./index.html')) || (await cache.match('./')) || (await caches.match('./index.html')) || (await caches.match('./'));
+}
+
 self.addEventListener('fetch', (event) => {
     const request = event.request;
     if (request.method !== 'GET') return;
 
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
+
+    // The page itself: always try the network first so a new build wins, then
+    // fall back to the shell we kept at install time.
+    if (request.mode === 'navigate') {
+        event.respondWith((async () => {
+            try {
+                const fresh = await fetch(request, { cache: 'no-store' });
+                if (fresh && fresh.ok) {
+                    const copy = fresh.clone();
+                    const cache = await caches.open(CACHE);
+                    cache.put('./index.html', copy.clone()).catch(() => {});
+                    cache.put('./', copy).catch(() => {});
+                }
+                return fresh;
+            } catch (e) {
+                const cached = await shell();
+                if (cached) return cached;
+                throw e;
+            }
+        })());
+        return;
+    }
 
     const isAsset = /\.(png|jpe?g|webp|svg|ico|woff2?)$/i.test(url.pathname) || url.pathname.endsWith('/manifest.json');
 
@@ -59,8 +85,8 @@ self.addEventListener('fetch', (event) => {
         } catch (e) {
             const hit = await caches.match(request);
             if (hit) return hit;
-            const shell = await caches.match('./index.html');
-            if (shell) return shell;
+            const cached = await shell();
+            if (cached) return cached;
             throw e;
         }
     })());
