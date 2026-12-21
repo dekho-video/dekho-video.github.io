@@ -1,0 +1,577 @@
+/* Preview additions: channel settings + analytics. Same tokens as the app. */
+
+/* ---------- You page action rows ---------- */
+.dk-action-list { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; }
+.dk-action-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); color: var(--ink); text-align: left; cursor: pointer; transition: background-color .2s ease, transform .12s ease; }
+.dk-action-row:active { transform: scale(.99); background: var(--bg-3); }
+.dk-action-icon { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--bg-3); color: var(--ink); }
+.dk-action-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dk-action-title { font-size: 14.5px; font-weight: 650; }
+.dk-action-sub { font-size: 12px; color: var(--ink-3); }
+.dk-action-chev { flex: 0 0 auto; color: var(--ink-3); transform: rotate(180deg); display: grid; place-items: center; }
+
+/* ---------- Shared screen frame ---------- */
+.dk-edit, .dk-an { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--bg); }
+.dk-edit-top { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 10px; border-bottom: 1px solid var(--line); }
+.dk-edit-back { width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--ink); cursor: pointer; }
+.dk-edit-back:active { background: var(--bg-3); }
+.dk-edit-title { flex: 1; font-size: 15.5px; font-weight: 650; letter-spacing: -.01em; }
+.dk-edit-spacer { width: 38px; flex: 0 0 auto; }
+.dk-edit-body, .dk-an-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 16px 24px; scrollbar-width: none; }
+.dk-edit-body::-webkit-scrollbar, .dk-an-body::-webkit-scrollbar { display: none; }
+
+/* ---------- Channel edit ---------- */
+.dk-edit-intro { margin: 0 0 16px; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
+.dk-media { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-3); color: var(--ink-3); font: inherit; cursor: pointer; overflow: hidden; -webkit-tap-highlight-color: transparent; transition: background-color .18s ease, border-color .18s ease; }
+.dk-media-banner { aspect-ratio: 16 / 9; height: auto; border-style: dashed; }
+.dk-media-banner.is-set { border-style: solid; }
+.dk-media:active { background: var(--bg-2); }
+.dk-media-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.dk-media-label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.dk-media-chip { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 8px; background: rgba(0, 0, 0, .62); color: #fff; font-size: 11.5px; font-weight: 600; }
+
+.dk-avatar-row { display: flex; align-items: flex-start; gap: 14px; margin: 18px 0 0; }
+.dk-avatar-pick { display: flex; flex-direction: column; align-items: center; gap: 7px; flex: 0 0 auto; padding: 0; border: 0; background: none; color: var(--ink-3); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dk-avatar-wrap { position: relative; display: inline-grid; place-items: center; }
+.dk-avatar-circle { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; border: 1px dashed var(--line); background: var(--bg-3); color: var(--ink-3); }
+.dk-avatar-circle.is-set { border-style: solid; border-color: transparent; }
+.dk-avatar-pick:active .dk-avatar-circle { background: var(--bg-2); }
+.dk-avatar-label { font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+.dk-media-badge { position: absolute; right: -3px; bottom: -3px; width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--bg); border: 2px solid var(--bg); }
+
+.dk-edit-group { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
+.dk-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.dk-field-row { display: flex; gap: 10px; }
+.dk-field-row .dk-field { flex: 1; }
+.dk-field-label { display: flex; align-items: baseline; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ink-2); letter-spacing: .01em; }
+.dk-req { color: #ff5c7a; }
+.dk-field-counter { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--ink-3); }
+.dk-input { width: 100%; box-sizing: border-box; height: 46px; padding: 0 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-3); color: var(--ink); font: inherit; font-size: 14.5px; outline: none; transition: border-color .18s ease, box-shadow .18s ease; }
+.dk-input::placeholder { color: var(--ink-3); }
+.dk-input:focus { border-color: rgba(255, 61, 90, .75); box-shadow: 0 0 0 3px rgba(255, 61, 90, .14); }
+.dk-textarea { height: auto; min-height: 96px; padding: 12px 13px; line-height: 1.5; resize: vertical; }
+.dk-select { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 18px) 20px, calc(100% - 13px) 20px; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 34px; }
+.dk-select option { background: var(--bg-2); color: var(--ink); }
+.dk-input-prefix { display: flex; align-items: center; gap: 2px; height: 46px; padding-left: 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-3); transition: border-color .18s ease, box-shadow .18s ease; }
+.dk-input-prefix:focus-within { border-color: rgba(255, 61, 90, .75); box-shadow: 0 0 0 3px rgba(255, 61, 90, .14); }
+.dk-input-prefix span { color: var(--ink-3); font-size: 14.5px; }
+.dk-input-prefix .dk-input { border: 0; background: transparent; box-shadow: none; padding-left: 2px; height: 44px; }
+.dk-field-hint { font-size: 11px; color: var(--ink-3); line-height: 1.4; }
+.dk-field-error { font-size: 11.5px; color: #ff6b81; line-height: 1.4; }
+.dk-field.has-error .dk-input, .dk-field.has-error .dk-input-prefix { border-color: rgba(255, 107, 129, .8); }
+
+.dk-segmented { display: flex; gap: 6px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-3); }
+.dk-seg { flex: 1; height: 38px; border: 0; border-radius: 9px; background: none; color: var(--ink-2); font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+.dk-seg.is-on { background: var(--ink); color: var(--bg); }
+
+.dk-edit-foot { flex: 0 0 auto; display: flex; gap: 10px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--bg); }
+.dk-btn-primary, .dk-btn-ghost { height: 46px; padding: 0 18px; border-radius: 12px; font-size: 14px; font-weight: 650; cursor: pointer; transition: transform .12s ease, background-color .2s ease; }
+.dk-btn-primary { flex: 1.4; border: 0; background: var(--ink); color: var(--bg); }
+.dk-btn-primary:active { transform: scale(.985); }
+.dk-btn-ghost { flex: 1; border: 1px solid var(--line); background: var(--bg-3); color: var(--ink); }
+.dk-btn-ghost:active { transform: scale(.985); }
+.dk-btn-ghost.is-wide { flex: 1; }
+
+.dk-toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 10px 16px; border-radius: 11px; background: var(--bg-3); border: 1px solid var(--line); color: var(--ink); font-size: 12.5px; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); z-index: 80; animation: dkToast .22s ease both; }
+@keyframes dkToast { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ---------- Analytics ---------- */
+.dk-range { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-3); }
+.dk-range-btn { flex: 1; height: 36px; border: 0; border-radius: 9px; background: none; color: var(--ink-2); font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+.dk-range-btn.is-on { background: var(--ink); color: var(--bg); }
+.dk-an-sub { margin: 12px 0 12px; font-size: 12px; color: var(--ink-3); }
+.dk-an-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dk-an-card { display: flex; flex-direction: column; gap: 3px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); }
+.dk-an-label { font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
+.dk-an-value { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.dk-an-unit { font-size: 12px; font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
+.dk-an-delta { font-size: 10.5px; font-weight: 600; }
+.dk-an-delta.is-up, .dk-an-trend.is-up { color: #2ecc71; }
+.dk-an-delta.is-down, .dk-an-trend.is-down { color: #ff6b81; }
+
+.dk-an-block { margin-top: 22px; }
+.dk-an-block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.dk-an-block-head .dk-h2 { margin: 0; }
+.dk-an-block-meta { font-size: 11.5px; color: var(--ink-3); }
+.dk-chart { display: flex; align-items: flex-end; gap: 4px; height: 124px; padding: 10px 10px 0; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); }
+.dk-bar { flex: 1; border-radius: 4px 4px 2px 2px; background: linear-gradient(180deg, #ff9d3d, #ff3d5a); opacity: .92; transition: height .3s ease; }
+.dk-chart-axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 10.5px; color: var(--ink-3); }
+
+.dk-an-list { display: flex; flex-direction: column; gap: 6px; }
+.dk-an-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 1px solid transparent; border-radius: 12px; background: none; color: var(--ink); text-align: left; cursor: pointer; transition: background-color .18s ease; }
+.dk-an-row:active { background: var(--bg-3); }
+.dk-an-rank { flex: 0 0 14px; font-size: 11.5px; font-weight: 700; color: var(--ink-3); }
+.dk-an-thumb { flex: 0 0 auto; width: 52px; height: 30px; border-radius: 7px; }
+.dk-an-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dk-an-row-title { font-size: 12.5px; font-weight: 600; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.dk-an-row-meta { font-size: 11px; color: var(--ink-3); }
+.dk-an-trend { flex: 0 0 auto; font-size: 11px; font-weight: 700; }
+.dk-an-rows { display: flex; flex-direction: column; gap: 2px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); }
+.dk-an-line { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; font-size: 13px; color: var(--ink-2); border-bottom: 1px solid var(--line); }
+.dk-an-line:last-child { border-bottom: 0; }
+.dk-an-line b { color: var(--ink); font-weight: 650; }
+.dk-an-line.is-total { color: var(--ink); font-weight: 600; }
+
+/* ---------- Settings ---------- */
+.dk-set-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 56px 18px 0; }
+.dk-set-empty-icon { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--bg-3); color: var(--ink-3); }
+.dk-set-empty-title { font-size: 15px; font-weight: 650; color: var(--ink); }
+.dk-set-empty-text { font-size: 12.5px; line-height: 1.55; color: var(--ink-3); max-width: 30ch; }
+
+/* ---------- Compliance build ---------- */
+.dk-lang { display: flex; flex: 0 0 auto; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg-3); }
+.dk-lang-btn { border: 0; background: none; color: var(--ink-3); font: inherit; font-size: 11.5px; font-weight: 650; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+.dk-lang-btn.is-on { background: var(--ink); color: var(--bg); }
+
+.dk-set-h { margin: 22px 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+.dk-set-h:first-child { margin-top: 4px; }
+.dk-set-chev { flex: 0 0 auto; color: var(--ink-3); transform: rotate(180deg); display: grid; place-items: center; }
+.dk-set-info { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--bg-2); }
+.dk-info-row { display: flex; align-items: baseline; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.dk-info-row:last-child { border-bottom: 0; }
+.dk-info-title { flex: 1; min-width: 0; font-size: 13px; color: var(--ink-2); }
+.dk-info-value { flex: 0 0 auto; max-width: 55%; text-align: right; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.dk-set-foot { margin: 22px 0 6px; font-size: 11.5px; line-height: 1.55; color: var(--ink-3); }
+
+.dk-legal-meta { margin: 0 0 14px; font-size: 11.5px; color: var(--ink-3); }
+.dk-legal-body { display: flex; flex-direction: column; }
+.dk-legal-line { margin: 0 0 9px; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); white-space: pre-wrap; }
+.dk-legal-gap { height: 6px; }
+.dk-ph { display: inline-block; padding: 1px 6px; margin: 0 1px; border-radius: 6px; background: var(--bg-3); border: 1px dashed var(--line); font-size: .92em; font-weight: 600; color: var(--ink-2); }
+.dk-link { color: #ff5c7a; text-decoration: none; font-weight: 600; }
+
+.dk-done { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 22px 0; }
+.dk-done-mark { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(61, 220, 151, .14); color: #3ddc97; }
+.dk-done-title { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink); }
+
+.dk-officer { margin-top: 20px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); }
+.dk-officer-h { margin: 0 0 8px; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.dk-officer-row { display: flex; gap: 12px; justify-content: space-between; padding: 6px 0; font-size: 12.5px; color: var(--ink-2); border-bottom: 1px solid var(--line); }
+.dk-officer-row:last-child { border-bottom: 0; }
+.dk-bullets { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+.dk-mt { margin-top: 16px; }
+
+.dk-switch-list { display: flex; flex-direction: column; gap: 10px; }
+.dk-switch-row { display: flex; align-items: center; gap: 12px; padding: 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); }
+.dk-switch-lines { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.dk-switch-title { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.dk-switch-sub { font-size: 11.5px; line-height: 1.4; color: var(--ink-3); }
+.dk-switch { flex: 0 0 auto; width: 46px; height: 27px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-3); position: relative; cursor: pointer; padding: 0; transition: background-color .2s ease, border-color .2s ease; }
+.dk-switch-knob { position: absolute; top: 3px; left: 3px; width: 19px; height: 19px; border-radius: 50%; background: var(--ink-3); transition: transform .2s ease, background-color .2s ease; }
+.dk-switch.is-on { background: #3ddc97; border-color: #3ddc97; }
+.dk-switch.is-on .dk-switch-knob { transform: translateX(19px); background: #06281a; }
+
+.dk-row-btns { display: flex; gap: 10px; margin-top: 18px; }
+.dk-ok { color: #3ddc97; }
+.dk-block-row { display: flex; align-items: center; gap: 12px; padding: 12px 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); }
+.dk-block-lines { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.dk-block-name { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.dk-block-at { font-size: 11px; color: var(--ink-3); }
+.dk-btn-sm { height: 34px; padding: 0 12px; font-size: 12.5px; }
+
+.dk-keep { margin: 16px 0; padding: 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); }
+.dk-keep-h { margin: 0 0 8px; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.dk-check { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); cursor: pointer; }
+.dk-check input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: #ff3d5a; flex: 0 0 auto; }
+.dk-btn-danger { height: 46px; border: 0; border-radius: 12px; background: #e8324b; color: #fff; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+.dk-btn-danger:disabled { opacity: .45; cursor: not-allowed; }
+.dk-btn-primary.is-wide, .dk-btn-ghost.is-wide, .dk-btn-danger.is-wide { flex: 1; }
+
+.dk-choice-list { display: flex; flex-direction: column; gap: 8px; }
+.dk-choice { display: flex; align-items: center; gap: 10px; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); color: var(--ink); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
+.dk-choice.is-on { border-color: rgba(255, 61, 90, .8); background: rgba(255, 61, 90, .08); }
+.dk-choice-dot { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%; border: 1.6px solid var(--ink-3); }
+.dk-choice.is-on .dk-choice-dot { border-color: #ff3d5a; background: radial-gradient(circle, #ff3d5a 0 45%, transparent 46%); }
+.dk-choice-text { flex: 1; min-width: 0; }
+
+.dk-warn { padding: 13px; border: 1px solid rgba(255, 138, 61, .45); border-radius: 14px; background: rgba(255, 138, 61, .08); }
+.dk-warn-title { margin: 0 0 6px; font-size: 12.5px; font-weight: 700; color: #ff9d3d; }
+.dk-warn-text { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
+
+.dk-gate { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--bg); }
+.dk-gate-lang { position: absolute; top: 14px; right: 14px; }
+.dk-gate-card { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg-2); }
+.dk-gate-mark { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--bg-3); color: #ff3d5a; }
+.dk-gate-title { margin: 4px 0 0; font-size: 19px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+.dk-gate-body { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+.dk-gate-q { margin: 6px 0 4px; font-size: 14px; font-weight: 650; color: var(--ink); }
+.dk-gate-note { margin: 0; font-size: 12px; line-height: 1.55; color: var(--ink-3); }
+
+.dk-ai-badge { position: absolute; top: 8px; left: 8px; z-index: 2; padding: 2px 7px; border-radius: 6px; background: rgba(0, 0, 0, .66); color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; }
+.dk-ai-badge.is-short { top: 6px; right: 6px; left: auto; }
+.dk-ai-chip { position: absolute; left: 10px; bottom: 26px; z-index: 2; padding: 4px 9px; border-radius: 7px; background: rgba(0, 0, 0, .7); color: #fff; font-size: 11px; font-weight: 600; }
+.dk-ai-chip.is-short { left: 10px; bottom: 96px; }
+.dk-ai-row { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 0; font-size: 12px; color: var(--ink-3); }
+.dk-ai-row span:last-child { color: var(--ink-2); font-weight: 600; }
+.dk-thumb, .dk-short-card, .dk-player { position: relative; }
+
+.dk-sheet-wrap { position: absolute; inset: 0; z-index: 45; display: flex; align-items: flex-end; background: rgba(0, 0, 0, .55); }
+.dk-sheet { width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 8px 12px calc(14px + env(safe-area-inset-bottom, 0px)); border-radius: 18px 18px 0 0; background: var(--bg-2); border-top: 1px solid var(--line); }
+.dk-sheet-grip { width: 38px; height: 4px; border-radius: 999px; background: var(--line); margin: 4px auto 10px; }
+.dk-sheet-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 10px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.dk-sheet-item:active { background: var(--bg-3); }
+.dk-sheet-item.is-cancel { justify-content: center; margin-top: 6px; color: var(--ink-3); font-size: 13px; border-top: 1px solid var(--line); border-radius: 0; }
+
+.dk-snack { position: absolute; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 50; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #1f1f22; color: #fff; box-shadow: 0 10px 26px rgba(0, 0, 0, .45); }
+.dk-snack-text { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.45; }
+.dk-snack-btn { flex: 0 0 auto; border: 0; background: none; color: #ff8095; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 4px 2px; }
+
+.dk-foot-links { margin: 22px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+.dk-foot-title { display: block; margin-bottom: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+.dk-foot-row { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.dk-foot-link { border: 0; background: none; padding: 0; color: var(--ink-3); font: inherit; font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.dk-foot-link.is-strong { color: var(--ink); font-weight: 650; }
+.dk-edit-body > .dk-btn-primary, .dk-edit-body > .dk-btn-ghost, .dk-edit-body > .dk-btn-danger { width: 100%; }
+.dk-lang-head { padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
+.dk-lang-opt { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
+.dk-lang-opt:last-of-type { border-bottom: 0; }
+.dk-lang-dot { flex: 0 0 auto; width: 17px; height: 17px; border-radius: 50%; border: 1.6px solid var(--ink-3); }
+.dk-lang-opt.is-on .dk-lang-dot { border-color: #ff3d5a; background: radial-gradient(circle, #ff3d5a 0 45%, transparent 46%); }
+.dk-lang-name { flex: 1; font-weight: 600; }
+.dk-lang-native { font-size: 12.5px; color: var(--ink-3); }
+.dk-lang-note { margin: 0; padding: 11px 14px 13px; font-size: 11.5px; line-height: 1.5; color: var(--ink-3); border-top: 1px solid var(--line); }
+
+/* Subscriber counts are exact, so the channel meta line can need a second line
+   on a narrow phone instead of being cut off with an ellipsis. */
+.dk-chan .dk-chan-meta { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.45; }
+
+/* Saved list rows: open on the left, remove on the right */
+.dk-saved-row { display: flex; align-items: center; gap: 10px; }
+.dk-saved-open { flex: 1; min-width: 0; }
+
+/* Contrast pass: muted text was too light to read on the white theme and a
+   little too dim on the two dark ones. */
+.dk { --ink-3: #a0a0ab; }
+.dk[data-theme="default"] { --ink-3: #a3a3ad; }
+.dk[data-theme="white"] { --ink-3: #6b6b74; }
+
+/* Delete is a destructive action: darker red so the white label clears 4.5:1 */
+.dk-btn-danger { background: #c41f36; }
+
+/* The Shorts player mark was almost invisible; give it a little more weight,
+   and more still on the light theme. */
+.dk-short-icon { color: rgba(255, 255, 255, .34); }
+.dk[data-theme="white"] .dk-short-icon { color: rgba(255, 255, 255, .5); }
+/* The Shorts player is full-bleed video in every theme, so its own chrome is
+   always light-on-video, never theme-coloured. */
+.dk[data-theme="white"] .dk-shorts-count { color: #fff; }
+.dk-shorts .dk-shorts-count, .dk-shorts .dk-short-chan-name, .dk-shorts .dk-short-title { color: #fff; }
+.dk-shorts > .dk-note { color: rgba(255, 255, 255, .75); }
+
+/* ---------- Shorts action rail ----------
+   The rail sits where the arrows used to, over the video, as a proper Shorts
+   rail: a round disc with the count or label under it, one column on the right.
+   Moving between shorts is swipe-only now, so nothing here may swallow a
+   vertical gesture: the swipe lives on the player and a gesture suppresses the
+   tap it started on. */
+.dk-rail { position: absolute; right: 8px; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+.dk-rail-btn { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 56px; padding: 0; border: 0; background: none; color: #fff; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.dk-rail-disc { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .13); background: rgba(0, 0, 0, .42); color: #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, .26); transition: background-color .18s ease, color .18s ease, transform .14s ease; }
+.dk-rail-btn:active .dk-rail-disc { transform: scale(.92); }
+.dk-rail-num { font-size: 11px; font-weight: 650; line-height: 1; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); letter-spacing: -.01em; }
+.dk-rail-btn.is-on .dk-rail-disc { background: #fff; border-color: #fff; color: #0b0b0c; }
+
+/* Sheets the rail opens: comments and share. They stay inside the shell, sit
+   above the pill, and scroll their own body. */
+.dk-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px 6px 6px; }
+.dk-sheet-title { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+.dk-sheet-x { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: none; color: var(--ink-3); cursor: pointer; }
+.dk-sheet-x:active { background: var(--bg-3); }
+.dk-sheet-tall { max-height: 78%; }
+.dk-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0 2px 4px; }
+
+/* ---------- upload screen ---------- */
+.dk-hidden-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.dk-upload-lead { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.dk-dropzone { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 34px 18px; border: 1.5px dashed var(--line); border-radius: 16px; background: var(--bg-2); color: var(--ink); cursor: pointer; transition: border-color .2s ease, background-color .2s ease; }
+.dk-dropzone:hover, .dk-dropzone:focus-visible { border-color: var(--ink-3); }
+.dk-dropzone-icon { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: var(--bg-3); color: var(--ink-2); }
+.dk-dropzone-title { font-size: 15px; font-weight: 650; }
+.dk-dropzone-sub { font-size: 12px; color: var(--ink-3); }
+.dk-upload-rules { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+.dk-upload-rules-h { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+.dk-form-error { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(196, 31, 54, .12); color: #ff8095; font-size: 12.5px; line-height: 1.45; }
+.dk[data-theme="white"] .dk-form-error { color: #a8142a; }
+.dk-upload-preview { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }
+.dk-upload-thumb { width: 132px; height: 74px; object-fit: cover; border-radius: 10px; background: var(--bg-3); }
+.dk-upload-thumb.is-empty { display: grid; place-items: center; font-size: 11px; color: var(--ink-3); text-align: center; padding: 6px; }
+.dk-upload-preview-lines { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.dk-upload-file { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dk-upload-meta { font-size: 11.5px; color: var(--ink-3); }
+.dk-counter { margin: 4px 0 14px; font-size: 11px; color: var(--ink-3); text-align: right; }
+.dk-counter.is-over { color: #ff6b81; }
+.dk-input.dk-textarea { height: auto; padding: 10px 12px; resize: vertical; line-height: 1.45; }
+.dk-chips.is-wrap { flex-wrap: wrap; overflow: visible; padding-bottom: 4px; }
+.dk-choice-note { display: block; margin-top: 2px; font-size: 11.5px; color: var(--ink-3); font-weight: 400; }
+.dk-choice-main { font-weight: 600; }
+.dk-choice-list.is-row { display: flex; flex-direction: row; gap: 8px; }
+.dk-choice-list.is-row .dk-choice { flex: 1; text-align: center; }
+.dk-progress-bar { height: 8px; border-radius: 999px; background: var(--bg-3); overflow: hidden; margin: 14px 0 8px; }
+.dk-progress-bar .dk-progress-fill { display: block; height: 100%; background: linear-gradient(90deg, #ff3d5a, #ff9d3d); transition: width .15s linear; }
+.dk-progress-text { margin: 0 0 16px; font-size: 12.5px; color: var(--ink-2); }
+.dk-upload-done { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 26px 0 10px; text-align: center; }
+.dk-upload-done-mark { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: rgba(61, 220, 151, .16); color: #3ddc97; }
+.dk-upload-done-h { margin: 6px 0 0; font-size: 16px; font-weight: 700; }
+.dk-upload-done-b { margin: 0; font-size: 13px; color: var(--ink-2); }
+
+/* ---------- player ---------- */
+.dk-video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.dk-player-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+.dk-player-note { position: absolute; left: 12px; right: 12px; bottom: 12px; font-size: 11.5px; line-height: 1.4; color: rgba(255, 255, 255, .85); text-align: center; }
+.dk-seek { flex: 1; min-width: 40px; height: 4px; accent-color: #ff3d5a; }
+.dk-speed-item { border: 0; background: none; color: #eaeaef; font: inherit; font-size: 12.5px; text-align: left; padding: 7px 10px; border-radius: 7px; cursor: pointer; }
+.dk-speed-item.is-on { background: rgba(255, 255, 255, .1); font-weight: 650; }
+
+/* ---------- video page extras ---------- */
+.dk-actions.is-wrap { flex-wrap: wrap; }
+.dk-chan-row.is-tappable { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.dk-sort { display: flex; gap: 6px; }
+.dk-sort-btn { height: 28px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink-2); font: inherit; font-size: 12px; cursor: pointer; }
+.dk-sort-btn.is-on { background: var(--ink); color: var(--bg); border-color: transparent; font-weight: 650; }
+.dk-comment-add { margin: 10px 0 16px; }
+.dk-comment-add-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+.dk-comments { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; }
+.dk-comment { display: flex; gap: 10px; }
+.dk-comment.is-reply { margin-top: 12px; }
+.dk-comment-avatar { flex: 0 0 30px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-3); color: var(--ink-2); font-size: 12px; font-weight: 650; }
+.dk-comment-body { min-width: 0; flex: 1; }
+.dk-comment-meta { margin: 0 0 3px; font-size: 11px; color: var(--ink-3); }
+.dk-comment-text { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
+.dk-comment-actions { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+.dk-comment-like { display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; color: var(--ink-3); font: inherit; font-size: 11.5px; cursor: pointer; padding: 0; }
+.dk-comment-like.is-on { color: #ff3d5a; }
+.dk-replies { margin-top: 4px; padding-left: 4px; border-left: 2px solid var(--line); }
+.dk-toggle { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--ink-2); cursor: pointer; }
+.dk-toggle input { accent-color: #ff3d5a; }
+.dk-thumb-art { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.dk-next-thumb-art { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background-size: cover; background-position: center; }
+
+/* ---------- channel page ---------- */
+.dk-channel-page { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.dk-channel-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 28px; scrollbar-width: none; }
+.dk-channel-scroll::-webkit-scrollbar { display: none; }
+.dk-banner { aspect-ratio: 16 / 9; height: auto; margin: 0 -16px 0; background-size: cover; background-position: center; }
+.dk-channel-head { display: flex; align-items: center; gap: 12px; margin-top: -28px; }
+.dk-channel-avatar { flex: 0 0 68px; width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 700; color: #fff; border: 3px solid var(--bg); }
+.dk-channel-id { min-width: 0; padding-top: 26px; }
+.dk-channel-name { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.dk-channel-meta { margin: 3px 0 0; font-size: 11.5px; color: var(--ink-3); }
+.dk-channel-actions { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; }
+.dk-tabs { display: flex; gap: 4px; margin: 12px 0 14px; border-bottom: 1px solid var(--line); }
+.dk-tab { flex: 1; height: 38px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink-3); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.dk-tab.is-on { color: var(--ink); border-bottom-color: var(--ink); }
+.dk-featured { margin-bottom: 18px; }
+.dk-featured-thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; padding: 0; border-radius: 14px; overflow: hidden; background: var(--bg-3); cursor: pointer; }
+.dk-featured-thumb .dk-thumb-art { background-size: cover; background-position: center; }
+.dk-featured-tag { margin: 8px 0 2px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #ff3d5a; }
+.dk-featured-title { display: block; border: 0; background: none; padding: 0; color: var(--ink); font: inherit; font-size: 14.5px; font-weight: 650; line-height: 1.35; text-align: left; cursor: pointer; }
+.dk-about { padding-bottom: 20px; }
+.dk-about-text { margin: 0 0 16px; font-size: 13px; line-height: 1.55; color: var(--ink-2); white-space: pre-wrap; }
+.dk-about-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.dk-about-list li { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; color: var(--ink-2); }
+.dk-about-list b { color: var(--ink); font-weight: 650; }
+.dk-avatar-btn { border: 0; background: none; padding: 0; cursor: pointer; display: inline-flex; }
+.dk-chan-open { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 0; cursor: pointer; }
+
+/* Fullscreen player: fill the screen, keep controls reachable, stay correct even
+   when the browser refuses the landscape lock. */
+.dk-player-warn { position: absolute; left: 12px; bottom: 52px; margin: 0; padding: 6px 10px; border-radius: 8px; background: rgba(0, 0, 0, .7); color: #ffd0d7; font-size: 11.5px; }
+.dk-player.is-placeholder { position: relative; inset: auto; width: 100%; aspect-ratio: 16 / 9; border-radius: 0; }
+.dk-player-note { max-width: calc(100% - 24px); overflow-wrap: anywhere; }
+/* Controls have to fit on a 360px phone: the volume slider and the speed label
+   give way before the seek bar does. */
+.dk-seek { flex: 1 1 40px; }
+.dk-detail .dk-chan-meta { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.4; }
+/* The channel avatar sits over the banner, so it has to paint above it. */
+.dk-banner { position: relative; z-index: 0; }
+.dk-channel-head { position: relative; z-index: 2; }
+.dk-channel-avatar { position: relative; z-index: 3; box-shadow: 0 0 0 3px var(--bg); }
+
+/* Channel name next to a card avatar is plain text that happens to be tappable:
+   strip the button chrome so it reads exactly like the label it replaced. */
+button.dk-card-channel { border: 0; background: none; padding: 0; margin: 0; font: inherit; font-size: 12.5px; font-weight: 400; color: var(--ink-2); text-align: left; max-width: 100%; cursor: pointer; }
+button.dk-card-channel:hover { color: var(--ink); }
+
+/* Action rows: Save sits on its own line under the main actions. */
+.dk-actions.is-secondary { margin-top: 8px; }
+.dk-an-note { font-size: 11px; color: var(--ink-3); }
+/* The comment submit is a compact button, still comfortably tappable. */
+.dk-comment-add-row .dk-btn-primary { min-height: 40px; height: 40px; padding: 0 18px; flex: 0 0 auto; }
+.dk-an-reactions { display: flex; gap: 14px; margin-top: 3px; font-size: 11px; color: var(--ink-3); }
+.dk-an-reactions b { color: var(--ink-2); font-weight: 650; }
+
+/* ---------- vertical rhythm: one action row, no dead bands ---------- */
+/* Like, Share, Save and Comment share one row at every width: equal widths,
+   40px tall, short labels so four of them still fit a 360px phone. */
+.dk-actions { gap: 6px; margin-bottom: 12px; }
+.dk-actions .dk-action { flex: 1 1 0; min-width: 0; height: 40px; padding: 0 2px; gap: 3px; font-size: 11.5px; justify-content: center; white-space: nowrap; }
+.dk-actions .dk-action svg { flex: 0 0 auto; }
+.dk-actions .dk-action span { overflow: hidden; text-overflow: ellipsis; }
+/* Below 340px the labels go and the four icons carry the row. */
+@media (max-width: 340px) {
+  .dk-actions .dk-action .dk-action-lbl { display: none; }
+  .dk-actions .dk-action { gap: 0; }
+}
+.dk-h1 { margin: 10px 0 5px; }
+.dk-detail-meta { margin: 0 0 10px; }
+.dk-chan-row { padding: 10px; }
+.dk-desc { margin-top: 10px; padding: 11px 12px; }
+
+/* ---------- watch page description ----------
+   A card like the rest of the app: the lede on two lines, "…more" at the end of
+   it, and the rest opening in place. The height is animated with the grid-rows
+   trick, so nothing is measured, the card grows from where it is, and the page
+   under it never jumps. */
+.dk-desc { border-radius: 16px; }
+.dk-desc-lede { margin: 0; font-size: 13px; line-height: 1.55; color: var(--ink); }
+.dk-desc-more { display: inline; padding: 0 0 0 3px; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.dk-desc-more:active { opacity: .6; }
+.dk-desc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s cubic-bezier(.2, .8, .25, 1); }
+.dk-desc-body.is-open { grid-template-rows: 1fr; }
+.dk-desc-inner { overflow: hidden; min-height: 0; }
+.dk-desc-para { margin: 10px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+.dk-desc-stamp { display: flex; gap: 10px; margin: 7px 0 0; font-size: 12.5px; line-height: 1.5; }
+.dk-desc-time { flex: 0 0 auto; min-width: 46px; color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.dk-desc-stamp-lbl { color: var(--ink-2); }
+.dk-desc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 13px 0 0; }
+.dk-desc-tag { padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-3); color: var(--ink-2); font-size: 11.5px; font-weight: 600; }
+.dk-desc-less { margin: 13px 0 1px; }
+.dk-section-head { margin: 14px 0 8px; }
+/* The composer is one compact row: the field grows, the button sits with it. */
+/* The composer is one row: the field gives way, the button never does. min-width
+   on both stops a long word or a textarea's intrinsic width from pushing the
+   button past the right edge. */
+.dk-comment-add { display: flex; align-items: flex-end; gap: 8px; margin: 8px 0 12px; min-width: 0; }
+.dk-comment-add .dk-textarea { flex: 1 1 0; min-width: 0; width: 100%; min-height: 44px; padding: 10px 12px; resize: none; }
+.dk-comment-add-row { margin: 0; flex: 0 0 auto; min-width: 0; }
+.dk-comment-add-row .dk-btn-primary { flex: 0 0 auto; white-space: nowrap; }
+.dk-comments { gap: 14px; margin-bottom: 14px; }
+/* Channel header: same tightening, without crowding the avatar row. */
+.dk-channel-actions { margin: 10px 0 4px; }
+.dk-channel-actions .dk-btn-ghost { flex: 0 0 auto; }
+.dk-tabs { margin: 8px 0 10px; }
+.dk-featured { margin-bottom: 12px; }
+.dk-channel-id { padding-top: 22px; }
+/* Upload screen: shorter dropzone, tighter rule block. */
+.dk-upload-lead { margin: 0 0 10px; }
+.dk-dropzone { padding: 26px 18px; gap: 7px; }
+.dk-upload-rules { margin-top: 18px; padding-top: 14px; }
+.dk-upload-preview { margin-bottom: 14px; }
+.dk-counter { margin: 4px 0 10px; }
+
+/* ---------- creator profile ---------- */
+.dk-cr-stats { display: flex; gap: 8px; margin: 12px 0 0; }
+.dk-cr-stat { flex: 1 1 0; min-width: 0; padding: 9px 6px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--line); text-align: center; }
+.dk-cr-stat b { display: block; font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.dk-cr-stat span { display: block; margin-top: 1px; font-size: 10.5px; color: var(--ink-3); }
+.dk-cr-videos-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+.dk-cr-upload { height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg-3); color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.dk-cr-composer { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 12px; }
+.dk-cr-composer .dk-textarea { flex: 1 1 auto; min-height: 44px; padding: 10px 12px; resize: none; }
+.dk-posts { display: flex; flex-direction: column; gap: 10px; }
+.dk-post { padding: 11px 12px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--line); }
+.dk-post-head { display: flex; align-items: center; gap: 8px; }
+.dk-post-avatar { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; }
+.dk-post-name { font-size: 12.5px; font-weight: 650; }
+.dk-post-time { margin-left: auto; font-size: 11px; color: var(--ink-3); }
+.dk-post-text { margin: 7px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
+.dk-post-foot { display: flex; justify-content: flex-end; margin-top: 4px; }
+.dk-post-del { border: 0; background: none; color: var(--ink-3); font: inherit; font-size: 11.5px; padding: 6px 2px; cursor: pointer; }
+.dk-post-del:hover { color: var(--ink); }
+
+/* Creator video grid: two columns so every upload is visible without a long scroll. */
+.dk-cr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; }
+.dk-cr-grid .dk-card-title { font-size: 12.5px; line-height: 1.32; }
+.dk-cr-grid .dk-card-stats { font-size: 10.5px; }
+.dk-cr-publish { white-space: nowrap; padding: 0 12px; }
+.dk-post-head { flex-wrap: nowrap; }
+.dk-post-time { margin-left: auto; }
+.dk-post-del { margin-left: 8px; padding: 4px 0 4px 4px; }
+
+/* Composer inside the channel page: the textarea needs the app's own surface. */
+.dk-cr-composer .dk-textarea { background: var(--bg-3); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 13px; }
+.dk-cr-composer .dk-textarea::placeholder { color: var(--ink-3); }
+.dk-channel-page .dk-cr-stats { margin: 10px 0 0; }
+.dk-channel-page .dk-channel-actions { margin-top: 10px; }
+.dk-cr-composer .dk-textarea:focus { outline: none; border-color: rgba(255, 61, 90, .75); box-shadow: 0 0 0 3px rgba(255, 61, 90, .14); }
+
+/* ---------- notifications ---------- */
+.dk-iconbtn.is-bell { position: relative; }
+.dk-bell-dot { position: absolute; top: 7px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: #ff3d5a; box-shadow: 0 0 0 2px var(--bg); }
+.dk-notif-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 10px; }
+.dk-notif-count { font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.dk-notif-btns { display: flex; gap: 6px; }
+.dk-notif-list { display: flex; flex-direction: column; gap: 8px; }
+.dk-notif-row { position: relative; display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 11px 26px 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-2); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.dk-notif-row.is-unread { background: var(--bg-3); border-color: rgba(255, 61, 90, .38); }
+.dk-notif-av { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff; letter-spacing: -.02em; }
+.dk-notif-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dk-notif-title { font-size: 13px; font-weight: 650; line-height: 1.35; }
+.dk-notif-detail { font-size: 12px; color: var(--ink-2); line-height: 1.4; }
+.dk-notif-when { margin-top: 2px; font-size: 11px; color: var(--ink-3); }
+.dk-notif-dot { position: absolute; top: 13px; right: 11px; width: 8px; height: 8px; border-radius: 50%; background: #ff3d5a; }
+.dk-notif-btns .dk-btn-ghost { white-space: nowrap; font-size: 11.5px; padding: 0 10px; height: 30px; }
+.dk-notif-bar { gap: 10px; }
+.dk-notif-count { white-space: nowrap; }
+
+/* ---------- enlarged profile photo ---------- */
+.dk-avview { font-family: var(--ds-font-text, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif); position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: rgba(0, 0, 0, .965); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: dkAvIn .2s ease both; touch-action: none; overscroll-behavior: contain; }
+.dk-avview-img { border-radius: 50%; display: grid; place-items: center; font-size: 44px; font-weight: 700; letter-spacing: -.02em; color: #fff; background-size: cover; background-position: center; box-shadow: 0 18px 60px rgba(0, 0, 0, .55); transform: translate(var(--ax, 0px), var(--ay, 0px)) scale(var(--as, 1)); transition: transform .34s cubic-bezier(.2, .8, .25, 1); will-change: transform; }
+.dk-avview-img.is-in { transform: translate(0, 0) scale(1); }
+@keyframes dkAvIn { from { opacity: 0; } to { opacity: 1; } }
+.dk-avview-close { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(255, 255, 255, .14); color: #fff; cursor: pointer; }
+.dk-avview-close:active { background: rgba(255, 255, 255, .24); }
+/* The prototype never scales: panning still works, pinch and double tap do not. */
+html, body { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
+
+/* Compact upload entry on the You tab: half the weight of the old row, with the
+   plus that used to sit in the top bar. */
+.dk-you-cards { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 1fr; gap: 8px; margin-top: 12px; }
+.dk-you-cards .dk-stat { grid-column: span 2; }
+.dk-you-box { grid-column: span 3; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 12px 10px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--line); color: var(--ink); font: inherit; text-align: center; cursor: pointer; transition: background-color .2s ease, transform .12s ease; }
+.dk-you-box:active { transform: scale(.99); background: var(--bg-3); }
+.dk-you-ico { display: grid; place-items: center; color: var(--ink-3); }
+.dk-you-ico--up { color: #ff3d5a; }
+.dk-you-ico--up svg { stroke-width: 2.6; }
+.dk-you-lbl { font-size: 11px; font-weight: 600; color: var(--ink-2); line-height: 1.25; }
+
+/* ---------- watch page: the video is the top of the screen ----------
+   Full-bleed, 16:9, no card and no black band: the picture starts at y=0 and
+   every control floats on it. Chrome is one set that fades as a whole; the way
+   out and the menu never fade. */
+.dk-main.is-watch { padding: 0; }
+.dk-detail.dk-watch { padding: 0; }
+.dk-watch-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+.dk-watch-stage .dk-player { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+.dk-watch-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+.dk-watch-stage .dk-player-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+.dk-watch-stage .dk-player-note { position: absolute; left: 16px; right: 16px; bottom: 44px; font-size: 11.5px; line-height: 1.45; color: rgba(255, 255, 255, .9); text-align: center; }
+.dk-scrim-top { position: absolute; top: 0; left: 0; right: 0; height: 64px; background: linear-gradient(rgba(0, 0, 0, .45), rgba(0, 0, 0, 0)); pointer-events: none; z-index: 2; }
+.dk-scrim-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 104px; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .66)); pointer-events: none; z-index: 2; animation: dkFade .18s ease both; }
+.dk-watch-top { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dk-watch-top-right { display: flex; align-items: center; gap: 8px; }
+/* One frosted circle for every control, light on the picture in every theme. */
+.dk-fab { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .32); color: #fff; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); cursor: pointer; transition: transform .14s ease, background-color .18s ease, box-shadow .18s ease, opacity .18s ease; }
+.dk-fab:active { transform: scale(.94); background: rgba(255, 61, 90, .3); box-shadow: 0 0 0 1px rgba(255, 61, 90, .45), 0 6px 18px rgba(255, 61, 90, .22); }
+.dk-fab:disabled { opacity: .45; cursor: default; }
+.dk-fab.is-on { background: rgba(255, 61, 90, .18); box-shadow: inset 0 0 0 1px rgba(255, 61, 90, .5); }
+.dk-fab-sm { width: 34px; height: 34px; }
+.dk-fab-lg { width: 44px; height: 44px; }
+.dk-fab-xl { width: 58px; height: 58px; background: rgba(0, 0, 0, .4); }
+.dk-watch-center { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 26px; pointer-events: none; animation: dkFade .18s ease both; }
+.dk-watch-center .dk-fab { pointer-events: auto; }
+.dk-watch-bottom { position: absolute; left: 12px; right: 12px; bottom: 8px; z-index: 5; display: flex; align-items: center; gap: 8px; color: #fff; animation: dkFade .18s ease both; }
+.dk-watch-time { flex: 0 0 auto; font-size: 11.5px; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .92); }
+.dk-watch-bottom .dk-seek { flex: 1 1 auto; min-width: 40px; }
+.dk-watch-sheet { position: absolute; right: 12px; top: 60px; z-index: 6; width: 198px; padding: 12px; border-radius: 14px; background: rgba(16, 16, 18, .92); border: 1px solid rgba(255, 255, 255, .12); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #fff; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); animation: dkFade .16s ease both; }
+.dk-watch-sheet-h { margin: 0 0 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: rgba(255, 255, 255, .6); }
+.dk-speed-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.dk-speed-row .dk-speed-item { flex: 1 1 auto; text-align: center; padding: 7px 8px; border-radius: 8px; background: rgba(255, 255, 255, .07); }
+.dk-speed-row .dk-speed-item.is-on { background: rgba(255, 61, 90, .3); box-shadow: inset 0 0 0 1px rgba(255, 61, 90, .45); }
+.dk-speed-row .dk-speed-item:disabled { opacity: .4; cursor: default; }
+.dk-watch-sheet-note { margin: 10px 0 0; font-size: 11px; line-height: 1.45; color: rgba(255, 255, 255, .62); }
+.dk-watch-body { padding: 16px 16px 4px; }
+.dk-watch-body .dk-h1 { margin-top: 0; }
+.dk-watch-stage:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; display: flex; align-items: center; justify-content: center; background: #000; }
+.dk-watch-stage:fullscreen .dk-watch-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.dk-watch-stage:fullscreen .dk-watch-bottom { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
