@@ -1,0 +1,19 @@
+# Build output
+dist/
+out/
+*.html
+
+# Dependencies
+node_modules/
+
+# Local test harness and its copies
+serve/
+*.zip
+*.log
+.DS_Store
+
+# Every one-off browser test script, except the three build scripts
+/*.mjs
+!/fonts.mjs
+!/inline-pv8.mjs
+!/inline-root-v10.mjs
