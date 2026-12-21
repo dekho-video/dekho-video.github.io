@@ -3,7 +3,7 @@
 //   icons / manifest / fonts -> cache-first, precached at install
 //   page (navigation)       -> network-first, with the shell kept in the cache
 //                              so the app opens with no connection at all
-const CACHE = 'dekho-assets-v7';
+const CACHE = 'dekho-assets-v11';
 const SHELL = ['./', './index.html'];
 const PRECACHE = [
     './icon-192.png', './icon-512.png', './maskable-512.png', './manifest.json',
