@@ -1,31 +1,37 @@
-# Dekho Video - TypeScript source
+# Dekho Video - source and build
 
 The source that produces the single-file builds. Everything here is the
-project as it stands; the only added file is this README. One unused
-asset (an old src/photos/preview.png) was left out to keep the zip small.
+project as it stands. One unused asset (an old src/photos/preview.png)
+is not included.
 
 ## What is here
 - entry.tsx            mounts React, imports the styles, sets --dk-vh
 - shim.tsx             small stand-in for the Files kit, used by the build
 - src/                 screens, data, storage, legal text, styles
 - fonts.mjs            turns fonts/*.woff2 into inlined @font-face CSS
-- inline-pv8.mjs       step 2: JS + CSS + fonts + clip -> preview HTML
-- inline-root-v10.mjs  same, plus manifest and service worker, root build
+- inline-pv8.mjs       build step 2: makes the preview page
+- inline-root-v10.mjs  build step 2: makes the installable root page
 - fonts/               the two font files the build actually uses
-
-## What is not here
-node_modules, dist/, the built HTML files, the browser test scripts.
+- package.json         pinned dependencies and the build scripts
+- package-lock.json    the exact tree that built the live file
+- tsconfig.json        the type check settings
+- src/config.example.ts  empty placeholders, not imported by the build
 
 ## Build
-1. npm i react react-dom esbuild
-2. npx esbuild entry.tsx --bundle --minify --format=iife \
-     --target=es2020 --jsx=automatic \
-     --alias:@instinct/files=./shim.tsx --outfile=dist/app.js
-3. node inline-pv8.mjs
-4. node inline-root-v10.mjs
+1. npm ci
+2. npm run build:preview    writes out/preview/index.html
+3. npm run build:root       writes out/index.html
 
-Step 2 writes dist/app.js and dist/app.css, which both inline scripts
-read. Each script writes to an absolute /downloads/ path; change that to
-./out/ on a normal machine.
+npm run build on its own writes dist/app.js and dist/app.css, which the
+two inline scripts read. npm run typecheck runs the TypeScript check.
 
-There is no package.json in the original project, and none is added here.
+## Pinned on purpose
+react 18.3.1, react-dom 18.3.1, esbuild 0.28.2, typescript 5.9.3.
+Those are the versions that built the live file. Do not loosen them
+without rebuilding and comparing the output.
+
+## One deliberate detail
+esbuild marks the bundle "use strict" because the source is ESM. The
+shipped file has always run without that prefix, so both inline scripts
+strip it, which keeps the output byte-identical to the live file. The
+comment above that line in each script explains it.

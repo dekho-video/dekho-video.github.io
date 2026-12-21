@@ -4,7 +4,12 @@ import { cssInline } from './fonts.mjs';
 // is still a one-file change.
 const APP_NAME = /APP_NAME = '([^']+)'/.exec(fs.readFileSync('src/brand.ts', 'utf8'))[1];
 const css = fs.readFileSync('dist/app.css', 'utf8');
-const js = fs.readFileSync('dist/app.js', 'utf8');
+// esbuild marks the bundle "use strict" because the source is ESM. The
+// shipped file has always run without that prefix, so it is stripped here to
+// keep the build byte-identical to the live file. Delete this line to adopt
+// strict mode deliberately, which changes the output by 13 bytes.
+const jsRaw = fs.readFileSync('dist/app.js', 'utf8');
+const js = jsRaw.replace(/^"use strict";/, '');
 const fonts = cssInline('fonts');
 const html = `<!doctype html>
 <html lang="en" data-dk="amoled" data-dk-fullbleed>
@@ -64,5 +69,6 @@ ${js}
 </body>
 </html>
 `;
-fs.writeFileSync('/downloads/dekho-preview8.html', html);
+fs.mkdirSync('out/preview', { recursive: true });
+fs.writeFileSync('out/preview/index.html', html);
 console.log('preview7 bytes', Buffer.byteLength(html), '| fonts css', Buffer.byteLength(fonts));

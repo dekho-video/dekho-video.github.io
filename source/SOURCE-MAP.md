@@ -1,15 +1,19 @@
 # Source map
 
 Every file in this package, its job in one line, and whether it is
-already in the GitHub repository today. The repository currently holds
-built output only, so almost everything here is new.
+already in the GitHub repository today. The repository holds built
+output only, so almost everything here is new.
 
 ## Root
 
-.gitignore              Keeps node_modules, dist, test scripts, built HTML out. NEW
-README-BUILD.md         The exact build commands, in order.                    NEW
+.gitignore              Keeps node_modules, dist, out, test scripts, built HTML out. NEW
+README-BUILD.md         The build commands, using the npm scripts.             NEW
+BUILD-FIXES.md          What changed in the build system, before and after.    NEW
 INTEGRATION.md          Where Firebase and the endpoint attach.                 NEW
 SOURCE-MAP.md           This file.                                              NEW
+package.json            Pinned dependencies and the four npm scripts.           NEW
+package-lock.json       The exact dependency tree that built the live file.     NEW
+tsconfig.json           Type check settings, strict, with the kit path mapped.  NEW
 entry.tsx               Mounts React, imports both style sheets, sets --dk-vh.  NEW
 shim.tsx                Small stand-in for the Files kit used by the build.     NEW
 fonts.mjs               Turns the two font files into inlined font CSS.         NEW
@@ -41,6 +45,7 @@ sample-video.ts         The 12 second clip, as a data URI.                     N
 style.css               App styles.                                            NEW
 preview.css             Screen styles.                                         NEW
 main.tsx                Unused starter entry, safe to delete.                  NEW
+assets.d.ts             Tells TypeScript that CSS imports exist.               NEW
 config.example.ts       Empty placeholders for the three config values.         NEW
 
 ## Already in the repo, not in this package
