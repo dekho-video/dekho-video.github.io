@@ -2,12 +2,10 @@
    Topper Notes — Screen 3: मेरी लाइब्रेरी / My Library
    Ek hi jagah: unlock-code se jude kharide papers + marketplace se liye
    ya save kiye notes. Group: exam / subject ke hisaab se.
-   Payment abhi band hai, is liye demo files par saaf "डेमो" label hai —
-   koi jhooth nahi. Demo hata do to asli khali state dikhti hai.
+   Koi demo/dummy file nahi — sirf asli items. Khaali ho to saaf empty state.
    ===================================================================== */
 (function(){
   var LIB_KEY   = "topperNotes.library.v1";      /* marketplace se save kiye */
-  var DEMO_KEY  = "topperNotes.libraryDemo.v1";  /* "0" = demo items chhupao */
   var PURCH_KEY = "topperNotes.purchases.v1";    /* unlock code wale papers */
   var SAMPLE    = "jee-physics-sample.html";     /* demo file (asli PDF nahi) */
   var C = null;
@@ -18,18 +16,8 @@
   function esc(s){ return C.esc(String(s == null ? "" : s)); }
   function rd(k, d){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }
   function wr(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
-  function demoOn(){ try { return localStorage.getItem(DEMO_KEY) !== "0"; } catch(e){ return true; } }
-  function setDemo(on){ try { localStorage.setItem(DEMO_KEY, on ? "1" : "0"); } catch(e){} }
 
-  /* demo library — sirf dikhane ke liye, "डेमो" label ke saath */
-  var DEMO = [
-    { key: "demo-d1", pid: "d1", demo: true,
-      title: { hi: "SSC CGL Maths — पूरा कोर्स नोट्स", en: "SSC CGL Maths — full course notes" },
-      subject: "Maths", exam: "SSC CGL", price: 199, pdf: SAMPLE, when: { hi: "24 दिसंबर", en: "24 Dec" } },
-    { key: "demo-d4", pid: "d4", demo: true,
-      title: { hi: "JEE Physics फॉर्मूला बुक", en: "JEE Physics formula book" },
-      subject: "Physics", exam: "JEE Main", price: 0, pdf: SAMPLE, when: { hi: "26 दिसंबर", en: "26 Dec" } }
-  ];
+  var DEMO = [];   /* koi demo file nahi */
 
   function paperTitle(p){ return cEn() ? (p.en || p.name) : p.name; }
 
@@ -64,13 +52,7 @@
     });
 
     /* 3. demo items — jo pehle se saved hai wo dobara nahi */
-    if (demoOn()) DEMO.forEach(function(d){
-      if (d.pid && seen["pid:" + d.pid]) return;
-      if (seen[d.key]) return;
-      if (seen["t:" + (d.title.hi || d.title.en || "")]) return;
-      seen[d.key] = 1;
-      out.push(d);
-    });
+
 
     return out;
   }
@@ -97,7 +79,7 @@
     if (it.subject) sub.push(it.subject);
     if (it.price === 0) sub.push(L("फ्री", "Free"));
     else if (it.price) sub.push("₹" + it.price);
-    if (it.demo) sub.push(L("डेमो", "Demo"));
+    /* koi demo label nahi — sab asli */
     return '<div class="lib-row">'
       + '<div class="lib-ic">' + C.I.doc + '</div>'
       + '<div class="lib-mid"><div class="lib-t">' + esc(title) + '</div>'
@@ -114,7 +96,7 @@
         + '<b>' + esc(L("अभी कुछ नहीं खरीदा", "Nothing bought yet")) + '</b>'
         + '<span>' + esc(L("जो नोट्स खरीदोगे या फ्री सैंपल सेव करोगे, वो यहीं दिखेंगे।", "Notes you buy or free samples you save will show up here.")) + '</span>'
         + '<a class="btn btn-accent" href="#/explore">' + esc(L("मार्केटप्लेस देखो", "Open marketplace")) + '</a>'
-        + (demoOn() ? "" : '<button class="lib-link" data-lib-demo="on">' + esc(L("डेमो दिखाओ", "Show demo")) + '</button>')
+        + ''
         + '</div>';
     }
     var order = [], map = {};
@@ -140,8 +122,6 @@
       +   '<a class="crumb" href="#/mine">' + ctx.I.back + ' ' + esc(ctx.t("mine")) + '</a>'
       +   '<h1 class="ptitle">' + esc(L("मेरी लाइब्रेरी", "My Library")) + '</h1>'
       +   '<div class="pmeta">' + esc(L("खरीदी और सेव की फाइलें — exam और subject के हिसाब से", "Files you bought and saved — grouped by exam and subject")) + '</div>'
-      +   (demoOn() && dcount ? '<div class="lib-note">' + esc(L("डेमो — नीचे " + dcount + " नमूना फाइल" + (dcount > 1 ? "ें" : "") + " हैं, असली खरीद नहीं हुई।", "Demo — " + dcount + " sample file" + (dcount > 1 ? "s" : "") + " below; nothing was actually bought."))
-            + ' <button class="lib-link" data-lib-demo="off">' + esc(L("डेमो हटाओ", "Hide demo")) + '</button></div>' : "")
       +   '<div style="height:14px"></div>'
       +   body()
       +   '<div style="height:16px"></div>'
@@ -191,13 +171,6 @@
     page(ctx);
     return true;
   }
-
-  document.addEventListener("click", function(e){
-    var b = e.target.closest ? e.target.closest("[data-lib-demo]") : null;
-    if (!b) return;
-    setDemo(b.getAttribute("data-lib-demo") === "on");
-    if (C) page(C);
-  });
 
   window.LIB = { handle: handle, save: save, count: function(){ return items().length; }, DEMO: DEMO };
 })();
