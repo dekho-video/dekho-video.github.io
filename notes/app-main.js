@@ -137,7 +137,7 @@ function isDark(){ return document.documentElement.getAttribute("data-theme") ==
 function head(){ return '<header class="top"><div class="bar">'
   + '<div class="mark">TN</div>'
   + '<div><div class="bname">' + esc(D.brand.name) + '</div><div class="btag">' + esc(t("tag")) + '</div></div>'
-  + '<button class="tbtn" id="theme" aria-label="theme">' + (isDark() ? I.sun : I.moon) + '</button>'
+  + '<button class="tbtn" id="theme" aria-label="' + (isDark() ? 'Switch to light theme' : 'Switch to dark theme') + '">' + (isDark() ? I.sun : I.moon) + '</button>'
   + '</div></header>'; }
 
 function tabs(active){
