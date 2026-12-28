@@ -129,3 +129,2124 @@ window.TOPPER = {
       units: null, answers: null, price: null, code: null, ready: false, line: "Coming soon" }
   ]
 };
+
+/* ---- school boards + universities (28 Dec) ---- */
+window.TOPPER.schoolBoards = [
+ {
+  "id": "cbse",
+  "name": {
+   "hi": "CBSE",
+   "en": "CBSE"
+  },
+  "sub": {
+   "hi": "केंद्रीय बोर्ड · क्लास 5–12",
+   "en": "Central board · Class 5–12"
+  },
+  "classes": [
+   {
+    "id": "c5",
+    "label": {
+     "hi": "क्लास 5",
+     "en": "Class 5"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "English",
+     "Hindi",
+     "Social Science"
+    ]
+   },
+   {
+    "id": "c6",
+    "label": {
+     "hi": "क्लास 6",
+     "en": "Class 6"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "English",
+     "Hindi",
+     "Social Science"
+    ]
+   },
+   {
+    "id": "c7",
+    "label": {
+     "hi": "क्लास 7",
+     "en": "Class 7"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "English",
+     "Hindi",
+     "Social Science"
+    ]
+   },
+   {
+    "id": "c8",
+    "label": {
+     "hi": "क्लास 8",
+     "en": "Class 8"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "English",
+     "Hindi",
+     "Social Science"
+    ]
+   },
+   {
+    "id": "c9",
+    "label": {
+     "hi": "क्लास 9",
+     "en": "Class 9"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi"
+    ]
+   },
+   {
+    "id": "c10",
+    "label": {
+     "hi": "क्लास 10",
+     "en": "Class 10"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi"
+    ]
+   },
+   {
+    "id": "c11",
+    "label": {
+     "hi": "क्लास 11",
+     "en": "Class 11"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c12",
+    "label": {
+     "hi": "क्लास 12",
+     "en": "Class 12"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bseb",
+  "name": {
+   "hi": "बिहार बोर्ड (BSEB)",
+   "en": "Bihar Board (BSEB)"
+  },
+  "sub": {
+   "hi": "मैट्रिक और इंटर · साइंस, कॉमर्स, आर्ट्स",
+   "en": "Matric and Inter · Science, Commerce, Arts"
+  },
+  "classes": [
+   {
+    "id": "c5",
+    "label": {
+     "hi": "क्लास 5",
+     "en": "Class 5"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "English",
+     "Hindi",
+     "Social Science"
+    ]
+   },
+   {
+    "id": "c6",
+    "label": {
+     "hi": "क्लास 6",
+     "en": "Class 6"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "English",
+     "Hindi",
+     "Social Science"
+    ]
+   },
+   {
+    "id": "c7",
+    "label": {
+     "hi": "क्लास 7",
+     "en": "Class 7"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "English",
+     "Hindi",
+     "Social Science"
+    ]
+   },
+   {
+    "id": "c8",
+    "label": {
+     "hi": "क्लास 8",
+     "en": "Class 8"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "English",
+     "Hindi",
+     "Social Science"
+    ]
+   },
+   {
+    "id": "c9",
+    "label": {
+     "hi": "क्लास 9",
+     "en": "Class 9"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi",
+     "Sanskrit"
+    ]
+   },
+   {
+    "id": "c10",
+    "label": {
+     "hi": "मैट्रिक (क्लास 10)",
+     "en": "Matric (Class 10)"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi",
+     "Sanskrit"
+    ]
+   },
+   {
+    "id": "c11",
+    "label": {
+     "hi": "इंटर (क्लास 11)",
+     "en": "Inter (Class 11)"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c12",
+    "label": {
+     "hi": "इंटर (क्लास 12)",
+     "en": "Inter (Class 12)"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "upmsp",
+  "name": {
+   "hi": "UP बोर्ड (UPMSP)",
+   "en": "UP Board (UPMSP)"
+  },
+  "sub": {
+   "hi": "हाईस्कूल और इंटरमीडिएट",
+   "en": "Highschool and Intermediate"
+  },
+  "classes": [
+   {
+    "id": "c5",
+    "label": {
+     "hi": "क्लास 5",
+     "en": "Class 5"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "English",
+     "Hindi",
+     "Social Science"
+    ]
+   },
+   {
+    "id": "c6",
+    "label": {
+     "hi": "क्लास 6",
+     "en": "Class 6"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "English",
+     "Hindi",
+     "Social Science"
+    ]
+   },
+   {
+    "id": "c7",
+    "label": {
+     "hi": "क्लास 7",
+     "en": "Class 7"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "English",
+     "Hindi",
+     "Social Science"
+    ]
+   },
+   {
+    "id": "c8",
+    "label": {
+     "hi": "क्लास 8",
+     "en": "Class 8"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "English",
+     "Hindi",
+     "Social Science"
+    ]
+   },
+   {
+    "id": "c9",
+    "label": {
+     "hi": "क्लास 9",
+     "en": "Class 9"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi",
+     "Sanskrit"
+    ]
+   },
+   {
+    "id": "c10",
+    "label": {
+     "hi": "हाईस्कूल (क्लास 10)",
+     "en": "Highschool (Class 10)"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi",
+     "Sanskrit"
+    ]
+   },
+   {
+    "id": "c11",
+    "label": {
+     "hi": "इंटरमीडिएट (क्लास 11)",
+     "en": "Intermediate (Class 11)"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c12",
+    "label": {
+     "hi": "इंटरमीडिएट (क्लास 12)",
+     "en": "Intermediate (Class 12)"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "icse",
+  "name": {
+   "hi": "ICSE / ISC (CISCE)",
+   "en": "ICSE / ISC (CISCE)"
+  },
+  "sub": {
+   "hi": "क्लास 9–12",
+   "en": "Class 9–12"
+  },
+  "classes": [
+   {
+    "id": "c9",
+    "label": {
+     "hi": "क्लास 9",
+     "en": "Class 9"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi"
+    ]
+   },
+   {
+    "id": "c10",
+    "label": {
+     "hi": "क्लास 10",
+     "en": "Class 10"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi"
+    ]
+   },
+   {
+    "id": "c11",
+    "label": {
+     "hi": "क्लास 11",
+     "en": "Class 11"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c12",
+    "label": {
+     "hi": "क्लास 12",
+     "en": "Class 12"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rbse",
+  "name": {
+   "hi": "RBSE (राजस्थान)",
+   "en": "RBSE (Rajasthan)"
+  },
+  "sub": {
+   "hi": "क्लास 9–12",
+   "en": "Class 9–12"
+  },
+  "classes": [
+   {
+    "id": "c9",
+    "label": {
+     "hi": "क्लास 9",
+     "en": "Class 9"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi"
+    ]
+   },
+   {
+    "id": "c10",
+    "label": {
+     "hi": "क्लास 10",
+     "en": "Class 10"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi"
+    ]
+   },
+   {
+    "id": "c11",
+    "label": {
+     "hi": "क्लास 11",
+     "en": "Class 11"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c12",
+    "label": {
+     "hi": "क्लास 12",
+     "en": "Class 12"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mpbse",
+  "name": {
+   "hi": "MPBSE (मध्य प्रदेश)",
+   "en": "MPBSE (Madhya Pradesh)"
+  },
+  "sub": {
+   "hi": "क्लास 9–12",
+   "en": "Class 9–12"
+  },
+  "classes": [
+   {
+    "id": "c9",
+    "label": {
+     "hi": "क्लास 9",
+     "en": "Class 9"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi"
+    ]
+   },
+   {
+    "id": "c10",
+    "label": {
+     "hi": "क्लास 10",
+     "en": "Class 10"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi"
+    ]
+   },
+   {
+    "id": "c11",
+    "label": {
+     "hi": "क्लास 11",
+     "en": "Class 11"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c12",
+    "label": {
+     "hi": "क्लास 12",
+     "en": "Class 12"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bseh",
+  "name": {
+   "hi": "BSEH (हरियाणा)",
+   "en": "BSEH (Haryana)"
+  },
+  "sub": {
+   "hi": "क्लास 9–12",
+   "en": "Class 9–12"
+  },
+  "classes": [
+   {
+    "id": "c9",
+    "label": {
+     "hi": "क्लास 9",
+     "en": "Class 9"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi"
+    ]
+   },
+   {
+    "id": "c10",
+    "label": {
+     "hi": "क्लास 10",
+     "en": "Class 10"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi"
+    ]
+   },
+   {
+    "id": "c11",
+    "label": {
+     "hi": "क्लास 11",
+     "en": "Class 11"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c12",
+    "label": {
+     "hi": "क्लास 12",
+     "en": "Class 12"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pseb",
+  "name": {
+   "hi": "PSEB (पंजाब)",
+   "en": "PSEB (Punjab)"
+  },
+  "sub": {
+   "hi": "क्लास 9–12",
+   "en": "Class 9–12"
+  },
+  "classes": [
+   {
+    "id": "c9",
+    "label": {
+     "hi": "क्लास 9",
+     "en": "Class 9"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi"
+    ]
+   },
+   {
+    "id": "c10",
+    "label": {
+     "hi": "क्लास 10",
+     "en": "Class 10"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi"
+    ]
+   },
+   {
+    "id": "c11",
+    "label": {
+     "hi": "क्लास 11",
+     "en": "Class 11"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c12",
+    "label": {
+     "hi": "क्लास 12",
+     "en": "Class 12"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "jac",
+  "name": {
+   "hi": "JAC (झारखंड)",
+   "en": "JAC (Jharkhand)"
+  },
+  "sub": {
+   "hi": "क्लास 9–12",
+   "en": "Class 9–12"
+  },
+  "classes": [
+   {
+    "id": "c9",
+    "label": {
+     "hi": "क्लास 9",
+     "en": "Class 9"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi"
+    ]
+   },
+   {
+    "id": "c10",
+    "label": {
+     "hi": "क्लास 10",
+     "en": "Class 10"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi"
+    ]
+   },
+   {
+    "id": "c11",
+    "label": {
+     "hi": "क्लास 11",
+     "en": "Class 11"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c12",
+    "label": {
+     "hi": "क्लास 12",
+     "en": "Class 12"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "msbshse",
+  "name": {
+   "hi": "MSBSHSE (महाराष्ट्र)",
+   "en": "MSBSHSE (Maharashtra)"
+  },
+  "sub": {
+   "hi": "क्लास 9–12",
+   "en": "Class 9–12"
+  },
+  "classes": [
+   {
+    "id": "c9",
+    "label": {
+     "hi": "क्लास 9",
+     "en": "Class 9"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi"
+    ]
+   },
+   {
+    "id": "c10",
+    "label": {
+     "hi": "क्लास 10",
+     "en": "Class 10"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi"
+    ]
+   },
+   {
+    "id": "c11",
+    "label": {
+     "hi": "क्लास 11",
+     "en": "Class 11"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c12",
+    "label": {
+     "hi": "क्लास 12",
+     "en": "Class 12"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "wb",
+  "name": {
+   "hi": "WBBSE / WBCHSE (बंगाल)",
+   "en": "WBBSE / WBCHSE (Bengal)"
+  },
+  "sub": {
+   "hi": "क्लास 9–12",
+   "en": "Class 9–12"
+  },
+  "classes": [
+   {
+    "id": "c9",
+    "label": {
+     "hi": "क्लास 9",
+     "en": "Class 9"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi"
+    ]
+   },
+   {
+    "id": "c10",
+    "label": {
+     "hi": "क्लास 10",
+     "en": "Class 10"
+    },
+    "subjects": [
+     "Maths",
+     "Science",
+     "Social Science",
+     "English",
+     "Hindi"
+    ]
+   },
+   {
+    "id": "c11",
+    "label": {
+     "hi": "क्लास 11",
+     "en": "Class 11"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c12",
+    "label": {
+     "hi": "क्लास 12",
+     "en": "Class 12"
+    },
+    "subjects": [],
+    "streams": [
+     {
+      "id": "sci",
+      "label": {
+       "hi": "Science",
+       "en": "Science"
+      },
+      "subjects": [
+       "Physics",
+       "Chemistry",
+       "Maths",
+       "Biology",
+       "English"
+      ]
+     },
+     {
+      "id": "com",
+      "label": {
+       "hi": "Commerce",
+       "en": "Commerce"
+      },
+      "subjects": [
+       "Accountancy",
+       "Business Studies",
+       "Economics",
+       "English",
+       "Hindi"
+      ]
+     },
+     {
+      "id": "art",
+      "label": {
+       "hi": "Arts",
+       "en": "Arts"
+      },
+      "subjects": [
+       "History",
+       "Political Science",
+       "Geography",
+       "Hindi",
+       "English"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+];
+window.TOPPER.universities = [
+ {
+  "id": "du-sol",
+  "name": {
+   "hi": "DU SOL",
+   "en": "DU SOL"
+  },
+  "sub": {
+   "hi": "दिल्ली विश्वविद्यालय · स्कूल ऑफ ओपन लर्निंग",
+   "en": "University of Delhi · School of Open Learning"
+  },
+  "courses": [
+   {
+    "id": "bcom-sem1",
+    "label": {
+     "hi": "B.Com सेमेस्टर 1",
+     "en": "B.Com Semester 1"
+    },
+    "papers": [
+     {
+      "label": {
+       "hi": "बिज़नेस ऑर्गनाइज़ेशन एंड मैनेजमेंट",
+       "en": "Business Organisation & Management"
+      },
+      "ready": true,
+      "route": "#/g/du-sol-bcom-1"
+     },
+     {
+      "label": {
+       "hi": "बिज़नेस लॉज़",
+       "en": "Business Laws"
+      }
+     },
+     {
+      "label": {
+       "hi": "फाइनेंशियल अकाउंटिंग",
+       "en": "Financial Accounting"
+      }
+     },
+     {
+      "label": {
+       "hi": "GE — हिंदी",
+       "en": "GE — Hindi"
+      }
+     },
+     {
+      "label": {
+       "hi": "AEC — भाषा सम्प्रेषण",
+       "en": "AEC — Communication"
+      }
+     },
+     {
+      "label": {
+       "hi": "VAC",
+       "en": "VAC"
+      }
+     },
+     {
+      "label": {
+       "hi": "बेसिक आईटी टूल्स",
+       "en": "Basic IT Tools"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "du",
+  "name": {
+   "hi": "दिल्ली विश्वविद्यालय (रेगुलर)",
+   "en": "University of Delhi (regular)"
+  },
+  "sub": {
+   "hi": "रेगुलर कॉलेज कोर्स",
+   "en": "Regular college courses"
+  },
+  "courses": [
+   {
+    "id": "bcom",
+    "label": {
+     "hi": "B.Com (प्रोग्राम)",
+     "en": "B.Com (Programme)"
+    },
+    "papers": [
+     {
+      "label": {
+       "hi": "सेमेस्टर 1 — सभी पेपर",
+       "en": "Semester 1 — all papers"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ignou",
+  "name": {
+   "hi": "IGNOU",
+   "en": "IGNOU"
+  },
+  "sub": {
+   "hi": "B.A · B.Com · B.Sc",
+   "en": "B.A · B.Com · B.Sc"
+  },
+  "courses": [
+   {
+    "id": "ba",
+    "label": {
+     "hi": "B.A",
+     "en": "B.A"
+    },
+    "papers": [
+     {
+      "label": {
+       "hi": "सेमेस्टर 1",
+       "en": "Semester 1"
+      }
+     }
+    ]
+   },
+   {
+    "id": "bcom",
+    "label": {
+     "hi": "B.Com",
+     "en": "B.Com"
+    },
+    "papers": [
+     {
+      "label": {
+       "hi": "सेमेस्टर 1",
+       "en": "Semester 1"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "patna",
+  "name": {
+   "hi": "पटना यूनिवर्सिटी",
+   "en": "Patna University"
+  },
+  "sub": {
+   "hi": "बिहार",
+   "en": "Bihar"
+  },
+  "courses": [
+   {
+    "id": "bcom",
+    "label": {
+     "hi": "B.Com",
+     "en": "B.Com"
+    },
+    "papers": [
+     {
+      "label": {
+       "hi": "सेमेस्टर 1",
+       "en": "Semester 1"
+      }
+     }
+    ]
+   },
+   {
+    "id": "ba",
+    "label": {
+     "hi": "B.A",
+     "en": "B.A"
+    },
+    "papers": [
+     {
+      "label": {
+       "hi": "सेमेस्टर 1",
+       "en": "Semester 1"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tmbh",
+  "name": {
+   "hi": "TMBU (भागलपुर)",
+   "en": "TMBU (Bhagalpur)"
+  },
+  "sub": {
+   "hi": "बिहार",
+   "en": "Bihar"
+  },
+  "courses": [
+   {
+    "id": "bcom",
+    "label": {
+     "hi": "B.Com",
+     "en": "B.Com"
+    },
+    "papers": [
+     {
+      "label": {
+       "hi": "सेमेस्टर 1",
+       "en": "Semester 1"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lnmu",
+  "name": {
+   "hi": "LNMU (दरभंगा)",
+   "en": "LNMU (Darbhanga)"
+  },
+  "sub": {
+   "hi": "बिहार",
+   "en": "Bihar"
+  },
+  "courses": [
+   {
+    "id": "bcom",
+    "label": {
+     "hi": "B.Com",
+     "en": "B.Com"
+    },
+    "papers": [
+     {
+      "label": {
+       "hi": "सेमेस्टर 1",
+       "en": "Semester 1"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bbmku",
+  "name": {
+   "hi": "BBMKU (धनबाद)",
+   "en": "BBMKU (Dhanbad)"
+  },
+  "sub": {
+   "hi": "बिहार",
+   "en": "Bihar"
+  },
+  "courses": [
+   {
+    "id": "bcom",
+    "label": {
+     "hi": "B.Com",
+     "en": "B.Com"
+    },
+    "papers": [
+     {
+      "label": {
+       "hi": "सेमेस्टर 1",
+       "en": "Semester 1"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vksu",
+  "name": {
+   "hi": "VKSU (आरा)",
+   "en": "VKSU (Ara)"
+  },
+  "sub": {
+   "hi": "बिहार",
+   "en": "Bihar"
+  },
+  "courses": [
+   {
+    "id": "bcom",
+    "label": {
+     "hi": "B.Com",
+     "en": "B.Com"
+    },
+    "papers": [
+     {
+      "label": {
+       "hi": "सेमेस्टर 1",
+       "en": "Semester 1"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "allahabad",
+  "name": {
+   "hi": "इलाहाबाद यूनिवर्सिटी",
+   "en": "University of Allahabad"
+  },
+  "sub": {
+   "hi": "उत्तर प्रदेश",
+   "en": "Uttar Pradesh"
+  },
+  "courses": [
+   {
+    "id": "bcom",
+    "label": {
+     "hi": "B.Com",
+     "en": "B.Com"
+    },
+    "papers": [
+     {
+      "label": {
+       "hi": "सेमेस्टर 1",
+       "en": "Semester 1"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lucknow",
+  "name": {
+   "hi": "लखनऊ यूनिवर्सिटी",
+   "en": "Lucknow University"
+  },
+  "sub": {
+   "hi": "उत्तर प्रदेश",
+   "en": "Uttar Pradesh"
+  },
+  "courses": [
+   {
+    "id": "bcom",
+    "label": {
+     "hi": "B.Com",
+     "en": "B.Com"
+    },
+    "papers": [
+     {
+      "label": {
+       "hi": "सेमेस्टर 1",
+       "en": "Semester 1"
+      }
+     }
+    ]
+   }
+  ]
+ }
+];
