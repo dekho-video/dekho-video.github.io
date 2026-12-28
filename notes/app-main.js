@@ -508,6 +508,11 @@ function mine(){
     +   '<div><div class="bt">' + esc(isEn() ? "My Library" : "मेरी लाइब्रेरी") + (list.length || (window.LIB && window.LIB.count()) ? " (" + (window.LIB ? window.LIB.count() : list.length) + ")" : "") + '</div>'
     +   '<div class="bs">' + esc(isEn() ? "Bought and saved files, by exam" : "खरीदी और सेव की फाइलें, exam के हिसाब से") + '</div></div>'
     +   '<div class="go">' + I.chev + '</div></a>'
+    + '<a class="bcard" href="#/creator" style="margin:0 0 12px">'
+    +   '<div class="ic">' + I.cap + '</div>'
+    +   '<div><div class="bt">' + esc(isEn() ? "Teacher? Sell your notes" : "टीचर हो? अपने नोट्स बेचो") + '</div>'
+    +   '<div class="bs">' + esc(isEn() ? "Upload notes, see your sales" : "नोट्स अपलोड करो, बिक्री देखो") + '</div></div>'
+    +   '<div class="go">' + I.chev + '</div></a>'
     + '<div class="card"><h3>' + esc(t("news")) + '</h3>' + D.news.map(function(n){
         return '<div style="font-size:13px;color:var(--muted);padding:7px 0;border-bottom:1px solid var(--line)">'
           + (n.fresh ? '<span class="badge">' + esc(t("newTag")) + '</span> ' : "") + esc(pick(n.text)) + '</div>';
@@ -545,6 +550,15 @@ function help(){
     + '<div class="card"><h3>' + esc(isEn() ? "Support" : "सहायता") + '</h3>'
     + '<p style="margin:0 0 10px;font-size:13px;color:var(--muted)">' + esc(isEn() ? "Order, payment or PDF problem — support is being set up. The contact option will appear right here." : "ऑर्डर, पेमेंट या PDF की दिक्कत — सहायता चालू हो रही है। संपर्क का तरीका यहीं दिखेगा।") + '</p>'
     + '<p style="margin:0;font-size:12px;color:var(--muted)">' + esc(isEn() ? "Until then nothing is charged on this site: payment is off." : "तब तक इस साइट पर कोई पैसा नहीं कटता: पेमेंट बंद है।") + '</p></div>'
+    + '<div class="card"><h3>' + esc(isEn() ? "More" : "और जानकारी") + '</h3>'
+    + '<a class="hlink" href="privacy.html">' + esc(isEn() ? "Privacy Policy" : "प्राइवेसी पॉलिसी") + '</a>'
+    + '<a class="hlink" href="terms.html">' + esc(isEn() ? "Terms & Conditions" : "नियम और शर्तें") + '</a>'
+    + '<a class="hlink" href="refund.html">' + esc(isEn() ? "Refund Policy" : "रिफंड पॉलिसी") + '</a>'
+    + '<a class="hlink" href="about.html">' + esc(isEn() ? "About Topper Notes" : "Topper Notes के बारे में") + '</a>'
+    + '<a class="hlink" href="contact.html">' + esc(isEn() ? "Contact" : "संपर्क") + '</a>'
+    + '<a class="hlink" href="disclaimer.html">' + esc(isEn() ? "Disclaimer" : "डिस्क्लेमर") + '</a>'
+    + '<a class="hlink" href="#/creator">' + esc(isEn() ? "Teacher — sell your notes" : "टीचर — अपने नोट्स बेचो") + '</a>'
+    + '</div>'
     + '</div>' + foot() + tabs("help");
 }
 
