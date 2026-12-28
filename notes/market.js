@@ -86,7 +86,8 @@
       ".mk-list{padding:12px 18px 130px;display:flex;flex-direction:column;gap:10px}",
       ".mk-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;box-shadow:var(--sh-s)}",
       ".mk-t{font-size:15px;font-weight:700;line-height:1.3;margin:0 0 3px;color:var(--ink)}",
-      ".mk-who{font-size:12px;color:var(--muted);margin:0 0 9px}",
+      ".mk-who{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin:0 0 9px}",
+      ".mk-av{width:22px;height:22px;border-radius:50%;background:var(--soft);border:1px solid var(--soft-line);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800}",
       ".mk-meta{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 11px}",
       ".mk-tag{font-size:10.5px;font-weight:700;letter-spacing:.2px;border-radius:7px;padding:4px 8px;background:var(--soft);color:var(--muted);border:1px solid var(--soft-line)}",
       ".mk-row{display:flex;align-items:center;justify-content:space-between;gap:10px}",
@@ -161,7 +162,7 @@
       : '<div class="mk-price">₹' + p.price + '<small>' + L("एक बार", "one time") + '</small></div>';
     return '<div class="mk-card">'
       + '<div class="mk-t"><a href="#/m/' + esc(p.id) + '">' + esc(title) + '</a></div>'
-      + (p.teacher ? '<div class="mk-who">' + esc(p.teacher) + '</div>' : '')
+      + (p.teacher ? '<div class="mk-who"><span class="mk-av">' + esc(p.teacher.trim().slice(0, 1).toUpperCase()) + '</span>' + esc(p.teacher) + '</div>' : '')
       + (tags.length ? '<div class="mk-meta">' + tags.join("") + '</div>' : '')
       + '<div class="mk-row">' + price
       + '<button class="mk-buy" disabled>' + L("खरीदो — जल्द", "Buy — soon") + '</button>'
