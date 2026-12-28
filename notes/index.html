@@ -34,7 +34,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
   --bg:#F6F7FB; --card:#FFFFFF; --ink:#0E1020; --muted:#6B7280; --line:#ECEEF5;
   --accent:#4F46E5; --soft:#EEF0FF; --soft-line:#DDE0F5;
   --wa-bg:#0E7A42; --wa-fg:#FFFFFF; --bad:#D14343;
-  --sh:0 10px 30px rgba(16,18,32,.06); --sh-s:0 4px 14px rgba(16,18,32,.05);
+  --sh:0 14px 38px rgba(16,18,32,.09); --sh-s:0 6px 18px rgba(16,18,32,.06);
   --r:22px;
 }
 html[data-theme="dark"]{
@@ -64,7 +64,7 @@ html[data-theme="light"] .mark{color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.
 
 .hero{padding:18px 16px 6px}
 .hello{font-size:12.5px;color:var(--muted);letter-spacing:.2px}
-.hero h1{font-size:26px;font-weight:800;margin:4px 0 14px;line-height:1.32}
+.hero h1{font-size:27px;font-weight:800;margin:4px 0 15px;line-height:1.3;letter-spacing:-.5px}
 .search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;
   padding:13px 14px;box-shadow:var(--sh-s)}
 .search svg{flex:0 0 18px;color:var(--muted)}
@@ -82,7 +82,8 @@ html[data-theme="dark"] .mbtn.on{background:#171A21;box-shadow:none}
 
 /* four section cards */
 .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:18px 16px 4px}
-.scard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:15px;box-shadow:var(--sh-s)}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:15px;box-shadow:var(--sh-s);transition:transform .16s ease,box-shadow .16s ease}
+.scard:active{transform:scale(.985);box-shadow:var(--sh)}
 .scard .si{width:38px;height:38px;border-radius:13px;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
 .scard .si svg{width:19px;height:19px}
 .scard .st{font-weight:800;font-size:14.5px;line-height:1.25;letter-spacing:-.2px}
@@ -106,7 +107,8 @@ html[data-theme="light"] .chip.on{color:#fff;box-shadow:0 6px 16px rgba(79,70,22
 .ccard .cs{font-size:10.5px;color:var(--muted);margin-top:2px}
 
 .bcard{display:flex;align-items:center;gap:13px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
-  padding:16px;margin-bottom:10px;box-shadow:var(--sh-s)}
+  padding:16px;margin-bottom:10px;box-shadow:var(--sh-s);transition:transform .16s ease}
+.bcard:active{transform:scale(.985)}
 .bcard .ic{width:46px;height:46px;flex:0 0 46px;border-radius:16px;display:flex;align-items:center;justify-content:center;
   background:var(--soft);color:var(--accent)}
 .bcard .bt{font-weight:800;font-size:15px;line-height:1.3}
@@ -129,7 +131,8 @@ html[data-theme="dark"] .combo{background:linear-gradient(135deg,#241C6B 0%,#373
 .combo .note{font-size:11.5px;opacity:.85;margin-top:8px}
 
 .btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:0;border-radius:16px;
-  padding:15px 16px;font-size:15px;font-weight:800;cursor:pointer;text-align:center;letter-spacing:-.1px}
+  padding:15px 16px;font-size:15px;font-weight:800;cursor:pointer;text-align:center;letter-spacing:-.1px;transition:transform .14s ease,opacity .14s ease}
+.btn:active{transform:scale(.985)}
 .btn svg{flex:0 0 18px}
 .btn-wa{background:var(--wa-bg);color:var(--wa-fg)}
 .btn-ink{background:var(--ink);color:var(--bg)}
