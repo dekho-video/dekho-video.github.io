@@ -159,7 +159,8 @@ function scardHtml(c){
 }
 function sectionCards(){
   var cards = D.sections.map(function(s){
-    return { href: "#/s/" + s.id, icon: SICON[s.id] || "school", t: pick(s.title), s: pick(s.sub) };
+    var href = (s.id === "school") ? "#/b" : (s.id === "grad") ? "#/u" : ("#/s/" + s.id);
+    return { href: href, icon: SICON[s.id] || "school", t: pick(s.title), s: pick(s.sub) };
   });
   var html = cards.map(scardHtml).join("");
   html += scardHtml({ href: "#/mine", icon: "notes", t: t("mine"), s: t("noteMine") });
@@ -211,6 +212,30 @@ function searchItems(){
       });
     }
   });
+  boards().forEach(function(b){
+    out.push({t: pick(b.name), n: pick(b.sub), hash: "#/b/" + b.id});
+    b.classes.forEach(function(c){
+      out.push({t: pick(c.label), n: pick(b.name), hash: "#/b/" + b.id + "/" + c.id});
+      if (c.streams){
+        c.streams.forEach(function(st){
+          out.push({t: pick(st.label), n: pick(b.name) + " · " + pick(c.label), hash: "#/b/" + b.id + "/" + c.id});
+          st.subjects.forEach(function(sub){
+            out.push({t: sub, n: pick(b.name) + " · " + pick(c.label) + " · " + pick(st.label), hash: "#/b/" + b.id + "/" + c.id + "/" + encodeURIComponent(sub)});
+          });
+        });
+      } else {
+        (c.subjects || []).forEach(function(sub){
+          out.push({t: sub, n: pick(b.name) + " · " + pick(c.label), hash: "#/b/" + b.id + "/" + c.id + "/" + encodeURIComponent(sub)});
+        });
+      }
+    });
+  });
+  unis().forEach(function(u){
+    out.push({t: pick(u.name), n: pick(u.sub), hash: "#/u/" + u.id});
+    u.courses.forEach(function(c){
+      out.push({t: pick(c.label), n: pick(u.name), hash: "#/u/" + u.id + "/" + c.id});
+    });
+  });
   D.papers.filter(function(p){ return p.medium === medium; }).forEach(function(p){
     out.push({t: p.name, n: p.en + " · " + (p.ready ? money(p.price) : t("soon")), hash: p.ready ? "#/p/" + p.id : null, wa: "नमस्ते! मुझे " + p.name + " के नोट्स चाहिए।"});
   });
@@ -223,7 +248,11 @@ function doSearch(){
   var term = q.trim().toLowerCase();
   if (!term){ box.style.display = "none"; box.innerHTML = ""; if (body) body.style.display = ""; return; }
   if (body) body.style.display = "none";
-  var hits = searchItems().filter(function(x){ return (x.t + " " + x.n).toLowerCase().indexOf(term) > -1; });
+  var terms = term.split(/\s+/).filter(Boolean);
+  var hits = searchItems().filter(function(x){
+    var hay = (x.t + " " + x.n).toLowerCase().replace(/\./g, "");
+    return terms.every(function(w){ return hay.indexOf(w.replace(/\./g, "")) > -1; });
+  });
   box.style.display = "";
   box.innerHTML = '<div class="sec"><div class="sec-head"><div><h2>' + esc(t("searchH")) + '</h2><div class="sub">' + hits.length + ' ' + esc(t("results")) + '</div></div></div>'
     + (hits.length ? hits.slice(0, 12).map(function(x){
@@ -533,6 +562,131 @@ function mine(){
   inp.addEventListener("keydown", function(e){ if (e.key === "Enter") tryCode(); });
 }
 
+
+/* ---------------- boards + universities (28 Dec) ---------------- */
+function boards(){ return D.schoolBoards || []; }
+function unis(){ return D.universities || []; }
+function boardById(id){ return boards().filter(function(b){ return b.id === id; })[0]; }
+function uniById(id){ return unis().filter(function(u){ return u.id === id; })[0]; }
+
+function listPage(title, sub, items, active){
+  return head() + '<div class="wrap" style="padding-top:16px">'
+    + '<a class="crumb" href="#/">' + I.back + ' ' + esc(t("home")) + '</a>'
+    + '<h1 class="ptitle">' + esc(title) + '</h1><div class="pmeta">' + esc(sub) + '</div>'
+    + items.map(function(x){
+        return '<a class="tile" href="' + x.href + '"><div class="ic">' + (x.icon || I.doc) + '</div>'
+          + '<div style="min-width:0"><div class="lt">' + esc(x.t) + '</div><div class="ls">' + esc(x.s || "") + '</div></div>'
+          + (x.soon ? '<span class="badge soon" style="margin-left:auto">' + esc(t("comingSoon")) + '</span>' : '<div class="go" style="margin-left:auto;color:var(--muted)">' + I.chev + '</div>')
+          + '</a>';
+      }).join("")
+    + '</div>' + foot() + tabs(active || "home");
+}
+
+function boardList(){
+  var items = boards().map(function(b){
+    return { href: "#/b/" + b.id, t: pick(b.name), s: pick(b.sub), icon: I.school };
+  });
+  app.innerHTML = listPage(isEn() ? "School boards" : "स्कूल बोर्ड", isEn() ? "Pick your board, then class and subject" : "बोर्ड चुनो, फिर क्लास और विषय", items, "home");
+}
+
+function boardPage(bid){
+  var b = boardById(bid);
+  if (!b) return boardList();
+  var items = b.classes.map(function(c){
+    var subs = c.streams ? c.streams.reduce(function(n,st){ return n + st.subjects.length; }, 0) : (c.subjects || []).length;
+    return { href: "#/b/" + b.id + "/" + c.id, t: pick(c.label), s: subs + (isEn() ? " subjects" : " विषय"), icon: I.doc };
+  });
+  app.innerHTML = head() + '<div class="wrap" style="padding-top:16px">'
+    + '<a class="crumb" href="#/b">' + I.back + ' ' + esc(isEn() ? "School boards" : "स्कूल बोर्ड") + '</a>'
+    + '<h1 class="ptitle">' + esc(pick(b.name)) + '</h1><div class="pmeta">' + esc(pick(b.sub)) + '</div>'
+    + items.map(function(x){
+        return '<a class="tile" href="' + x.href + '"><div class="ic">' + I.doc + '</div>'
+          + '<div><div class="lt">' + esc(x.t) + '</div><div class="ls">' + esc(x.s) + '</div></div>'
+          + '<div class="go" style="margin-left:auto;color:var(--muted)">' + I.chev + '</div></a>';
+      }).join("")
+    + '</div>' + foot() + tabs("home");
+}
+
+function subjectTile(bid, cid, sub){
+  return '<a class="tile" href="#/b/' + bid + '/' + cid + '/' + encodeURIComponent(sub) + '"><div class="ic">' + I.doc + '</div>'
+    + '<div><div class="lt">' + esc(sub) + '</div><div class="ls">' + esc(t("comingSoon")) + '</div></div>'
+    + '<span class="badge soon" style="margin-left:auto">' + esc(t("soon")) + '</span></a>';
+}
+
+function classPage(bid, cid){
+  var b = boardById(bid); if (!b) return boardList();
+  var c = b.classes.filter(function(x){ return x.id === cid; })[0];
+  if (!c) return boardPage(bid);
+  var html = head() + '<div class="wrap" style="padding-top:16px">'
+    + '<a class="crumb" href="#/b/' + b.id + '">' + I.back + ' ' + esc(pick(b.name)) + '</a>'
+    + '<h1 class="ptitle">' + esc(pick(c.label)) + '</h1>'
+    + '<div class="pmeta">' + esc(pick(b.name)) + ' · ' + esc(isEn() ? "notes coming soon" : "नोट्स जल्द") + '</div>';
+  if (c.streams){
+    c.streams.forEach(function(st){
+      html += '<div class="subhead">' + esc(pick(st.label)) + '</div>';
+      html += st.subjects.map(function(sub){ return subjectTile(b.id, c.id, sub); }).join("");
+    });
+  } else {
+    html += (c.subjects || []).map(function(sub){ return subjectTile(b.id, c.id, sub); }).join("");
+  }
+  html += '</div>' + foot() + tabs("home");
+  app.innerHTML = html;
+}
+
+function subjectPage(bid, cid, subName){
+  var b = boardById(bid); if (!b) return boardList();
+  var c = b.classes.filter(function(x){ return x.id === cid; })[0];
+  var label = decodeURIComponent(subName || "");
+  app.innerHTML = head() + '<div class="wrap" style="padding-top:16px">'
+    + '<a class="crumb" href="#/b/' + bid + '/' + cid + '">' + I.back + ' ' + esc(c ? pick(c.label) : "") + '</a>'
+    + '<h1 class="ptitle">' + esc(label) + '</h1>'
+    + '<div class="pmeta">' + esc((b ? pick(b.name) : "") + (c ? " · " + pick(c.label) : "")) + '</div>'
+    + '<div class="card"><h3>' + esc(t("comingSoon")) + '</h3>'
+    + '<p style="margin:0;font-size:13px;color:var(--muted)">' + esc(isEn() ? "Notes for this subject are being written. They will appear here." : "इस विषय के नोट्स बन रहे हैं। तैयार होते ही यहीं दिखेंगे।") + '</p></div>'
+    + '<a class="btn btn-soft" href="#/b/' + bid + '/' + cid + '">' + esc(isEn() ? "Back to subjects" : "विषय पर वापस") + '</a>'
+    + '</div>' + foot() + tabs("home");
+}
+
+function uniList(){
+  var items = unis().map(function(u){ return { href: "#/u/" + u.id, t: pick(u.name), s: pick(u.sub), icon: I.cap }; });
+  app.innerHTML = listPage(isEn() ? "University / College" : "यूनिवर्सिटी / कॉलेज", isEn() ? "Pick your university, then course and papers" : "यूनिवर्सिटी चुनो, फिर कोर्स और पेपर", items, "home");
+}
+
+function uniPage(uid){
+  var u = uniById(uid); if (!u) return uniList();
+  var items = u.courses.map(function(c){ return { href: "#/u/" + u.id + "/" + c.id, t: pick(c.label), s: c.papers.length + (isEn() ? " papers" : " पेपर"), icon: I.doc }; });
+  app.innerHTML = head() + '<div class="wrap" style="padding-top:16px">'
+    + '<a class="crumb" href="#/u">' + I.back + ' ' + esc(isEn() ? "University / College" : "यूनिवर्सिटी / कॉलेज") + '</a>'
+    + '<h1 class="ptitle">' + esc(pick(u.name)) + '</h1><div class="pmeta">' + esc(pick(u.sub)) + '</div>'
+    + items.map(function(x){
+        return '<a class="tile" href="' + x.href + '"><div class="ic">' + I.doc + '</div>'
+          + '<div><div class="lt">' + esc(x.t) + '</div><div class="ls">' + esc(x.s) + '</div></div>'
+          + '<div class="go" style="margin-left:auto;color:var(--muted)">' + I.chev + '</div></a>';
+      }).join("")
+    + '</div>' + foot() + tabs("home");
+}
+
+function coursePage(uid, cid){
+  var u = uniById(uid); if (!u) return uniList();
+  var c = u.courses.filter(function(x){ return x.id === cid; })[0];
+  if (!c) return uniPage(uid);
+  var html = head() + '<div class="wrap" style="padding-top:16px">'
+    + '<a class="crumb" href="#/u/' + u.id + '">' + I.back + ' ' + esc(pick(u.name)) + '</a>'
+    + '<h1 class="ptitle">' + esc(pick(c.label)) + '</h1><div class="pmeta">' + esc(pick(u.name)) + '</div>';
+  html += c.papers.map(function(pp){
+    if (pp.ready && pp.route){
+      return '<a class="tile" href="' + pp.route + '"><div class="ic">' + I.doc + '</div>'
+        + '<div><div class="lt">' + esc(pick(pp.label)) + '</div><div class="ls">' + esc(isEn() ? "ready now" : "अभी तैयार") + '</div></div>'
+        + '<span class="badge" style="margin-left:auto">' + esc(t("ready")) + '</span></a>';
+    }
+    return '<div class="tile"><div class="ic">' + I.doc + '</div>'
+      + '<div><div class="lt">' + esc(pick(pp.label)) + '</div><div class="ls">' + esc(t("comingSoon")) + '</div></div>'
+      + '<span class="badge soon" style="margin-left:auto">' + esc(t("soon")) + '</span></div>';
+  }).join("");
+  html += '</div>' + foot() + tabs("home");
+  app.innerHTML = html;
+}
+
 function help(){
   app.innerHTML = head() + '<div class="wrap" style="padding-top:16px"><h1 class="ptitle">' + esc(t("help")) + '</h1>'
     + '<div class="pmeta">' + esc(t("helpSub")) + '</div>'
@@ -571,6 +725,8 @@ function route(){
   document.body.classList.toggle("paypage", isPay);
   window.scrollTo(0, 0);
   if (p[0] === "medium" && p[1]) { setMedium((p[1] === "english" || p[1] === "en") ? "en" : "hi"); return home(); }
+  if (p[0] === "b") { if (!p[1]) return boardList(); if (p[3]) return subjectPage(p[1], p[2], p[3]); if (p[2]) return classPage(p[1], p[2]); return boardPage(p[1]); }
+  if (p[0] === "u") { if (!p[1]) return uniList(); if (p[2]) return coursePage(p[1], p[2]); return uniPage(p[1]); }
   if (p[0] === "s" && p[1]) return sectionPage(p[1]);
   if (p[0] === "p" && p[1]){
     var pa = paper(p[1]);
