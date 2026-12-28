@@ -220,6 +220,8 @@ html[data-theme="light"] .codebox button{color:#fff}
 <div id="app"></div>
 <script src="qr.js"></script>
 <script src="data.js"></script>
+<script src="market-config.js"></script>
+<script src="market.js"></script>
 <script>
 (function(){
 var D = window.TOPPER;
@@ -365,15 +367,18 @@ function foot(){ return '<div class="foot">' + esc(t("foot1")) + '<br>' + esc(t(
 
 var SICON = { school: "school", grad: "cap", comp: "target" };
 
+function scardHtml(c){
+  return '<a class="scard" href="' + c.href + '"><div class="si">' + I[c.icon] + '</div>'
+    + '<div class="st">' + esc(c.t) + '</div><div class="ss">' + esc(c.s) + '</div></a>';
+}
 function sectionCards(){
   var cards = D.sections.map(function(s){
     return { href: "#/s/" + s.id, icon: SICON[s.id] || "school", t: pick(s.title), s: pick(s.sub) };
   });
-  cards.push({ href: "#/mine", icon: "notes", t: t("mine"), s: t("noteMine") });
-  return '<div class="sgrid">' + cards.map(function(c){
-    return '<a class="scard" href="' + c.href + '"><div class="si">' + I[c.icon] + '</div>'
-      + '<div class="st">' + esc(c.t) + '</div><div class="ss">' + esc(c.s) + '</div></a>';
-  }).join("") + '</div>';
+  var html = cards.map(scardHtml).join("");
+  if (window.MARKET && window.MARKET.homeCard) html += window.MARKET.homeCard();
+  html += scardHtml({ href: "#/mine", icon: "notes", t: t("mine"), s: t("noteMine") });
+  return '<div class="sgrid">' + html + '</div>';
 }
 
 function comboBlock(){
@@ -773,6 +778,10 @@ function route(){
   if (p[0] === "g" && p[1]) return groupPage(p[1]);
   if (p[0] === "mine") return mine();
   if (p[0] === "help") return help();
+  if (window.MARKET && window.MARKET.handle(p, {
+    app: app, head: head, tabs: tabs, foot: foot, I: I, esc: esc, t: t, pick: pick,
+    medium: medium, isDark: isDark
+  })) return;
   return home();
 }
 
@@ -807,6 +816,7 @@ document.addEventListener("click", function(e){
 window.addEventListener("hashchange", route);
 route();
 })();
+
 </script>
 </body>
 </html>
