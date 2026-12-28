@@ -24,12 +24,7 @@
 
   /* own: true = Topper Notes (Karan) ka apna notes — uspar koi commission nahi.
      own: false = doosre teacher ka notes — 15% platform, 85% teacher. */
-  var DEMO_SALES = [
-    { p: { hi: "SSC CGL Maths — पूरा कोर्स नोट्स", en: "SSC CGL Maths — full course notes" }, d: { hi: "26 दिसंबर", en: "26 Dec" }, amt: 199, st: "pending", own: true },
-    { p: { hi: "SSC English — Grammar + Vocab", en: "SSC English — grammar + vocab" }, d: { hi: "25 दिसंबर", en: "25 Dec" }, amt: 99, st: "pending", own: false },
-    { p: { hi: "SSC CGL Maths — पूरा कोर्स नोट्स", en: "SSC CGL Maths — full course notes" }, d: { hi: "22 दिसंबर", en: "22 Dec" }, amt: 199, st: "paid", own: true },
-    { p: { hi: "SSC GK/GS वन-लाइनर", en: "SSC GK/GS one-liners" }, d: { hi: "19 दिसंबर", en: "19 Dec" }, amt: 0, st: "paid", own: false }
-  ];
+  var SALES = [];   /* asli bikri yahan aayegi (Supabase) */
   function cut(a, own){ return own ? 0 : Math.round(a * COMMISSION / 100); }
 
   function css(){
@@ -78,6 +73,11 @@
       ".cr-ok span{display:block;font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:16px}",
       ".cr-pill{display:inline-block;font-size:9.5px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px;background:var(--soft);color:var(--accent);border:1px solid var(--soft-line);white-space:nowrap}",
       ".cr-pill.paid{background:var(--bg);color:var(--muted);border-color:var(--line)}",
+      ".cr-empty{text-align:center;padding:22px 8px 8px}",
+      ".cr-empty .cr-eic{width:52px;height:52px;margin:0 auto 10px;border-radius:16px;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center}",
+      ".cr-empty .cr-eic svg{width:24px;height:24px}",
+      ".cr-empty b{display:block;font-size:14.5px;margin-bottom:5px}",
+      ".cr-empty span{display:block;font-size:12px;color:var(--muted);line-height:1.6}",
       ".cr-tag{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.2px;border-radius:999px;padding:2px 7px;background:var(--soft);color:var(--accent);border:1px solid var(--soft-line)}"
     ].join("");
     document.head.appendChild(st);
@@ -100,8 +100,11 @@
       +   '<p class="cr-lead">' + esc(L("अपने नोट्स बेचो — यहाँ से नोट्स अपलोड करो और बिक्री का हिसाब देखो।", "Sell your notes — upload them here and see your sales.")) + '</p>'
       +   '<div class="card">'
       +     (demo
-              ? '<div class="cr-note">' + esc(L("Supabase key नहीं जुड़ी है, इसलिए डेमो लॉगिन चालू है।", "Supabase key is not connected, so demo login is on.")) + '</div>'
-                + '<button class="btn btn-accent" id="cr-demo">' + esc(L("डेमो लॉगिन करो (Rahul Sir)", "Demo login (Rahul Sir)")) + '</button>'
+              ? '<div class="cr-f"><label>' + esc(L("तुम्हारा नाम", "Your name")) + '</label><input class="cr-in" id="cr-name" placeholder="' + esc(L("जैसे: राहुल कुमार", "e.g. Rahul Kumar")) + '" autocomplete="name"></div>'
+                + '<div class="cr-f"><label>' + esc(L("ईमेल", "Email")) + '</label><input class="cr-in" id="cr-email" type="email" placeholder="teacher@email.com" autocomplete="email"></div>'
+                + '<div class="cr-err" id="cr-logerr"></div>'
+                + '<button class="btn btn-accent" id="cr-demo">' + esc(L("लॉगिन करो", "Log in")) + '</button>'
+                + '<div class="cr-note" style="margin:12px 0 0">' + esc(L("लॉगिन अभी सिर्फ़ इस फोन में सेव होता है। ऑनलाइन अकाउंट (Supabase) जुड़ते ही सब जगह चलेगा।", "Login is saved on this phone only for now. When the online account (Supabase) is connected it works everywhere.")) + '</div>'
               : '<div class="cr-f"><label>' + esc(L("ईमेल", "Email")) + '</label><input class="cr-in" id="cr-email" type="email" autocomplete="email" placeholder="teacher@email.com"></div>'
                 + '<div class="cr-f"><label>' + esc(L("पासवर्ड", "Password")) + '</label><input class="cr-in" id="cr-pass" type="password" autocomplete="current-password" placeholder="••••••••"></div>'
                 + '<button class="btn btn-accent" id="cr-login">' + esc(L("लॉगिन", "Log in")) + '</button>')
@@ -110,7 +113,13 @@
       + '</div>' + ctx.foot() + ctx.tabs("market");
     var d = document.getElementById("cr-demo");
     if (d) d.addEventListener("click", function(){
-      wr(SESS_KEY, { name: "Rahul Sir", email: "rahul@demo.local", demo: true });
+      var nm = (document.getElementById("cr-name") || {}).value || "";
+      var em = (document.getElementById("cr-email") || {}).value || "";
+      nm = nm.trim(); em = em.trim();
+      var err = document.getElementById("cr-logerr");
+      if (nm.length < 2){ if (err){ err.textContent = L("अपना नाम लिखो", "Write your name"); } return; }
+      if (em && !/^\S+@\S+\.\S+$/.test(em)){ if (err){ err.textContent = L("ईमेल सही नहीं लग रहा", "That email does not look right"); } return; }
+      wr(SESS_KEY, { name: nm, email: em, demo: false });
       location.hash = "#/creator"; if (window.__route) window.__route();
     });
   }
@@ -118,9 +127,9 @@
   /* ---------- dashboard ---------- */
   function dash(ctx){
     C = ctx; css();
-    var s = sess() || { name: "Rahul Sir", demo: true };
+    var s = sess() || { name: "", demo: false };
     var total = 0, commission = 0, pendingNet = 0, paidNet = 0;
-    DEMO_SALES.forEach(function(x){
+    SALES.forEach(function(x){
       var c = cut(x.amt, x.own), net = x.amt - c;
       total += x.amt; commission += c;
       if (x.st === "paid") paidNet += net; else pendingNet += net;
@@ -134,7 +143,7 @@
       + '</div>'
       + '<div class="cr-hintline">' + esc(L("अपने नोट्स पर 100% तुम्हारा · दूसरे teachers के नोट्स पर " + COMMISSION + "% ऐप का। पेमेंट सिस्टम अभी बंद है — यह सिर्फ़ हिसाब है।", "Your own notes: 100% yours · other teachers' notes: " + COMMISSION + "% to the app. Payouts are off for now — this is only the calculation.")) + '</div>';
 
-    rows = DEMO_SALES.map(function(x){
+    rows = SALES.map(function(x){
       var c = cut(x.amt, x.own), net = x.amt - c;
       var paidRow = x.st === "paid";
       var share = x.own ? L("तुम्हारा 100%", "100% yours") : (L("तुम्हारा " + money(net) + " (" + money(c) + " कमीशन)", "your " + money(net) + " (" + money(c) + " commission)"));
@@ -149,10 +158,17 @@
         + '<div class="amt">' + money(net) + '</div></div>';
     }).join("");
 
+    if (!SALES.length){
+      rows = '<div class="cr-empty">'
+        + '<div class="cr-eic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5m0 14h16"/><path d="M8 15l3-4 3 3 4-6"/></svg></div>'
+        + '<b>' + esc(L("अभी कोई बिक्री नहीं", "No sales yet")) + '</b>'
+        + '<span>' + esc(L("नोट्स अपलोड करो — बिक्री होते ही यहाँ हिसाब दिखेगा।", "Upload your notes — sales will show up here.")) + '</span>'
+        + '</div>';
+    }
     var plist = mine.length
       ? mine.map(function(p){
           return '<div class="cr-sale"><i class="dot"></i><div class="body"><div class="l1">' + esc(p.title) + '</div>'
-            + '<div class="l2">' + esc([p.subject, p.exam, p.cls].filter(Boolean).join(" · ")) + ' · <span class="cr-tag">' + esc(L("डेमो", "Demo")) + '</span></div></div>'
+            + '<div class="l2">' + esc([p.subject, p.exam, p.cls].filter(Boolean).join(" · ")) + '</div></div>'
             + '<div class="amt">' + (p.price ? money(p.price) : esc(L("फ्री", "Free"))) + '</div></div>';
         }).join("")
       : '<p style="margin:0;font-size:12.5px;color:var(--muted)">' + esc(L("अभी कोई नोट्स अपलोड नहीं किया।", "No notes uploaded yet.")) + '</p>';
@@ -162,7 +178,7 @@
       +   '<a class="crumb" href="#/explore">' + ctx.I.back + ' ' + esc(ctx.t("market")) + '</a>'
       +   who(s.name)
       +   '<p class="cr-lead">' + esc(L("यहाँ तुम्हारे नोट्स और उनकी बिक्री का हिसाब है।", "Your notes and their sales, all in one place.")) + '</p>'
-      +   (s.demo ? '<div class="cr-note">' + esc(L("डेमो अकाउंट — बिक्री और पेमेंट नमूना है, असली पैसा नहीं।", "Demo account — sales and payouts are samples, not real money.")) + '</div>' : "")
+      +   ''
       +   nums
       +   '<a class="btn btn-accent" href="#/creator/new" style="margin:0 0 18px">+ ' + esc(L("नया नोट्स अपलोड करो", "Upload new notes")) + '</a>'
       +   '<div class="card"><h3>' + esc(L("कौन-कौन बिका", "Sales")) + '</h3>' + rows + '</div>'
@@ -213,7 +229,7 @@
       body = '<div class="cr-f"><label for="cr-yt">' + esc(L("YouTube लिंक", "YouTube link")) + '<span class="hint2">' + esc(L("1, वैकल्पिक", "1, optional")) + '</span></label>'
         + '<input class="cr-in" id="cr-yt" value="' + esc(DRAFT.yt) + '" placeholder="https://youtu.be/…" autocomplete="off" inputmode="url">'
         + '<div class="cr-err" id="e-yt"></div></div>'
-        + '<div class="cr-note">' + esc(L("पब्लिश करने पर नोट्स सिर्फ़ इस फोन में सेव होगा (डेमो)।", "Publishing saves the notes on this phone only (demo).")) + '</div>';
+        + '<div class="cr-note">' + esc(L("पब्लिश करने पर नोट्स सिर्फ़ इस फोन में सेव होगा।", "Publishing saves the notes on this phone only.")) + '</div>';
     }
 
     var nav = '<div class="cr-nav">'
@@ -289,7 +305,7 @@
         + '<div class="wrap" style="padding-top:16px">'
         +   '<div class="cr-ok"><div class="ic">✓</div>'
         +     '<b>' + esc(L("नोट्स जुड़ गया", "Notes added")) + '</b>'
-        +     '<span>' + esc(L("डेमो में यह सिर्फ़ इस फोन में सेव हुआ है। Supabase जुड़ने पर सबको दिखेगा।", "In demo this is saved on this phone only. Once Supabase is connected it goes live for everyone.")) + '</span>'
+        +     '<span>' + esc(L("यह सिर्फ़ इस फोन में सेव हुआ है। Supabase जुड़ने पर सबको दिखेगा।", "Saved on this phone only. Once Supabase is connected it goes live for everyone.")) + '</span>'
         +     '<a class="btn btn-accent" href="#/creator">' + esc(L("डैशबोर्ड देखो", "See dashboard")) + '</a>'
         +     '<div style="height:10px"></div>'
         +     '<a class="btn btn-soft" href="#/creator/new">' + esc(L("एक और जोड़ो", "Add another")) + '</a>'
