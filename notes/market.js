@@ -112,7 +112,8 @@
       ".mk-videoT{font-size:13px;font-weight:700;color:var(--ink);line-height:1.35}",
       ".mk-videoS{font-size:11px;color:var(--muted);margin-top:2px}",
       ".mk-frame{position:relative;width:100%;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#000}",
-      ".mk-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}"
+      ".mk-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}",
+      ".mk-creator{display:inline-block;font-size:12px;font-weight:800;color:var(--accent);margin:-8px 0 12px}"
     ].join("");
     document.head.appendChild(st);
   }
@@ -213,6 +214,7 @@
       +   '<a class="crumb" href="#/">' + ctx.I.back + ' ' + esc(L("होम", "Home")) + '</a>'
       +   '<h1 class="mk-h">' + esc(L("मार्केटप्लेस", "Marketplace")) + '</h1>'
       +   '<p class="mk-sub">' + esc(L("सब teachers के नोट्स — subject और exam से चुनो", "Notes from every teacher — pick by subject and exam")) + '</p>'
+      +   '<a class="mk-creator" href="#/creator">' + esc(L("टीचर हो? अपने नोट्स बेचो →", "Teacher? Sell your notes →")) + '</a>'
       +   '<div class="mk-search">' + ctx.I.search + '<input id="mk-q" placeholder="' + esc(L("subject, exam या teacher खोजो", "Search subject, exam or teacher")) + '" value="' + esc(S.q) + '" autocomplete="off"></div>'
       + '</div>'
       + chipRow()
@@ -279,8 +281,8 @@
     if (p.pages) tags.push('<span class="mk-tag">' + p.pages + " " + L("पन्ने", "pages") + '</span>');
 
     var cta = free
-      ? '<a class="mk-cta" href="' + esc(d.pdf || "#") + '" target="_blank" rel="noopener">' + esc(L("फ्री सैंपल खोलो", "Open free sample")) + '</a>'
-        + '<div class="mk-ctaNote">' + esc(L("डेमो सैंपल · 2 पन्ने · कोई कीमत नहीं", "Demo sample · 2 pages · no charge")) + '</div>'
+      ? '<a class="mk-cta" href="' + esc(d.pdf || "#") + '" target="_blank" rel="noopener" data-mk-save="' + esc(p.id) + '">' + esc(L("फ्री सैंपल खोलो", "Open free sample")) + '</a>'
+        + '<div class="mk-ctaNote" id="mk-saveNote">' + esc(L("डेमो सैंपल · 2 पन्ने · कोई कीमत नहीं", "Demo sample · 2 pages · no charge")) + '</div>'
       : '<button class="mk-cta off" disabled>' + esc(L("खरीदो (UPI) — जल्द", "Buy (UPI) — soon")) + '</button>'
         + '<div class="mk-ctaNote">' + esc(L("पेमेंट अभी बंद है। खुलते ही यहीं UPI QR आएगा।", "Payment is off for now. The UPI QR will appear here once it opens.")) + '</div>';
 
@@ -338,6 +340,20 @@
   }
 
   document.addEventListener("click", function(e){
+    var sv = e.target.closest ? e.target.closest("[data-mk-save]") : null;
+    if (sv && window.LIB && window.LIB.save){
+      var sid = sv.getAttribute("data-mk-save");
+      var sp = findProduct(sid);
+      if (sp){
+        var sd = detail(sp.id);
+        window.LIB.save({
+          key: "m-" + sp.id, title: sp.t, subject: sp.subject, exam: sp.exam,
+          price: sp.price, pdf: sd.pdf || "jee-physics-sample.html", demo: true, when: null
+        });
+        var note = document.getElementById("mk-saveNote");
+        if (note) note.textContent = L("लाइब्रेरी में सेव हो गया — मेरे नोट्स → मेरी लाइब्रेरी", "Saved to your library — My Notes → My Library");
+      }
+    }
     var v = e.target.closest ? e.target.closest("[data-mk-video]") : null;
     if (v){
       var vid = v.getAttribute("data-mk-video");

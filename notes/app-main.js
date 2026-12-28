@@ -495,13 +495,11 @@ function mine(){
     + '<div class="card"><h3>' + esc(t("codeT")) + '</h3>'
     + '<div class="codebox"><input id="code" placeholder="BOM72" autocomplete="off" autocapitalize="characters"><button id="go">' + esc(t("open")) + '</button></div>'
     + '<div class="msg" id="m"></div></div>'
-    + '<div class="card"><h3>' + esc(t("myPapers")) + ' (' + list.length + ')</h3>'
-    + (list.length ? list.map(function(p){
-        return '<div class="tile" style="box-shadow:none;margin-bottom:8px"><div class="ic">' + I.doc + '</div>'
-          + '<div><div class="lt">' + esc(p.name) + '</div><div class="ls">' + esc(pline(p)) + '</div></div>'
-          + '<a class="lp" style="font-size:11.5px;color:var(--accent);font-weight:700" target="_blank" rel="noopener" href="' + wa("नमस्ते! मुझे " + p.name + " की PDF फिर से भेज दो।") + '">' + esc(t("pdf")) + '</a></div>';
-      }).join("") : '<p style="margin:0;font-size:13px;color:var(--muted)">' + esc(t("none")) + '</p>')
-    + '</div>'
+    + '<a class="bcard" href="#/library" style="margin:0 0 12px">'
+    +   '<div class="ic">' + I.notes + '</div>'
+    +   '<div><div class="bt">' + esc(isEn() ? "My Library" : "मेरी लाइब्रेरी") + (list.length || (window.LIB && window.LIB.count()) ? " (" + (window.LIB ? window.LIB.count() : list.length) + ")" : "") + '</div>'
+    +   '<div class="bs">' + esc(isEn() ? "Bought and saved files, by exam" : "खरीदी और सेव की फाइलें, exam के हिसाब से") + '</div></div>'
+    +   '<div class="go">' + I.chev + '</div></a>'
     + '<div class="card"><h3>' + esc(t("news")) + '</h3>' + D.news.map(function(n){
         return '<div style="font-size:13px;color:var(--muted);padding:7px 0;border-bottom:1px solid var(--line)">'
           + (n.fresh ? '<span class="badge">' + esc(t("newTag")) + '</span> ' : "") + esc(pick(n.text)) + '</div>';
@@ -515,7 +513,7 @@ function mine(){
     if (!p){ m.className = "msg bad"; m.textContent = isEn() ? "That code was not found. Ask on WhatsApp." : "यह कोड नहीं मिला। WhatsApp पर पूछ लो।"; return; }
     if (has(p.id)){ m.className = "msg ok"; m.textContent = isEn() ? "This paper is already added." : "यह पेपर पहले से जुड़ा है।"; return; }
     var l = get(); l.push(p.id); set(l);
-    m.className = "msg ok"; m.textContent = "✓ " + p.name;
+    m.className = "msg ok"; m.textContent = "✓ " + p.name + (isEn() ? " — added to My Library" : " — मेरी लाइब्रेरी में जुड़ गया");
     setTimeout(function(){ mine(); }, 700);
   }
   btn.addEventListener("click", tryCode);
@@ -555,10 +553,13 @@ function route(){
   if (p[0] === "g" && p[1]) return groupPage(p[1]);
   if (p[0] === "mine") return mine();
   if (p[0] === "help") return help();
-  if (window.MARKET && window.MARKET.handle(p, {
+  var ctx = {
     app: app, head: head, tabs: tabs, foot: foot, I: I, esc: esc, t: t, pick: pick,
-    medium: medium, isDark: isDark
-  })) return;
+    medium: medium, isDark: isDark, D: D, wa: wa, pline: pline, money: money, has: has
+  };
+  if (window.MARKET && window.MARKET.handle(p, ctx)) return;
+  if (window.LIB && window.LIB.handle(p, ctx)) return;
+  if (window.CREATOR && window.CREATOR.handle(p, ctx)) return;
   return home();
 }
 
@@ -590,6 +591,7 @@ document.addEventListener("click", function(e){
     window.scrollTo(0, y);
   }
 });
+window.__route = route;
 window.addEventListener("hashchange", route);
 route();
 })();
