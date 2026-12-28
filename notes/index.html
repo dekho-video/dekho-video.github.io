@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF8F4">
+<meta name="description" content="Topper Notes — DU SOL B.Com Sem 1 ke exam-ready notes. Hindi medium, PDF, WhatsApp par order.">
+<title>Topper Notes — DU SOL B.Com Sem 1</title>
+<style>
+  :root{
+    --bg:#FAF8F4;
+    --card:#FFFFFF;
+    --ink:#191713;
+    --ink-soft:#403B35;
+    --muted:#77716A;
+    --line:#EBE6DD;
+    --accent:#4B3FD6;
+    --accent-soft:#EFECFC;
+    --green:#0F7A4F;
+    --green-soft:#E8F5EE;
+    --amber:#B4530A;
+    --amber-soft:#FDF1E4;
+    --r-lg:22px;
+    --r-md:16px;
+    --shadow:0 1px 2px rgba(25,23,19,.04), 0 8px 24px rgba(25,23,19,.05);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans Devanagari","Nirmala UI","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    font-size:17px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+  .wrap{max-width:520px;margin:0 auto;padding:0 16px 108px}
+  .hide{display:none !important}
+
+  /* ---------- header ---------- */
+  header.top{
+    position:sticky;top:0;z-index:30;
+    background:rgba(250,248,244,.92);
+    -webkit-backdrop-filter:saturate(160%) blur(14px);
+    backdrop-filter:saturate(160%) blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .top-in{max-width:520px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;min-height:56px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand-mark{
+    width:36px;height:36px;border-radius:11px;flex:0 0 auto;
+    background:linear-gradient(145deg,#5B4CE8,#3B2FB8);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 12px rgba(75,63,214,.28);
+  }
+  .brand-mark svg{width:20px;height:20px;display:block}
+  .brand-name{font-size:19px;font-weight:700;letter-spacing:-.2px;line-height:1.15}
+  .brand-sub{font-size:11.5px;color:var(--muted);letter-spacing:.2px;line-height:1.2}
+  .back-btn{
+    width:40px;height:40px;border-radius:12px;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+    background:#fff;border:1px solid var(--line);
+  }
+  .back-btn svg{width:18px;height:18px}
+
+  /* ---------- hero ---------- */
+  .hero{
+    margin:16px 0 8px;padding:20px 18px;border-radius:var(--r-lg);
+    background:
+      radial-gradient(120% 120% at 100% 0%, #F1EEFE 0%, rgba(241,238,254,0) 60%),
+      linear-gradient(180deg,#FFFFFF,#FCFBF9);
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+  }
+  .hero h1{margin:0 0 6px;font-size:24px;line-height:1.3;letter-spacing:-.3px;font-weight:700}
+  .hero p{margin:0;color:var(--muted);font-size:15.5px}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{
+    font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:999px;
+    background:#fff;border:1px solid var(--line);color:var(--ink-soft);
+  }
+  .chip.p{background:var(--accent-soft);border-color:#DCD6FA;color:#3A2FB0}
+
+  /* ---------- section ---------- */
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 2px 12px}
+  .sec-head h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.2px}
+  .sec-head span{font-size:13px;color:var(--muted)}
+
+  /* ---------- paper cards ---------- */
+  .cards{display:flex;flex-direction:column;gap:10px}
+  .paper{
+    display:flex;align-items:center;gap:13px;width:100%;text-align:left;
+    padding:14px;border-radius:var(--r-md);
+    background:var(--card);border:1px solid var(--line);
+    box-shadow:var(--shadow);
+    transition:transform .12s ease;
+  }
+  .paper:active{transform:scale(.985)}
+  .mono{
+    width:46px;height:46px;border-radius:13px;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:800;letter-spacing:.2px;
+  }
+  .t-lav{background:#EEEAFE;color:#4B3FD6}
+  .t-mint{background:#E6F5EC;color:#0F7A4F}
+  .t-peach{background:#FDEEE2;color:#B4530A}
+  .t-sky{background:#E6F0FD;color:#1E5AA8}
+  .t-sand{background:#F7F0DE;color:#8A6A16}
+  .t-rose{background:#FDE9EE;color:#A82C4C}
+  .t-slate{background:#EDEEF2;color:#424A5C}
+  .paper-body{flex:1;min-width:0}
+  .paper-name{display:block;font-size:15.5px;font-weight:600;line-height:1.35;margin:0 0 3px}
+  .paper-meta{font-size:12.5px;color:var(--muted);margin:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .dot{width:3px;height:3px;border-radius:50%;background:#C9C3BA;display:inline-block}
+  .paper-right{flex:0 0 auto;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .price{font-size:15px;font-weight:700;color:var(--green);line-height:1.1;white-space:nowrap}
+  .price small{font-size:11px;font-weight:600;color:var(--muted);display:block;letter-spacing:.2px}
+  .soon{font-size:11px;font-weight:700;color:var(--amber);background:var(--amber-soft);padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .chev{width:16px;height:16px;color:#C4BEB5;flex:0 0 auto}
+
+  /* ---------- combo ---------- */
+  .combo{
+    margin-top:14px;padding:18px;border-radius:var(--r-lg);
+    background:linear-gradient(160deg,#2A2350,#1B1735);
+    color:#fff;position:relative;overflow:hidden;
+  }
+  .combo:before{
+    content:"";position:absolute;inset:-40% -20% auto auto;width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle,rgba(122,104,255,.55),rgba(122,104,255,0) 70%);
+  }
+  .combo-in{position:relative}
+  .combo-tag{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#C7BFFF}
+  .combo h3{margin:6px 0 4px;font-size:19px;line-height:1.35;font-weight:700}
+  .combo p{margin:0;font-size:13.5px;color:#C9C4E0;line-height:1.55}
+  .combo-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+  .combo-price{font-size:22px;font-weight:800}
+  .combo-price s{font-size:13px;font-weight:500;color:#9C96BC;margin-left:7px}
+  .combo .btn-wa{background:#fff;color:#1B1735}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    width:100%;min-height:52px;padding:12px 18px;border-radius:15px;
+    font-size:16px;font-weight:700;letter-spacing:.1px;
+    transition:transform .12s ease, filter .12s ease;
+  }
+  .btn:active{transform:scale(.985);filter:brightness(.97)}
+  .btn svg{width:19px;height:19px;flex:0 0 auto}
+  .btn-wa{background:#128C4B;color:#fff;box-shadow:0 6px 18px rgba(18,140,75,.22)}
+  .btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink);min-height:48px;font-size:15px}
+  .btn-soft{background:var(--accent-soft);color:#3A2FB0;min-height:48px;font-size:15px}
+
+  /* ---------- paper page ---------- */
+  .p-head{margin:14px 0 0}
+  .p-title{margin:0 0 8px;font-size:23px;line-height:1.3;font-weight:700;letter-spacing:-.3px}
+  .p-en{margin:0 0 12px;font-size:13px;color:var(--muted)}
+  .p-chips{display:flex;flex-wrap:wrap;gap:7px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow)}
+  .card + .card{margin-top:12px}
+  .card h3{margin:0 0 10px;font-size:15px;font-weight:700;letter-spacing:-.1px;display:flex;align-items:center;gap:8px}
+  .card h3 .ico{width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:#3A2FB0;font-size:12px}
+  .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+  .list li{position:relative;padding-left:26px;font-size:14.5px;line-height:1.5;color:var(--ink-soft)}
+  .list li:before{
+    content:"";position:absolute;left:0;top:6px;width:16px;height:16px;border-radius:50%;
+    background:var(--green-soft);
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F7A4F' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+    background-size:10px;background-repeat:no-repeat;background-position:center;
+  }
+
+  /* sample pages */
+  .pages{display:flex;gap:10px;margin:2px 0 14px}
+  .page-mock{
+    flex:1;border-radius:12px;padding:11px 11px 12px;min-height:168px;
+    background:#FFFDF7;
+    border:1px solid #EDE7DB;
+    overflow:hidden;
+  }
+  .pm-kicker{display:block;font-size:8.5px;font-weight:800;letter-spacing:.7px;color:#C2BBAD;margin-bottom:6px}
+  .pm-title{display:block;font-size:10.5px;font-weight:700;color:#A8412F;margin:9px 0 2px;line-height:1.4}
+  .pm-title:first-of-type{margin-top:2px}
+  .pm-bar{display:block;height:5px;border-radius:3px;background:#E8E2D6;margin:5px 0}
+  .pm-bar.w95{width:95%}.pm-bar.w85{width:85%}.pm-bar.w70{width:70%}.pm-bar.w55{width:55%}
+  .pages-note{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+
+  .price-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .big-price{font-size:30px;font-weight:800;line-height:1;color:var(--ink);letter-spacing:-.5px}
+  .big-price span{font-size:13px;font-weight:600;color:var(--muted);margin-left:6px;letter-spacing:0}
+  .pay-note{font-size:12px;color:var(--muted);text-align:right;line-height:1.45}
+
+  .steps{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;counter-reset:s}
+  .steps li{display:flex;gap:11px;font-size:14px;color:var(--ink-soft);line-height:1.5}
+  .steps li:before{
+    counter-increment:s;content:counter(s);
+    width:22px;height:22px;flex:0 0 auto;border-radius:50%;
+    background:#F1EEE7;color:#5A544C;font-size:12px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .faq{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+  .faq details{border-bottom:1px solid var(--line);padding:9px 0}
+  .faq details:last-child{border-bottom:none;padding-bottom:0}
+  .faq summary{font-size:14px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary:after{content:"+";color:var(--muted);font-weight:700}
+  .faq details[open] summary:after{content:"–"}
+  .faq p{margin:7px 0 0;font-size:13.5px;color:var(--muted);line-height:1.55}
+
+  /* ---------- my notes ---------- */
+  .empty{
+    text-align:center;padding:34px 18px;border-radius:var(--r-lg);
+    background:#fff;border:1px dashed #DED7CB;
+  }
+  .empty .em{font-size:26px;margin-bottom:8px}
+  .empty p{margin:0;font-size:14.5px;color:var(--muted);line-height:1.55}
+  .mine-item{display:flex;align-items:center;gap:12px;padding:13px;border-radius:var(--r-md);background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+  .mine-item + .mine-item{margin-top:9px}
+  .mine-item .paper-name{font-size:14.5px}
+  .badge-ok{font-size:11px;font-weight:700;color:var(--green);background:var(--green-soft);padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .code-row{display:flex;gap:9px;margin-top:12px}
+  .code-row input{
+    flex:1;min-height:48px;border-radius:13px;border:1.5px solid var(--line);background:#fff;
+    padding:0 14px;font:inherit;font-size:15px;color:var(--ink);
+    text-transform:uppercase;letter-spacing:.5px;
+  }
+  .code-row input:focus{outline:none;border-color:#BEB4F5;box-shadow:0 0 0 3px rgba(75,63,214,.10)}
+  .code-row button{flex:0 0 auto;min-height:48px;padding:0 18px;border-radius:13px;background:var(--accent);color:#fff;font-weight:700;font-size:15px}
+  .hint{font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+  .msg{font-size:13.5px;margin:10px 0 0;font-weight:600}
+  .msg.ok{color:var(--green)}
+  .msg.err{color:#B42318}
+  .news{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .news li{display:flex;gap:11px;font-size:14px;line-height:1.5;color:var(--ink-soft)}
+  .news .nb{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:0 0 auto;margin-top:8px}
+  .news .nb.soon{background:#D9D2C6}
+
+  /* ---------- bottom nav ---------- */
+  nav.bottom{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.82);
+    -webkit-backdrop-filter:saturate(180%) blur(18px);
+    backdrop-filter:saturate(180%) blur(18px);
+    border-top:1px solid rgba(235,230,221,.9);
+  }
+  .nav-in{max-width:520px;margin:0 auto;display:flex;gap:6px}
+  .nav-item{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-height:52px;border-radius:14px;font-size:11.5px;font-weight:600;color:var(--muted);
+  }
+  .nav-item svg{width:21px;height:21px}
+  .nav-item.on{color:var(--accent);background:var(--accent-soft)}
+  .nav-item.wa{color:#128C4B}
+
+  footer.foot{text-align:center;font-size:12px;color:#A39C92;padding:26px 8px 0;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <button class="back-btn hide" id="backBtn" aria-label="वापस">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#191713" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <a class="brand" href="#/home" id="brandLink">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M9 7.5h6"/><path d="M9 11h4"/></svg>
+      </span>
+      <span>
+        <span class="brand-name" style="display:block">Topper Notes</span>
+        <span class="brand-sub">DU SOL · B.Com Sem 1</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= HOME ================= -->
+  <section id="screen-home">
+    <div class="hero">
+      <h1>एक्ज़ाम में काम आने वाले नोट्स</h1>
+      <p>DU SOL B.Com सेमेस्टर 1 · हिंदी मीडियम · सीधे WhatsApp पर PDF</p>
+      <div class="hero-chips">
+        <span class="chip p">परीक्षा पैटर्न वाले उत्तर</span>
+        <span class="chip">हिंदी मीडियम</span>
+        <span class="chip">तुरंत PDF</span>
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <h2>अपना पेपर चुनो</h2>
+      <span id="paperCount"></span>
+    </div>
+
+    <div class="cards" id="paperList"></div>
+
+    <div class="combo">
+      <div class="combo-in">
+        <div class="combo-tag">Combo</div>
+        <h3>पूरा सेमेस्टर 1 — सारे पेपर एक साथ</h3>
+        <p>एक-एक पेपर खरीदने पर ज़्यादा पड़ेगा। कॉम्बो में सारे पेपर सस्ते में मिलते हैं।</p>
+        <div class="combo-row">
+          <div class="combo-price">₹399 <s>₹693</s></div>
+          <button class="btn btn-wa" style="width:auto;padding:12px 18px;min-height:46px;font-size:14.5px" data-wa="combo">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7 1-.1.2-.3.2-.5.1-.2-.1-.9-.3-1.7-1-.6-.6-1-1.2-1.1-1.4-.1-.2 0-.3.1-.4l.4-.5c.1-.2.1-.3.2-.5 0-.2 0-.3-.1-.4-.1-.1-.5-1.3-.7-1.7-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.1s.9 2.5 1 2.6c.1.2 1.7 2.7 4.2 3.7 1.6.6 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1 0-.1-.2-.2-.4-.3z"/></svg>
+            पूछो
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-head"><h2>कैसे मिलेगा</h2></div>
+    <div class="card">
+      <ol class="steps">
+        <li>नीचे WhatsApp बटन दबाओ — मैसेज खुद तैयार मिलेगा।</li>
+        <li>UPI से पेमेंट करो, स्क्रीनशॉट भेज दो।</li>
+        <li>PDF और अनलॉक कोड उसी चैट पर मिल जाएगा।</li>
+      </ol>
+    </div>
+
+    <footer class="foot">
+      Topper Notes · DU SOL B.Com Programme, Sem 1<br>
+      आपका डेटा सिर्फ़ आपके फ़ोन में रहता है
+    </footer>
+  </section>
+
+  <!-- ================= PAPER ================= -->
+  <section id="screen-paper" class="hide"></section>
+
+  <!-- ================= MY NOTES ================= -->
+  <section id="screen-mine" class="hide">
+    <div class="p-head">
+      <h1 class="p-title">मेरे नोट्स</h1>
+      <p class="p-en">जो नोट्स तुमने खरीदे, वो यहाँ दिखेंगे</p>
+    </div>
+
+    <div id="mineList"></div>
+
+    <div class="card" style="margin-top:14px">
+      <h3><span class="ico">#</span> अनलॉक कोड डालो</h3>
+      <p class="hint" style="margin-top:0">पेमेंट के बाद WhatsApp पर जो कोड मिला, वो यहाँ डालो।</p>
+      <div class="code-row">
+        <input id="codeInput" placeholder="जैसे BOM72" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button id="codeBtn">जोड़ो</button>
+      </div>
+      <p class="msg" id="codeMsg"></p>
+    </div>
+
+    <div class="sec-head"><h2>नया क्या आया</h2></div>
+    <div class="card">
+      <ul class="news" id="newsList"></ul>
+    </div>
+
+    <footer class="foot">कोई सवाल हो तो WhatsApp पर पूछ लो</footer>
+  </section>
+
+</main>
+
+<nav class="bottom">
+  <div class="nav-in">
+    <a class="nav-item on" href="#/home" data-nav="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>
+      होम
+    </a>
+    <a class="nav-item" href="#/mine" data-nav="mine">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 016.5 3H18v18H6.5A1.5 1.5 0 015 19.5z"/><path d="M9 7.5h5"/></svg>
+      मेरे नोट्स
+    </a>
+    <a class="nav-item wa" href="#" id="navWa">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7 1-.1.2-.3.2-.5.1-.2-.1-.9-.3-1.7-1-.6-.6-1-1.2-1.1-1.4-.1-.2 0-.3.1-.4l.4-.5c.1-.2.1-.3.2-.5 0-.2 0-.3-.1-.4-.1-.1-.5-1.3-.7-1.7-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.1s.9 2.5 1 2.6c.1.2 1.7 2.7 4.2 3.7 1.6.6 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1 0-.1-.2-.2-.4-.3z"/></svg>
+      मदद
+    </a>
+  </div>
+</nav>
+
+<script>
+/* =====================================================================
+   Topper Notes — सारा डेटा यहीं है. नया पेपर या दाम बदलना हो तो नीचे
+   PAPERS / NEWS में बदलो. बस.
+   ===================================================================== */
+
+const SHOP = {
+  whatsapp: "919931810465",     // Karan ka WhatsApp (country code ke saath, + nahi)
+  name: "Topper Notes"
+};
+
+const PAPERS = [
+  {
+    id: "bom",
+    short: "BOM",
+    name: "बिज़नेस ऑर्गनाइज़ेशन एंड मैनेजमेंट",
+    en: "Business Organisation & Management",
+    tint: "t-lav",
+    units: 5,
+    answers: 72,
+    price: 99,
+    code: "BOM72",
+    ready: true,
+    bullets: [
+      "पूरे 5 units — शुरू से आख़िर तक",
+      "72 परीक्षा-संभावित प्रश्न + पूरे उत्तर",
+      "हर उत्तर के ऊपर वही प्रश्न, जैसा पेपर में आता है",
+      "9 नंबर के लंबे उत्तर और शॉर्ट नोट्स — एक चीज़ दो बार नहीं",
+      "हिंदी मीडियम, ज़रूरी English शब्दों के साथ",
+      "PDF — WhatsApp पर तुरंत"
+    ]
+  },
+  {
+    id: "bl",
+    short: "BL",
+    name: "बिज़नेस लॉज़",
+    en: "Business Laws",
+    tint: "t-mint",
+    units: 5,
+    answers: null,
+    price: 99,
+    code: "BL99",
+    ready: false,
+    bullets: []
+  },
+  {
+    id: "fa",
+    short: "FA",
+    name: "फाइनेंशियल अकाउंटिंग",
+    en: "Financial Accounting",
+    tint: "t-peach",
+    units: 5,
+    answers: null,
+    price: 99,
+    code: "FA99",
+    ready: false,
+    bullets: []
+  },
+  {
+    id: "ge",
+    short: "GE",
+    name: "हिंदी भाषा और साहित्य का उद्भव और विकास",
+    en: "GE — Hindi",
+    tint: "t-sand",
+    units: null,
+    answers: null,
+    price: 99,
+    code: "GE99",
+    ready: false,
+    bullets: []
+  },
+  {
+    id: "aec",
+    short: "AEC",
+    name: "भाषा सम्प्रेषण और संचार",
+    en: "AEC — Hindi",
+    tint: "t-sky",
+    units: null,
+    answers: null,
+    price: 99,
+    code: "AEC99",
+    ready: false,
+    bullets: []
+  },
+  {
+    id: "vac",
+    short: "VAC",
+    name: "राइटिंग इंडियन फ़िक्शन इन इंग्लिश",
+    en: "VAC — Reading Indian Fiction in English",
+    tint: "t-rose",
+    units: null,
+    answers: null,
+    price: 99,
+    code: "VAC99",
+    ready: false,
+    bullets: []
+  },
+  {
+    id: "it",
+    short: "IT",
+    name: "बेसिक आईटी टूल्स",
+    en: "Basic IT Tools",
+    tint: "t-slate",
+    units: null,
+    answers: null,
+    price: 99,
+    code: "IT99",
+    ready: false,
+    bullets: []
+  }
+];
+
+const NEWS = [
+  { text: "BOM के 72 उत्तर तैयार — पहला पेपर अब उपलब्ध है।", fresh: true },
+  { text: "बिज़नेस लॉज़ (Unit 1 — Indian Contract Act) पर काम चल रहा है।", fresh: false },
+  { text: "पूरे सेमेस्टर का कॉम्बो ₹399 में — WhatsApp पर पूछ लो।", fresh: false }
+];
+
+/* ================= यहाँ से नीचे कोड है ================= */
+
+const WA = "https://wa.me/" + SHOP.whatsapp + "?text=";
+const STORE_KEY = "topperNotes.purchases.v1";
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+
+const waMsg = (m) => WA + encodeURIComponent(m);
+
+function getBought() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); } catch (e) { return []; }
+}
+function setBought(list) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); } catch (e) {}
+}
+function isBought(id) { return getBought().indexOf(id) > -1; }
+
+/* ---------- home ---------- */
+function renderHome() {
+  const ready = PAPERS.filter(p => p.ready).length;
+  $("#paperCount").textContent = PAPERS.length + " पेपर";
+  $("#paperList").innerHTML = PAPERS.map(p => {
+    const right = p.ready
+      ? '<span class="price">₹' + p.price + '<small>से शुरू</small></span>'
+      : '<span class="soon">जल्द आ रहा है</span>';
+    const meta = p.ready
+      ? '<span>' + p.units + ' units</span><span class="dot"></span><span>' + p.answers + ' उत्तर</span><span class="dot"></span><span>हिंदी</span>'
+      : '<span>तैयार हो रहा है</span>';
+    return '<button class="paper" data-paper="' + p.id + '">' +
+      '<span class="mono ' + p.tint + '">' + p.short + '</span>' +
+      '<span class="paper-body">' +
+        '<span class="paper-name">' + p.name + '</span>' +
+        '<span class="paper-meta">' + meta + '</span>' +
+      '</span>' +
+      '<span class="paper-right">' + right + '</span>' +
+      '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>' +
+    '</button>';
+  }).join("");
+
+  $$("#paperList [data-paper]").forEach(el => {
+    el.addEventListener("click", () => { location.hash = "#/paper/" + el.dataset.paper; });
+  });
+
+  const comboBtn = $("[data-wa='combo']");
+  if (comboBtn) comboBtn.addEventListener("click", () => {
+    window.location.href = waMsg("नमस्ते! मुझे पूरा सेम 1 कॉम्बो (₹399) चाहिए। कौन-कौन से पेपर तैयार हैं?");
+  });
+}
+
+/* ---------- paper page ---------- */
+function renderPaper(id) {
+  const p = PAPERS.filter(x => x.id === id)[0];
+  const host = $("#screen-paper");
+  if (!p) { location.hash = "#/home"; return; }
+
+  const chips = [];
+  if (p.units) chips.push('<span class="chip">' + p.units + ' units</span>');
+  if (p.answers) chips.push('<span class="chip">' + p.answers + ' प्रश्न-उत्तर</span>');
+  chips.push('<span class="chip">हिंदी मीडियम</span>');
+  chips.push('<span class="chip">PDF</span>');
+
+  const sampleCard =
+    '<div class="card">' +
+      '<h3><span class="ico">2</span> फ्री सैंपल — 2 पेज</h3>' +
+      '<div class="pages">' +
+        '<div class="page-mock">' +
+          '<span class="pm-kicker">पेज 1</span>' +
+          '<span class="pm-title">⭐ अर्थ (Meaning)</span>' +
+          '<span class="pm-bar w95"></span><span class="pm-bar w85"></span><span class="pm-bar w55"></span>' +
+          '<span class="pm-title">परिभाषा</span>' +
+          '<span class="pm-bar w90"></span><span class="pm-bar w70"></span>' +
+        '</div>' +
+        '<div class="page-mock">' +
+          '<span class="pm-kicker">पेज 2</span>' +
+          '<span class="pm-title">मुख्य बिंदु</span>' +
+          '<span class="pm-bar w95"></span><span class="pm-bar w85"></span><span class="pm-bar w90"></span>' +
+          '<span class="pm-title">उदाहरण</span>' +
+          '<span class="pm-bar w85"></span><span class="pm-bar w55"></span>' +
+        '</div>' +
+      '</div>' +
+      '<p class="pages-note">पेज का ढाँचा ऐसा है — पहले अर्थ, फिर परिभाषा, फिर मुख्य बिंदु। पूरा सैंपल WhatsApp पर भेज देंगे।</p>' +
+      '<button class="btn btn-ghost" data-wa="sample">' +
+        '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7 1-.1.2-.3.2-.5.1-.2-.1-.9-.3-1.7-1-.6-.6-1-1.2-1.1-1.4-.1-.2 0-.3.1-.4l.4-.5c.1-.2.1-.3.2-.5 0-.2 0-.3-.1-.4-.1-.1-.5-1.3-.7-1.7-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.1s.9 2.5 1 2.6c.1.2 1.7 2.7 4.2 3.7 1.6.6 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1 0-.1-.2-.2-.4-.3z"/></svg>' +
+        'फ्री सैंपल मंगाओ' +
+      '</button>' +
+    '</div>';
+
+  let buyCard;
+  if (p.ready) {
+    const bought = isBought(p.id);
+    buyCard =
+      '<div class="card">' +
+        '<h3><span class="ico">₹</span> पूरे नोट्स</h3>' +
+        '<ul class="list">' + p.bullets.map(b => '<li>' + b + '</li>').join("") + '</ul>' +
+        '<div style="height:16px"></div>' +
+        '<div class="price-row">' +
+          '<div class="big-price">₹' + p.price + '<span>पूरे पेपर का</span></div>' +
+          '<div class="pay-note">UPI से पेमेंट<br>PDF उसी चैट पर</div>' +
+        '</div>' +
+        '<button class="btn btn-wa" data-wa="order">' +
+          '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7 1-.1.2-.3.2-.5.1-.2-.1-.9-.3-1.7-1-.6-.6-1-1.2-1.1-1.4-.1-.2 0-.3.1-.4l.4-.5c.1-.2.1-.3.2-.5 0-.2 0-.3-.1-.4-.1-.1-.5-1.3-.7-1.7-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.1s.9 2.5 1 2.6c.1.2 1.7 2.7 4.2 3.7 1.6.6 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1 0-.1-.2-.2-.4-.3z"/></svg>' +
+          'WhatsApp पर ऑर्डर करो' +
+        '</button>' +
+        (bought
+          ? '<p class="msg ok" style="text-align:center">✓ यह पेपर तुम्हारे “मेरे नोट्स” में जुड़ा हुआ है</p>'
+          : '<p class="hint" style="text-align:center">बटन दबाने पर मैसेज खुद तैयार मिलेगा — बस भेज देना।</p>') +
+      '</div>';
+  } else {
+    buyCard =
+      '<div class="card">' +
+        '<h3><span class="ico">⏳</span> यह पेपर तैयार हो रहा है</h3>' +
+        '<p class="hint" style="margin-top:0">' + p.name + ' के नोट्स अभी बन रहे हैं। तैयार होते ही WhatsApp पर बता देंगे — दाम ₹' + p.price + ' रहेगा।</p>' +
+        '<button class="btn btn-soft" data-wa="notify" style="margin-top:12px">' +
+          '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7 1-.1.2-.3.2-.5.1-.2-.1-.9-.3-1.7-1-.6-.6-1-1.2-1.1-1.4-.1-.2 0-.3.1-.4l.4-.5c.1-.2.1-.3.2-.5 0-.2 0-.3-.1-.4-.1-.1-.5-1.3-.7-1.7-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.1s.9 2.5 1 2.6c.1.2 1.7 2.7 4.2 3.7 1.6.6 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1 0-.1-.2-.2-.4-.3z"/></svg>' +
+          'तैयार होने पर बताओ' +
+        '</button>' +
+      '</div>';
+  }
+
+  host.innerHTML =
+    '<div class="p-head">' +
+      '<h1 class="p-title">' + p.name + '</h1>' +
+      '<p class="p-en">' + p.en + '</p>' +
+      '<div class="p-chips">' + chips.join("") + '</div>' +
+    '</div>' +
+    '<div style="height:14px"></div>' +
+    sampleCard +
+    buyCard +
+    '<div class="card">' +
+      '<h3><span class="ico">?</span> छोटे-छोटे सवाल</h3>' +
+      '<div class="faq">' +
+        '<details><summary>नोट्स किस भाषा में हैं?</summary><p>हिंदी में, पर Contract, Offer, Management जैसे English शब्द वैसे ही रखे हैं — पेपर में वही शब्द आते हैं।</p></details>' +
+        '<details><summary>PDF कैसे मिलेगा?</summary><p>पेमेंट के बाद उसी WhatsApp चैट पर PDF भेज देंगे। साथ में एक कोड मिलेगा, उसे “मेरे नोट्स” में डाल लेना।</p></details>' +
+        '<details><summary>पैसे कैसे भेजूँ?</summary><p>UPI से। WhatsApp पर ही UPI ID मिल जाएगी।</p></details>' +
+        '<details><summary>ये नोट्स किसने बनाए?</summary><p>DU SOL B.Com के उसी सेमेस्टर के स्टूडेंट ने, पेपर पैटर्न के हिसाब से — रटने के लिए नहीं, लिखने के लिए।</p></details>' +
+      '</div>' +
+    '</div>' +
+    '<footer class="foot">' + SHOP.name + '</footer>';
+
+  const handlers = {
+    sample: "नमस्ते! मुझे " + p.name + " का फ्री सैंपल चाहिए (2 पेज)।",
+    order: "नमस्ते! मुझे " + p.name + " के नोट्स चाहिए (₹" + p.price + ")।",
+    notify: "नमस्ते! " + p.name + " के नोट्स तैयार हों तो मुझे बता देना।"
+  };
+  $$("[data-wa]", host).forEach(el => {
+    el.addEventListener("click", () => { window.location.href = waMsg(handlers[el.dataset.wa] || "नमस्ते!"); });
+  });
+}
+
+/* ---------- my notes ---------- */
+function renderMine() {
+  const bought = getBought();
+  const host = $("#mineList");
+  if (!bought.length) {
+    host.innerHTML = '<div class="empty">' +
+      '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#C4BEB5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:10px"><path d="M5 4.5A1.5 1.5 0 016.5 3H18v18H6.5A1.5 1.5 0 015 19.5z"/><path d="M9 7.5h5"/><path d="M9 11.5h3"/></svg>' +
+      '<p>अभी कोई नोट्स अनलॉक नहीं है।<br>पेमेंट के बाद मिला कोड नीचे डाल दो।</p></div>';
+  } else {
+    host.innerHTML = bought.map(id => {
+      const p = PAPERS.filter(x => x.id === id)[0];
+      if (!p) return "";
+      return '<div class="mine-item">' +
+        '<span class="mono ' + p.tint + '">' + p.short + '</span>' +
+        '<span class="paper-body"><span class="paper-name">' + p.name + '</span>' +
+          '<span class="paper-meta"><span>PDF WhatsApp पर भेजा गया</span></span></span>' +
+        '<span class="badge-ok">अनलॉक</span>' +
+      '</div>';
+    }).join("");
+  }
+
+  $("#newsList").innerHTML = NEWS.map(n =>
+    '<li><span class="nb' + (n.fresh ? '' : ' soon') + '"></span><span>' + n.text + '</span></li>'
+  ).join("");
+}
+
+function bindCode() {
+  const input = $("#codeInput");
+  const msg = $("#codeMsg");
+  const submit = () => {
+    const code = (input.value || "").trim().toUpperCase();
+    if (!code) { msg.className = "msg err"; msg.textContent = "कोड डालो।"; return; }
+    const p = PAPERS.filter(x => (x.code || "").toUpperCase() === code)[0];
+    if (!p) { msg.className = "msg err"; msg.textContent = "ये कोड सही नहीं लग रहा। WhatsApp पर एक बार पूछ लो।"; return; }
+    if (isBought(p.id)) { msg.className = "msg ok"; msg.textContent = "ये पेपर पहले से जुड़ा है।"; return; }
+    const list = getBought(); list.push(p.id); setBought(list);
+    input.value = "";
+    msg.className = "msg ok"; msg.textContent = "✓ जुड़ गया — " + p.name;
+    renderMine();
+  };
+  $("#codeBtn").addEventListener("click", submit);
+  input.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+}
+
+/* ---------- router ---------- */
+function setNav(name) {
+  $$(".nav-item").forEach(a => a.classList.toggle("on", a.dataset.nav === name));
+}
+function route() {
+  const h = location.hash || "#/home";
+  const parts = h.replace(/^#\//, "").split("/");
+  const screen = parts[0] || "home";
+  $("#screen-home").classList.add("hide");
+  $("#screen-paper").classList.add("hide");
+  $("#screen-mine").classList.add("hide");
+  $("#backBtn").classList.toggle("hide", screen === "home" || screen === "mine");
+
+  if (screen === "paper") {
+    renderPaper(parts[1]);
+    $("#screen-paper").classList.remove("hide");
+    setNav("");
+  } else if (screen === "mine") {
+    renderMine();
+    $("#screen-mine").classList.remove("hide");
+    setNav("mine");
+  } else {
+    renderHome();
+    $("#screen-home").classList.remove("hide");
+    setNav("home");
+  }
+  window.scrollTo(0, 0);
+}
+
+$("#backBtn").addEventListener("click", () => { history.length > 1 ? history.back() : (location.hash = "#/home"); });
+$("#navWa").addEventListener("click", (e) => {
+  e.preventDefault();
+  window.location.href = waMsg("नमस्ते! Topper Notes के बारे में पूछना है।");
+});
+
+renderHome();
+renderMine();
+bindCode();
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
