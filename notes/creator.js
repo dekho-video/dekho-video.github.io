@@ -104,12 +104,12 @@
                 + '<div class="cr-f"><label>' + esc(L("ईमेल", "Email")) + '</label><input class="cr-in" id="cr-email" type="email" placeholder="teacher@email.com" autocomplete="email"></div>'
                 + '<div class="cr-err" id="cr-logerr"></div>'
                 + '<button class="btn btn-accent" id="cr-demo">' + esc(L("लॉगिन करो", "Log in")) + '</button>'
-                + '<div class="cr-note" style="margin:12px 0 0">' + esc(L("लॉगिन अभी सिर्फ़ इस फोन में सेव होता है। ऑनलाइन अकाउंट (Supabase) जुड़ते ही सब जगह चलेगा।", "Login is saved on this phone only for now. When the online account (Supabase) is connected it works everywhere.")) + '</div>'
+                + ''
               : '<div class="cr-f"><label>' + esc(L("ईमेल", "Email")) + '</label><input class="cr-in" id="cr-email" type="email" autocomplete="email" placeholder="teacher@email.com"></div>'
                 + '<div class="cr-f"><label>' + esc(L("पासवर्ड", "Password")) + '</label><input class="cr-in" id="cr-pass" type="password" autocomplete="current-password" placeholder="••••••••"></div>'
                 + '<button class="btn btn-accent" id="cr-login">' + esc(L("लॉगिन", "Log in")) + '</button>')
       +   '</div>'
-      +   '<div class="hint">' + esc(L("लॉगिन Supabase से होगा (ईमेल + पासवर्ड)।", "Login runs on Supabase (email + password).")) + '</div>'
+      +   '<div class="hint">' + esc(L("लॉगिन अभी सिर्फ़ इस फ़ोन में सेव होता है।", "Login is saved on this phone only for now.")) + '</div>'
       + '</div>' + ctx.foot() + ctx.tabs("market");
     var d = document.getElementById("cr-demo");
     if (d) d.addEventListener("click", function(){
