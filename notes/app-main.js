@@ -190,7 +190,7 @@ function home(){
     + '</div>'
     + '<div class="search">' + I.search + '<input id="q" placeholder="' + esc(t("search")) + '" value="' + esc(q) + '"></div>'
     + '<div class="trust"><span class="pill">' + esc(t("pill2")) + '</span><span class="pill">' + esc(isEn() ? "Unlock code" : "Unlock code से PDF") + '</span></div></div>'
-    + '<div id="body">' + sectionCards() + comboBlock() + testBlock() + '</div>'
+    + '<div id="body">' + sectionCards() + testBlock() + '</div>'
     + '<div id="results" style="display:none"></div>'
     + foot() + tabs("home");
   var inp = document.getElementById("q");
