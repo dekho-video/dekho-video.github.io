@@ -98,6 +98,7 @@ function pick(o){ return (typeof o === "string") ? o : ((o && (o[medium] || o.hi
 
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function money(n){ return "₹" + n; }
+function pline(p){ return isEn() ? (p.units + " units · " + p.answers + " Q&A") : p.line; }
 function wa(msg){ return "https://wa.me/" + D.whatsapp + "?text=" + encodeURIComponent(msg); }
 function get(){ try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ return []; } }
 function set(l){ try { localStorage.setItem(KEY, JSON.stringify(l)); } catch(e){} }
@@ -135,7 +136,8 @@ function tabs(active){
   var MKICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg>';
   var list = [["", t("home"), I.home, "home"], ["#/explore", t("market"), MKICON, "market"], ["#/mine", t("mine"), I.notes, "mine"], ["#/help", t("help"), I.help, "help"]];
   return '<nav class="tabs">' + list.map(function(x){
-    return '<a href="#' + x[0].replace(/^#/, "") + '" class="' + (x[3] === active ? "on" : "") + '">' + x[2] + '<span>' + x[1] + '</span></a>';
+    var href = x[0] ? "#" + x[0].replace(/^#/, "") : "#/";
+    return '<a href="' + href + '" class="' + (x[3] === active ? "on" : "") + '">' + x[2] + '<span>' + x[1] + '</span></a>';
   }).join("") + '</nav>';
 }
 
@@ -277,7 +279,7 @@ function groupPage(id){
     var href = isReady ? "#/p/" + p.id : wa(isEn() ? "Hi! When will " + p.name + " notes be ready?" : "नमस्ते! " + gtitle + " के " + p.name + " के नोट्स कब तक तैयार होंगे?");
     var ext = isReady ? "" : ' target="_blank" rel="noopener"';
     return '<a class="tile"' + ext + ' href="' + href + '"><div class="ic">' + I.book + '</div>'
-      + '<div><div class="lt">' + esc(p.name) + '</div><div class="ls">' + esc(p.line) + '</div></div>'
+      + '<div><div class="lt">' + esc(p.name) + '</div><div class="ls">' + esc(pline(p)) + '</div></div>'
       + '<div class="lp">' + ((isReady && p.price) ? money(p.price) + '<small>' + esc(t("perPaper")) + '</small>' : '<span class="badge soon">' + esc(t("soon")) + '</span>') + '</div></a>';
   }
   app.innerHTML = head() + '<div class="wrap"><a class="crumb" href="#/s/grad">' + I.back + ' ' + esc(t("back")) + '</a>'
@@ -308,11 +310,11 @@ function paperPage(p){
     return;
   }
   app.innerHTML = head() + '<div class="wrap"><a class="crumb" href="#/">' + I.back + ' ' + esc(t("home")) + '</a>'
-    + '<h1 class="ptitle">' + esc(p.name) + '</h1><div class="pmeta">' + esc(p.en) + ' · ' + esc(p.line) + '</div>'
+    + '<h1 class="ptitle">' + esc(p.name) + '</h1><div class="pmeta">' + esc(p.en) + ' · ' + esc(pline(p)) + '</div>'
     + '<a class="tile" href="#/p/' + p.id + '/sample"><div class="ic">' + I.doc + '</div>'
     +   '<div><div class="lt">' + esc(t("sample")) + '</div><div class="ls">' + esc(t("sampleSub")) + '</div></div><div class="lp">' + I.chev + '</div></a>'
     + '<a class="tile" href="#/p/' + p.id + '/buy"><div class="ic">' + I.book + '</div>'
-    +   '<div><div class="lt">' + esc(t("fullNotes")) + '</div><div class="ls">' + esc(p.line) + '</div></div>'
+    +   '<div><div class="lt">' + esc(t("fullNotes")) + '</div><div class="ls">' + esc(pline(p)) + '</div></div>'
     +   '<div class="lp">' + money(p.price) + '<small>' + esc(t("perPaper")) + '</small></div></a>'
     + '<div class="card" style="margin-top:14px"><h3>' + esc(t("how")) + '</h3><ol class="steps">'
     +   '<li><b>' + esc(t("s1t")) + '</b><span>' + esc(t("s1p")) + '</span></li>'
@@ -496,7 +498,7 @@ function mine(){
     + '<div class="card"><h3>' + esc(t("myPapers")) + ' (' + list.length + ')</h3>'
     + (list.length ? list.map(function(p){
         return '<div class="tile" style="box-shadow:none;margin-bottom:8px"><div class="ic">' + I.doc + '</div>'
-          + '<div><div class="lt">' + esc(p.name) + '</div><div class="ls">' + esc(p.line) + '</div></div>'
+          + '<div><div class="lt">' + esc(p.name) + '</div><div class="ls">' + esc(pline(p)) + '</div></div>'
           + '<a class="lp" style="font-size:11.5px;color:var(--accent);font-weight:700" target="_blank" rel="noopener" href="' + wa("नमस्ते! मुझे " + p.name + " की PDF फिर से भेज दो।") + '">' + esc(t("pdf")) + '</a></div>';
       }).join("") : '<p style="margin:0;font-size:13px;color:var(--muted)">' + esc(t("none")) + '</p>')
     + '</div>'
