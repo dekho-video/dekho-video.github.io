@@ -54,6 +54,13 @@ html[data-theme="light"] .mark{color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.
 .search svg{flex:0 0 18px;color:var(--muted)}
 .search input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:14.5px;color:var(--ink)}
 .search input::placeholder{color:var(--muted)}
+.msw{display:flex;gap:6px;margin:0 0 12px;background:var(--soft);border:1px solid var(--soft-line);border-radius:999px;padding:4px}
+.mbtn{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;padding:9px 10px;border-radius:999px;cursor:pointer}
+.mbtn.on{background:var(--card);color:var(--accent);box-shadow:0 2px 8px rgba(16,18,32,.08)}
+html[data-theme="dark"] .mbtn.on{background:#171A21;box-shadow:none}
+.subhead{display:flex;align-items:center;gap:8px;margin:18px 0 10px;font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.2px}
+.subhead:after{content:"";flex:1;height:1px;background:var(--line)}
+.intro{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 14px}
 .trust{display:flex;gap:6px;margin:12px 0 0;flex-wrap:wrap}
 .pill{font-size:11px;color:var(--accent);background:var(--soft);border-radius:999px;padding:5px 11px;font-weight:600}
 
@@ -212,6 +219,10 @@ var THEME_KEY = "topperNotes.theme";
 var app = document.getElementById("app");
 var board = D.boards[0];
 var q = "";
+var MEDIUM_KEY = "topperNotes.medium";
+var medium = (function(){ try { var m = localStorage.getItem(MEDIUM_KEY); return (m === "en") ? "en" : "hi"; } catch(e){ return "hi"; } })();
+function setMedium(m){ medium = (m === "en") ? "en" : "hi"; try { localStorage.setItem(MEDIUM_KEY, medium); } catch(e){} }
+function isEn(){ return medium === "en"; }
 
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function money(n){ return "₹" + n; }
@@ -287,7 +298,11 @@ function home(){
   app.innerHTML = head()
     + '<div class="hero"><div class="hello">नमस्ते</div>'
     + '<h1>आज क्या पढ़ना है?<br>नोट्स तैयार हैं।</h1>'
-    + '<div class="search">' + I.search + '<input id="q" placeholder="क्लास, पेपर या university खोजो" value="' + esc(q) + '"></div>'
+    + '<div class="msw">'
+    +   '<button class="mbtn' + (medium === "hi" ? " on" : "") + '" data-medium="hi">हिंदी मीडियम</button>'
+    +   '<button class="mbtn' + (medium === "en" ? " on" : "") + '" data-medium="en">English Medium</button>'
+    + '</div>'
+    + '<div class="search">' + I.search + '<input id="q" placeholder="' + (isEn() ? "Search class, paper or university" : "क्लास, पेपर या university खोजो") + '" value="' + esc(q) + '"></div>'
     + '<div class="trust"><span class="pill">हिंदी मीडियम</span><span class="pill">फ्री सैंपल</span><span class="pill">WhatsApp पर PDF</span></div></div>'
     + '<div id="body">' + sectionCards() + comboBlock() + testBlock() + '</div>'
     + '<div id="results" style="display:none"></div>'
@@ -311,7 +326,7 @@ function searchItems(){
       });
     }
   });
-  D.papers.forEach(function(p){ out.push({t: p.name, n: p.en + " · " + (p.ready ? money(p.price) : "जल्द"), hash: p.ready ? "#/p/" + p.id : null, wa: "नमस्ते! मुझे " + p.name + " के नोट्स चाहिए।"}); });
+  D.papers.filter(function(p){ return p.medium === medium; }).forEach(function(p){ out.push({t: p.name, n: p.en + " · " + (p.ready ? money(p.price) : (isEn() ? "Soon" : "जल्द")), hash: p.ready ? "#/p/" + p.id : null, wa: "नमस्ते! मुझे " + p.name + " के नोट्स चाहिए।"}); });
   return out;
 }
 
@@ -337,32 +352,40 @@ function doSearch(){
 function sectionPage(id){
   var s = section(id);
   if (!s) return home();
-  var bodyHtml;
+  var intro = (typeof s.intro === "string") ? s.intro : "";
+  var bodyHtml = "";
   if (s.kind === "classes"){
-    bodyHtml = '<div class="chips">' + D.boards.map(function(b){
-        return '<button class="chip' + (b === board ? " on" : "") + '" data-board="' + esc(b) + '">' + esc(b) + '</button>';
+    bodyHtml = '<div class="boards">' + D.boards.map(function(b){
+        return '<button class="bchip' + (b === board ? " on" : "") + '" data-board="' + esc(b) + '">' + esc(b) + '</button>';
       }).join("") + '</div>'
+      + '<div class="subhead">' + (isEn() ? "CLASSES" : "क्लास चुनो") + '</div>'
       + '<div class="cgrid">' + s.classes.map(function(c){
-        var n = c.label.replace(/[^0-9]/g, "");
         var msg = "नमस्ते! मुझे " + c.label + " (" + board + ") के नोट्स चाहिए। कब तक तैयार होंगे?";
-        return '<a class="ccard" target="_blank" rel="noopener" href="' + wa(msg) + '"><div class="num">' + esc(n) + '</div>'
-          + '<div><div class="cl">' + esc(c.label) + '</div><div class="cs">' + esc(board) + ' · जल्द</div></div></a>';
+        return '<a class="ccard" target="_blank" rel="noopener" href="' + wa(msg) + '"><div class="num">' + esc(c.label.replace(/[^0-9]/g, "")) + '</div>'
+          + '<div><div class="cl">' + esc(c.label) + '</div><div class="cs">' + esc(board) + ' · ' + (isEn() ? "Soon" : "जल्द") + '</div></div></a>';
       }).join("") + '</div>'
-      + '<div class="card" style="margin-top:14px"><h3>अभी कुछ तैयार नहीं है</h3>'
-      + '<p style="margin:0 0 13px;font-size:13px;color:var(--muted)">क्लास 5–12 के नोट्स पर काम शुरू होगा। अपनी क्लास बता दो, तैयार होते ही खबर कर देंगे।</p>'
-      + '<a class="btn btn-wa" target="_blank" rel="noopener" href="' + wa("नमस्ते! मुझे स्कूल के नोट्स चाहिए (" + board + ")। तैयार होने पर बताइए।") + '">' + I.wa + ' WhatsApp पर खबर भेजो</a></div>';
+      + '<div class="subhead">' + (isEn() ? "WHAT IS READY" : "अभी क्या तैयार है") + '</div>'
+      + '<div class="card"><h3>' + (isEn() ? "Nothing yet" : "अभी कुछ तैयार नहीं है") + '</h3>'
+      + '<p style="margin:0 0 13px;font-size:13px;color:var(--muted)">' + (isEn() ? "Class 5–12 notes are being written. Tell us your class and we will message you when they are ready." : "क्लास 5–12 के नोट्स पर काम शुरू होगा। अपनी क्लास बता दो, तैयार होते ही खबर कर देंगे।") + '</p>'
+      + '<a class="btn btn-wa" target="_blank" rel="noopener" href="' + wa("नमस्ते! मुझे स्कूल के नोट्स चाहिए (" + board + ")। तैयार होने पर बताइए।") + '">' + I.wa + ' ' + (isEn() ? "Tell us on WhatsApp" : "WhatsApp पर खबर भेजो") + '</a></div>';
   } else {
-    bodyHtml = (s.items || []).map(function(it){
+    var items = (s.items || []);
+    var readyItems = items.filter(function(it){ return it.ready; });
+    var soonItems = items.filter(function(it){ return !it.ready; });
+    var row = function(it){
       var href = it.group ? "#/g/" + it.group : wa("नमस्ते! मुझे " + it.label + " के नोट्स चाहिए।");
       var ext = it.group ? "" : ' target="_blank" rel="noopener"';
       return '<a class="bcard"' + ext + ' href="' + href + '"><div class="ic">' + (s.id === "grad" ? I.cap : I.target) + '</div>'
         + '<div><div class="bt">' + esc(it.label) + '</div><div class="bs">' + esc(it.note || "") + '</div></div>'
-        + (it.ready ? '<span class="badge" style="margin-left:auto">तैयार</span>' : '<span class="badge soon" style="margin-left:auto">जल्द</span>')
+        + (it.ready ? '<span class="badge" style="margin-left:auto">' + (isEn() ? "Ready" : "तैयार") + '</span>' : '<span class="badge soon" style="margin-left:auto">' + (isEn() ? "Soon" : "जल्द") + '</span>')
         + '<div class="go">' + I.chev + '</div></a>';
-    }).join("");
+    };
+    bodyHtml = (readyItems.length ? '<div class="subhead">' + (isEn() ? "READY NOW" : "अभी तैयार") + '</div>' + readyItems.map(row).join("") : '')
+      + (soonItems.length ? '<div class="subhead">' + (isEn() ? "COMING SOON" : "जल्द आ रहा है") + '</div>' + soonItems.map(row).join("") : '');
   }
-  app.innerHTML = head() + '<div class="wrap"><a class="crumb" href="#/">' + I.back + ' होम</a>'
+  app.innerHTML = head() + '<div class="wrap"><a class="crumb" href="#/">' + I.back + ' ' + (isEn() ? "Home" : "होम") + '</a>'
     + '<h1 class="ptitle">' + esc(s.title) + '</h1><div class="pmeta">' + esc(s.sub) + '</div>'
+    + (intro ? '<p class="intro">' + esc(intro) + '</p>' : '')
     + bodyHtml + '</div>' + foot() + tabs("home");
 }
 
@@ -370,19 +393,25 @@ function sectionPage(id){
 function groupPage(id){
   var g = group(id);
   if (!g) return home();
-  app.innerHTML = head() + '<div class="wrap"><a class="crumb" href="#/">' + I.back + ' होम</a>'
-    + '<h1 class="ptitle">' + esc(g.title) + '</h1><div class="pmeta">' + esc(g.sub) + '</div>'
-    + g.papers.map(function(pid){
-        var p = paper(pid); if (!p) return "";
-        var href = p.ready ? "#/p/" + p.id : wa("नमस्ते! " + g.title + " के " + p.name + " के नोट्स कब तक तैयार होंगे?");
-        var ext = p.ready ? "" : ' target="_blank" rel="noopener"';
-        return '<a class="tile"' + ext + ' href="' + href + '"><div class="ic">' + I.book + '</div>'
-          + '<div><div class="lt">' + esc(p.name) + '</div><div class="ls">' + esc(p.ready ? p.line : "नोट्स बन रहे हैं") + '</div></div>'
-          + '<div class="lp">' + (p.ready ? money(p.price) : '<span class="badge soon">जल्द</span>') + (p.ready ? '<small>प्रति पेपर</small>' : '') + '</div></a>';
-      }).join("")
-    + '<div class="card" style="margin-top:14px"><h3>पूरा सेमेस्टर एक साथ</h3>'
-    + '<p style="margin:0 0 13px;font-size:13px;color:var(--muted)">सारे तैयार पेपर कॉम्बो में ' + money(D.combo.price) + ' में।</p>'
-    + '<a class="btn btn-accent" href="#/combo/pay">अनलॉक करो — ' + money(D.combo.price) + '</a></div>'
+  var ids = (g.papers && (g.papers[medium] || g.papers.hi)) || [];
+  var gtitle = (typeof g.title === "string") ? g.title : (g.title[medium] || g.title.hi);
+  var gsub = (typeof g.sub === "string") ? g.sub : (g.sub[medium] || g.sub.hi);
+  var ready = ids.map(paper).filter(function(p){ return p && p.ready; });
+  var soon = ids.map(paper).filter(function(p){ return p && !p.ready; });
+  function tile(p, isReady){
+    var href = isReady ? "#/p/" + p.id : wa((isEn() ? "Hi! When will " + p.name + " notes be ready?" : "नमस्ते! " + gtitle + " के " + p.name + " के नोट्स कब तक तैयार होंगे?"));
+    var ext = isReady ? "" : ' target="_blank" rel="noopener"';
+    return '<a class="tile"' + ext + ' href="' + href + '"><div class="ic">' + I.book + '</div>'
+      + '<div><div class="lt">' + esc(p.name) + '</div><div class="ls">' + esc(p.line) + '</div></div>'
+      + '<div class="lp">' + ((isReady && p.price) ? money(p.price) + '<small>प्रति पेपर</small>' : '<span class="badge soon">' + (isEn() ? "Soon" : "जल्द") + '</span>') + '</div></a>';
+  }
+  app.innerHTML = head() + '<div class="wrap"><a class="crumb" href="#/s/grad">' + I.back + ' ' + (isEn() ? "Back" : "होम") + '</a>'
+    + '<h1 class="ptitle">' + esc(gtitle) + '</h1><div class="pmeta">' + esc(gsub) + '</div>'
+    + (ready.length ? '<div class="subhead">' + (isEn() ? "READY NOW" : "अभी तैयार") + '</div>' + ready.map(function(p){ return tile(p, true); }).join("") : '')
+    + (soon.length ? '<div class="subhead">' + (isEn() ? "COMING SOON" : "जल्द आ रहा है") + '</div>' + soon.map(function(p){ return tile(p, false); }).join("") : '')
+    + (ready.length ? '<div class="card" style="margin-top:14px"><h3>' + (isEn() ? "Whole semester together" : "पूरा सेमेस्टर एक साथ") + '</h3>'
+        + '<p style="margin:0 0 13px;font-size:13px;color:var(--muted)">' + (isEn() ? "All ready papers in one combo for " : "सारे तैयार पेपर कॉम्बो में ") + money(D.combo.price) + (isEn() ? "." : " में।") + '</p>'
+        + '<a class="btn btn-accent" href="#/combo/pay">' + (isEn() ? "Unlock — " : "अनलॉक करो — ") + money(D.combo.price) + '</a></div>' : '')
     + '</div>' + foot() + tabs("home");
 }
 
@@ -400,8 +429,8 @@ function paperPage(p){
   if (!p.ready){
     app.innerHTML = head() + '<div class="wrap"><a class="crumb" href="#/">' + I.back + ' होम</a>'
       + '<h1 class="ptitle">' + esc(p.name) + '</h1><div class="pmeta">' + esc(p.en) + ' <span class="tag">जल्द</span></div>'
-      + '<div class="card"><h3>इस पेपर के नोट्स बन रहे हैं</h3>'
-      + '<p style="margin:0 0 14px;font-size:13.5px;color:var(--muted)">तैयार होते ही WhatsApp पर बता देंगे। नाम लिखकर भेज दो।</p>'
+      + '<div class="card"><h3>' + (isEn() ? "Notes for this paper are coming soon" : "इस पेपर के नोट्स बन रहे हैं") + '</h3>'
+      + '<p style="margin:0 0 14px;font-size:13.5px;color:var(--muted)">' + (isEn() ? "We will message you on WhatsApp the moment they are ready. Send us your name." : "तैयार होते ही WhatsApp पर बता देंगे। नाम लिखकर भेज दो।") + '</p>'
       + '<a class="btn btn-wa" target="_blank" rel="noopener" href="' + wa("नमस्ते! मुझे " + p.name + " के नोट्स चाहिए। तैयार होने पर बताइए।") + '">' + I.wa + ' WhatsApp पर बताओ</a></div>'
       + '</div>' + foot() + tabs("home");
     return;
@@ -560,6 +589,7 @@ function route(){
   var isPay = (p[0] === "pay") || (p[0] === "combo" && p[1] === "pay");
   document.body.classList.toggle("paypage", isPay);
   window.scrollTo(0, 0);
+  if (p[0] === "medium" && p[1]) { setMedium((p[1] === "english" || p[1] === "en") ? "en" : "hi"); return home(); }
   if (p[0] === "s" && p[1]) return sectionPage(p[1]);
   if (p[0] === "p" && p[1]){
     var pa = paper(p[1]);
@@ -585,6 +615,14 @@ document.addEventListener("click", function(e){
     var mt = document.querySelector('meta[name="theme-color"]');
     if (mt) mt.setAttribute("content", next === "dark" ? "#0F1115" : "#F6F7FB");
     t.innerHTML = next === "dark" ? I.sun : I.moon;
+    return;
+  }
+  var m = e.target.closest ? e.target.closest("[data-medium]") : null;
+  if (m){
+    setMedium(m.getAttribute("data-medium"));
+    q = "";
+    location.hash = "#/medium/" + (medium === "en" ? "english" : "hindi");
+    route();
     return;
   }
   var b = e.target.closest ? e.target.closest("[data-board]") : null;
