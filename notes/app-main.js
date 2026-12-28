@@ -570,7 +570,7 @@ function boardById(id){ return boards().filter(function(b){ return b.id === id; 
 function uniById(id){ return unis().filter(function(u){ return u.id === id; })[0]; }
 
 function listPage(title, sub, items, active){
-  return head() + '<div class="wrap" style="padding-top:16px">'
+  return head() + '<div class="wrap" style="padding-top:16px;padding-bottom:28px">'
     + '<a class="crumb" href="#/">' + I.back + ' ' + esc(t("home")) + '</a>'
     + '<h1 class="ptitle">' + esc(title) + '</h1><div class="pmeta">' + esc(sub) + '</div>'
     + items.map(function(x){
@@ -596,7 +596,7 @@ function boardPage(bid){
     var subs = c.streams ? c.streams.reduce(function(n,st){ return n + st.subjects.length; }, 0) : (c.subjects || []).length;
     return { href: "#/b/" + b.id + "/" + c.id, t: pick(c.label), s: subs + (isEn() ? " subjects" : " विषय"), icon: I.doc };
   });
-  app.innerHTML = head() + '<div class="wrap" style="padding-top:16px">'
+  app.innerHTML = head() + '<div class="wrap" style="padding-top:16px;padding-bottom:28px">'
     + '<a class="crumb" href="#/b">' + I.back + ' ' + esc(isEn() ? "School boards" : "स्कूल बोर्ड") + '</a>'
     + '<h1 class="ptitle">' + esc(pick(b.name)) + '</h1><div class="pmeta">' + esc(pick(b.sub)) + '</div>'
     + items.map(function(x){
@@ -617,7 +617,7 @@ function classPage(bid, cid){
   var b = boardById(bid); if (!b) return boardList();
   var c = b.classes.filter(function(x){ return x.id === cid; })[0];
   if (!c) return boardPage(bid);
-  var html = head() + '<div class="wrap" style="padding-top:16px">'
+  var html = head() + '<div class="wrap" style="padding-top:16px;padding-bottom:28px">'
     + '<a class="crumb" href="#/b/' + b.id + '">' + I.back + ' ' + esc(pick(b.name)) + '</a>'
     + '<h1 class="ptitle">' + esc(pick(c.label)) + '</h1>'
     + '<div class="pmeta">' + esc(pick(b.name)) + ' · ' + esc(isEn() ? "notes coming soon" : "नोट्स जल्द") + '</div>';
@@ -655,7 +655,7 @@ function uniList(){
 function uniPage(uid){
   var u = uniById(uid); if (!u) return uniList();
   var items = u.courses.map(function(c){ return { href: "#/u/" + u.id + "/" + c.id, t: pick(c.label), s: c.papers.length + (isEn() ? " papers" : " पेपर"), icon: I.doc }; });
-  app.innerHTML = head() + '<div class="wrap" style="padding-top:16px">'
+  app.innerHTML = head() + '<div class="wrap" style="padding-top:16px;padding-bottom:28px">'
     + '<a class="crumb" href="#/u">' + I.back + ' ' + esc(isEn() ? "University / College" : "यूनिवर्सिटी / कॉलेज") + '</a>'
     + '<h1 class="ptitle">' + esc(pick(u.name)) + '</h1><div class="pmeta">' + esc(pick(u.sub)) + '</div>'
     + items.map(function(x){
@@ -670,17 +670,17 @@ function coursePage(uid, cid){
   var u = uniById(uid); if (!u) return uniList();
   var c = u.courses.filter(function(x){ return x.id === cid; })[0];
   if (!c) return uniPage(uid);
-  var html = head() + '<div class="wrap" style="padding-top:16px">'
+  var html = head() + '<div class="wrap" style="padding-top:16px;padding-bottom:28px">'
     + '<a class="crumb" href="#/u/' + u.id + '">' + I.back + ' ' + esc(pick(u.name)) + '</a>'
     + '<h1 class="ptitle">' + esc(pick(c.label)) + '</h1><div class="pmeta">' + esc(pick(u.name)) + '</div>';
   html += c.papers.map(function(pp){
     if (pp.ready && pp.route){
       return '<a class="tile" href="' + pp.route + '"><div class="ic">' + I.doc + '</div>'
-        + '<div><div class="lt">' + esc(pick(pp.label)) + '</div><div class="ls">' + esc(isEn() ? "ready now" : "अभी तैयार") + '</div></div>'
+        + '<div><div class="lt">' + esc(pick(pp.label)) + '</div></div>'
         + '<span class="badge" style="margin-left:auto">' + esc(t("ready")) + '</span></a>';
     }
     return '<div class="tile"><div class="ic">' + I.doc + '</div>'
-      + '<div><div class="lt">' + esc(pick(pp.label)) + '</div><div class="ls">' + esc(t("comingSoon")) + '</div></div>'
+      + '<div><div class="lt">' + esc(pick(pp.label)) + '</div></div>'
       + '<span class="badge soon" style="margin-left:auto">' + esc(t("soon")) + '</span></div>';
   }).join("");
   html += '</div>' + foot() + tabs("home");
