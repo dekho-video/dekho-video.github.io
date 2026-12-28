@@ -189,7 +189,7 @@ function home(){
     +   '<button class="mbtn' + (medium === "en" ? " on" : "") + '" data-medium="en">' + esc(t("medEn")) + '</button>'
     + '</div>'
     + '<div class="search">' + I.search + '<input id="q" placeholder="' + esc(t("search")) + '" value="' + esc(q) + '"></div>'
-    + '<div class="trust"><span class="pill">' + esc(t("pill1")) + '</span><span class="pill">' + esc(t("pill2")) + '</span></div></div>'
+    + '<div class="trust"><span class="pill">' + esc(t("pill2")) + '</span><span class="pill">' + esc(isEn() ? "Unlock code" : "Unlock code से PDF") + '</span></div></div>'
     + '<div id="body">' + sectionCards() + comboBlock() + testBlock() + '</div>'
     + '<div id="results" style="display:none"></div>'
     + foot() + tabs("home");
@@ -348,8 +348,10 @@ function paperPage(p){
   }
   app.innerHTML = head() + '<div class="wrap"><a class="crumb" href="#/">' + I.back + ' ' + esc(t("home")) + '</a>'
     + '<h1 class="ptitle">' + esc(p.name) + '</h1><div class="pmeta">' + esc(p.en) + ' · ' + esc(pline(p)) + '</div>'
-    + '<a class="tile" href="#/p/' + p.id + '/sample"><div class="ic">' + I.doc + '</div>'
-    +   '<div><div class="lt">' + esc(t("sample")) + '</div><div class="ls">' + esc(t("sampleSub")) + '</div></div><div class="lp">' + I.chev + '</div></a>'
+    + (p.sample
+        ? '<a class="tile" href="#/p/' + p.id + '/sample"><div class="ic">' + I.doc + '</div>'
+          + '<div><div class="lt">' + esc(t("sample")) + '</div><div class="ls">' + esc(t("sampleSub")) + '</div></div><div class="lp">' + I.chev + '</div></a>'
+        : '')
     + '<a class="tile" href="#/p/' + p.id + '/buy"><div class="ic">' + I.book + '</div>'
     +   '<div><div class="lt">' + esc(t("fullNotes")) + '</div><div class="ls">' + esc(pline(p)) + '</div></div>'
     +   '<div class="lp">' + money(p.price) + '<small>' + esc(t("perPaper")) + '</small></div></a>'
@@ -391,15 +393,19 @@ function buyPage(p){
 }
 
 function samplePage(p){
-  if (!p || !p.ready) return paperPage(p);
-  app.innerHTML = head() + '<div class="wrap"><a class="crumb" href="#/p/' + p.id + '">' + I.back + ' ' + esc(t("back2paper")) + '</a>'
-    + '<h1 class="ptitle">' + esc(t("sample")) + '</h1><div class="pmeta">' + esc(p.name) + '</div>'
-    + '<div class="mock"><div class="q">प्रश्न 1 — बिज़नेस का अर्थ और विशेषताएँ समझाइए।</div><div class="lines"></div></div>'
-    + '<div class="mock"><div class="q">प्रश्न 2 — प्रबंधन के कार्यों को उदाहरण के साथ लिखिए।</div><div class="lines"></div></div>'
-    + '<div class="notice">' + (isEn() ? "This is a layout preview — the real PDF has full answers." : "यह लेआउट का नमूना है — असली PDF में पूरे उत्तर लिखे हैं।") + '</div>'
-    + '<a class="btn btn-wa" target="_blank" rel="noopener" href="' + wa("नमस्ते! मुझे " + p.name + " का फ्री सैंपल चाहिए।") + '">' + I.wa + ' ' + esc(t("msgSent")) + '</a>'
-    + '<div class="hint">' + esc(t("fullNotes")) + ' ' + money(p.price) + '</div>'
-    + '<div style="margin-top:14px"><a class="btn btn-ink" href="#/p/' + p.id + '/buy">' + esc(t("fullNotes")) + ' — ' + money(p.price) + '</a></div>'
+  if (p && p.sample){
+    app.innerHTML = head() + '<div class="wrap" style="padding-top:16px">'
+      + '<a class="crumb" href="#/p/' + p.id + '">' + I.back + ' ' + esc(t("back2paper")) + '</a>'
+      + '<h1 class="ptitle">' + esc(t("sample")) + '</h1><div class="pmeta">' + esc(p.name) + '</div>'
+      + '<a class="btn btn-accent" target="_blank" rel="noopener" href="' + esc(p.sample) + '">' + esc(t("sample")) + '</a>'
+      + '</div>' + foot() + tabs("home");
+    return;
+  }
+  app.innerHTML = head() + '<div class="wrap" style="padding-top:16px">'
+    + '<a class="crumb" href="#/p/' + (p ? p.id : "") + '">' + I.back + ' ' + esc(p ? p.name : "") + '</a>'
+    + '<h1 class="ptitle">' + esc(t("sample")) + '</h1>'
+    + '<div class="card"><h3>' + esc(isEn() ? "Sample coming soon" : "सैंपल जल्द आ रहा है") + '</h3>'
+    + '<p style="margin:0;font-size:13px;color:var(--muted)">' + esc(isEn() ? "This paper does not have a free sample yet." : "इस पेपर का फ्री सैंपल अभी नहीं है।") + '</p></div>'
     + '</div>' + foot() + tabs("home");
 }
 
