@@ -78,7 +78,7 @@
       ".mk-search input{flex:1;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:14.5px;min-width:0}",
       ".mk-chips{display:flex;gap:7px;overflow-x:auto;padding:14px 18px 2px;scrollbar-width:none}",
       ".mk-chips::-webkit-scrollbar{display:none}",
-      ".mk-chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap}",
+      ".mk-chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;min-height:40px}",
       ".mk-chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}",
       ".mk-pays{display:flex;gap:7px;padding:9px 18px 0}",
       ".mk-pays .mk-chip{flex:1;text-align:center;padding:8px 10px}",
@@ -94,7 +94,7 @@
       ".mk-price{font-size:16px;font-weight:800;color:var(--ink)}",
       ".mk-price small{font-size:10.5px;font-weight:600;color:var(--muted);display:block;margin-top:1px}",
       ".mk-free{color:var(--accent)}",
-      ".mk-buy{border:1px solid var(--line);background:var(--soft);color:var(--muted);border-radius:11px;padding:9px 13px;font:inherit;font-size:12.5px;font-weight:700}",
+      ".mk-buy{border:1px solid var(--line);background:var(--soft);color:var(--muted);border-radius:11px;padding:9px 13px;font:inherit;font-size:12.5px;font-weight:700;min-height:44px}",
       ".mk-empty{text-align:center;color:var(--muted);font-size:13.5px;padding:40px 20px;line-height:1.6}",
       ".mk-count{font-size:11.5px;color:var(--muted);padding:10px 18px 0}",
       ".mk-t a{color:inherit;text-decoration:none}",
@@ -312,9 +312,9 @@
         + '<div class="mk-videoS">' + esc(L("टैप करने पर चलेगा", "Tap to play")) + '</div></div></div></div>';
     }
 
-    wrap('<h1 class="mk-h" style="margin-top:10px">' + esc(title) + '</h1>'
+    wrap('<div class="phead"><h1 class="mk-h">' + esc(title) + '</h1>'
       + (p.teacher ? '<p class="mk-sub" style="margin-bottom:10px">' + esc(p.teacher) + '</p>' : '')
-      + '<div class="mk-meta">' + tags.join("") + '</div>'
+      + '<div class="mk-meta">' + tags.join("") + '</div></div>'
       + '<div class="mk-row" style="padding:0 18px">' + priceRow + '</div>'
       + cta
       + (d.desc && (d.desc.hi || d.desc.en)
