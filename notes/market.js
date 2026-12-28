@@ -9,47 +9,10 @@
   var S = { q: "", cat: "all", pay: "all", items: null, medium: "hi", lang: "en", ctx: null, loading: false };
 
   /* ---------- demo products (jab tak Supabase nahi) ---------- */
-  var DEMO = [
-    { id:"d1", cat:"ssc",    subject:"Maths",   exam:"SSC CGL",   t:{hi:"SSC CGL Maths — पूरा कोर्स नोट्स", en:"SSC CGL Maths — full course notes"}, teacher:"Rahul Sir",  price:199, pages:186 },
-    { id:"d2", cat:"ssc",    subject:"English", exam:"SSC CGL",   t:{hi:"SSC English — Grammar + Vocab", en:"SSC English — grammar + vocab"}, teacher:"Neha Ma'am", price:99,  pages:120 },
-    { id:"d3", cat:"ssc",    subject:"GK/GS",   exam:"SSC GD",    t:{hi:"SSC GK/GS वन-लाइनर", en:"SSC GK/GS one-liners"}, teacher:"Rahul Sir", price:0, pages:64 },
-    { id:"d4", cat:"jee",    subject:"Physics", exam:"JEE Main",  t:{hi:"JEE Physics फॉर्मूला बुक", en:"JEE Physics formula book"}, teacher:"Amit Sir", price:0, pages:48 },
-    { id:"d5", cat:"jee",    subject:"Chemistry", exam:"JEE Main", t:{hi:"JEE Chemistry शॉर्ट नोट्स", en:"JEE Chemistry short notes"}, teacher:"Priya Ma'am", price:149, pages:140 },
-    { id:"d6", cat:"jee",    subject:"Maths",   exam:"JEE Advanced", t:{hi:"JEE Maths PYQ हल के साथ", en:"JEE Maths PYQs with solutions"}, teacher:"Amit Sir", price:199, pages:210 },
-    { id:"d7", cat:"coding", subject:"Python",  exam:"Beginner",  t:{hi:"Python हिंदी में — शुरू से", en:"Python in Hindi — from zero"}, teacher:"Dev Bhaiya", price:0, pages:92 },
-    { id:"d8", cat:"coding", subject:"DSA",     exam:"Interview", t:{hi:"DSA इंटरव्यू शीट — 150 सवाल", en:"DSA interview sheet — 150 questions"}, teacher:"Dev Bhaiya", price:249, pages:160 },
-    { id:"d9", cat:"skills", subject:"Excel",   exam:"Job skill", t:{hi:"Excel — ऑफिस के काम के लिए", en:"Excel for office work"}, teacher:"Sana Ma'am", price:79, pages:88 },
-    { id:"d10",cat:"skills", subject:"Spoken English", exam:"Skill", t:{hi:"30 दिन में Spoken English", en:"Spoken English in 30 days"}, teacher:"Neha Ma'am", price:129, pages:110 }
-  ];
+  var DEMO = [];   /* koi demo product nahi — sirf asli */
 
   /* detail fields — screen 2 ke liye (demo) */
-  var DETAIL = {
-    d1: { desc:{hi:"SSC CGL Maths ka poora course — basic se advanced, Hindi me, example ke saath.",
-                en:"Full SSC CGL Maths course — basics to advanced, in Hindi, with examples."},
-          bullets:[{hi:"Poore 186 panne, chapter-wise",en:"All 186 pages, chapter-wise"},
-                   {hi:"Har chapter me 10+ solved example",en:"10+ solved examples per chapter"},
-                   {hi:"PYQ 2018–2025 include",en:"PYQs 2018–2025 included"}],
-          sample:{t:{hi:"पन्ना 1 — Percentage",en:"Page 1 — Percentage"},
-                  lines:["प्रतिशत = (भाग / पूरा) × 100","उदाहरण: 45/60 × 100 = 75%","ट्रिक: 1/8 = 12.5%, 1/6 = 16.67%"]} },
-    d2: { desc:{hi:"SSC English — grammar rules Hindi me + 2000 words ki vocab list.",
-                en:"SSC English — grammar rules explained in Hindi plus a 2000-word vocab list."},
-          bullets:[{hi:"120 panne",en:"120 pages"},{hi:"Error spotting ke 300 sawal",en:"300 error-spotting questions"}],
-          sample:{t:{hi:"पन्ना 1 — Subject-Verb Agreement",en:"Page 1 — Subject-Verb Agreement"},
-                  lines:["Singular subject → singular verb","One of + plural noun → singular verb","उदाहरण: One of the boys is absent."]} },
-    d4: { desc:{hi:"JEE ke liye 48 panne ka formula book — har chapter ke formula ek jagah.",
-                en:"A 48-page formula book for JEE — every chapter's formulas in one place."},
-          bullets:[{hi:"Mechanics se Modern Physics tak",en:"Mechanics to Modern Physics"},
-                   {hi:"2 panne ka free demo sample",en:"Free 2-page demo sample"},
-                   {hi:"Revision ke liye chhota rakha",en:"Kept short for revision"}],
-          pdf:"jee-physics-sample.html",
-          sample:{t:{hi:"पन्ना 1 — Motion",en:"Page 1 — Motion"},
-                  lines:["v = u + at","s = ut + ½at²","v² = u² + 2as"]} },
-    d8: { desc:{hi:"Interview ke liye 150 DSA sawal — Hindi explanation + code.",
-                en:"150 DSA questions for interviews — Hindi explanation plus code."},
-          bullets:[{hi:"Arrays se DP tak",en:"Arrays to DP"},{hi:"Har sawal ka code",en:"Code for every question"}],
-          sample:{t:{hi:"सवाल 1 — Two Sum",en:"Question 1 — Two Sum"},
-                  lines:["Array aur target do. Do numbers dhoondo jinka sum target ho.","Approach: hash map, O(n)","Code: Python + C++"]} }
-  };
+  var DETAIL = {};  /* asli products ka detail yahan aayega */
   function detail(id){
     var base = { desc:{hi:"",en:""}, bullets:[], sample:null, pdf:null, video:null };
     var d = DETAIL[id];
@@ -96,6 +59,12 @@
       ".mk-free{color:var(--accent)}",
       ".mk-buy{border:1px solid var(--line);background:var(--soft);color:var(--muted);border-radius:11px;padding:9px 13px;font:inherit;font-size:12.5px;font-weight:700;min-height:44px}",
       ".mk-empty{text-align:center;color:var(--muted);font-size:13.5px;padding:40px 20px;line-height:1.6}",
+      ".mk-emptybox{text-align:center;padding:34px 18px 10px}",
+      ".mk-emptybox .mk-eic{width:56px;height:56px;margin:0 auto 12px;border-radius:18px;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center}",
+      ".mk-emptybox .mk-eic svg{width:26px;height:26px}",
+      ".mk-emptybox b{display:block;font-size:16px;margin-bottom:6px;color:var(--ink)}",
+      ".mk-emptybox span{display:block;font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:16px}",
+      ".mk-emptybox .btn{max-width:280px;margin:0 auto}",
       ".mk-count{font-size:11.5px;color:var(--muted);padding:10px 18px 0}",
       ".mk-t a{color:inherit;text-decoration:none}",
       ".mk-cta{display:block;box-sizing:border-box;width:calc(100% - 36px);text-align:center;background:var(--ink);color:var(--bg);border:0;border-radius:14px;padding:15px;font:inherit;font-size:15px;font-weight:800;margin:14px 18px 0;text-decoration:none}",
@@ -188,6 +157,15 @@
     if (!box || !S.ctx) return;
     var esc = S.ctx.esc;
     var rows = filtered();
+    if (!rows.length && !(S.items && S.items.length)){
+      box.innerHTML = '<div class="mk-emptybox">'
+        + '<div class="mk-eic">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4.5" y="3" width="15" height="18" rx="3"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg>' + '</div>'
+        + '<b>' + esc(L("अभी कोई नोट नहीं है", "No notes yet")) + '</b>'
+        + '<span>' + esc(L("पहला नोट तुम डाल सकते हो — नाम, दाम, PDF, बस।", "You can add the first one — name, price, PDF.")) + '</span>'
+        + '<a class="btn btn-accent" href="#/creator/new">' + esc(L("पहला नोट डालो", "Add the first note")) + '</a></div>';
+      if (cnt) cnt.textContent = "";
+      return;
+    }
     box.innerHTML = rows.length
       ? rows.map(function(p){ return productCard(p, esc); }).join("")
       : '<div class="mk-empty">' + L("इस फ़िल्टर पर कुछ नहीं मिला।<br>दूसरा नाम या फ़िल्टर आज़माओ।",
@@ -210,7 +188,7 @@
     S.ctx = ctx;
     css();
     var esc = ctx.esc;
-    var demo = !remoteReady();
+    var demo = false;
     ctx.app.innerHTML = ctx.head()
       + '<div class="mk-top">'
       +   '<a class="crumb" href="#/">' + ctx.I.back + ' ' + esc(L("होम", "Home")) + '</a>'
@@ -220,8 +198,7 @@
       +   '<div class="mk-search">' + ctx.I.search + '<input id="mk-q" placeholder="' + esc(L("subject, exam या teacher खोजो", "Search subject, exam or teacher")) + '" value="' + esc(S.q) + '" autocomplete="off"></div>'
       + '</div>'
       + chipRow()
-      + (demo ? '<div class="mk-note">' + esc(L("डेमो डेटा — असली teachers और नोट्स जल्द जुड़ेंगे। खरीदना अभी बंद है।",
-          "Demo data — real teachers and notes are coming. Buying is off for now.")) + '</div>' : '')
+      + ''
       + '<div class="mk-count" id="mk-count"></div>'
       + '<div class="mk-list" id="mk-list"></div>'
       + ctx.foot()
@@ -283,8 +260,10 @@
     if (p.pages) tags.push('<span class="mk-tag">' + p.pages + " " + L("पन्ने", "pages") + '</span>');
 
     var cta = free
-      ? '<a class="mk-cta" href="' + esc(d.pdf || "#") + '" target="_blank" rel="noopener" data-mk-save="' + esc(p.id) + '">' + esc(L("फ्री सैंपल खोलो", "Open free sample")) + '</a>'
-        + '<div class="mk-ctaNote" id="mk-saveNote">' + esc(L("डेमो सैंपल · 2 पन्ने · कोई कीमत नहीं", "Demo sample · 2 pages · no charge")) + '</div>'
+      ? (d.pdf
+          ? '<a class="mk-cta" href="' + esc(d.pdf) + '" target="_blank" rel="noopener" data-mk-save="' + esc(p.id) + '">' + esc(L("फ्री सैंपल खोलो", "Open free sample")) + '</a>'
+            + '<div class="mk-ctaNote" id="mk-saveNote">' + esc(L("नमूना · 2 पन्ने · कोई कीमत नहीं", "Sample · 2 pages · no charge")) + '</div>'
+          : '<button class="mk-cta off" disabled>' + esc(L("सैंपल जल्द", "Sample soon")) + '</button>')
       : '<button class="mk-cta off" disabled>' + esc(L("खरीदो (UPI) — जल्द", "Buy (UPI) — soon")) + '</button>'
         + '<div class="mk-ctaNote">' + esc(L("पेमेंट अभी बंद है। खुलते ही यहीं UPI QR आएगा।", "Payment is off for now. The UPI QR will appear here once it opens.")) + '</div>';
 
@@ -299,7 +278,7 @@
     var sample = "";
     if (d.sample){
       sample = '<div class="mk-sec"><div class="mk-secT">' + esc(L("नमूना", "Sample")) + '</div>'
-        + '<div class="mk-page"><span class="mk-tagline">' + esc(L("नमूना · डेमो", "SAMPLE · DEMO")) + '</span>'
+        + '<div class="mk-page"><span class="mk-tagline">' + esc(L("नमूना", "SAMPLE")) + '</span>'
         + '<div class="mk-pageT">' + esc(cEn() ? d.sample.t.en : d.sample.t.hi) + '</div>'
         + '<p class="mk-pageL">' + d.sample.lines.map(function(l){ return esc(l); }).join("<br>") + '</p></div></div>';
     }
