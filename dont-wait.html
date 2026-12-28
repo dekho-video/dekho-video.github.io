@@ -1007,10 +1007,12 @@ body { margin: 0; display: flex; align-items: center; justify-content: center; }
   // one gesture, one page: every path below goes through turn() or jumpTo()
   var TURN_MS = 400;      // a click this soon after a turn is the touch's own click
   var TAP_MS = 140;       // a real second tap is allowed this soon
+  var touchTurnAt = 0;    // last turn that came from a finger
   function turn(dir, fromTouch) {
     var now = Date.now();
     if (fromTouch ? (now - lock < TAP_MS) : (now - lock < TURN_MS)) return;
     lock = now;
+    if (fromTouch) touchTurnAt = now;
     show(i + (dir < 0 ? -1 : 1));
   }
   function jumpTo(n) {
@@ -1018,31 +1020,60 @@ body { margin: 0; display: flex; align-items: center; justify-content: center; }
     lock = Date.now();
     show(n, true);
   }
-  function dirFromX(x) {
-    var r = book.getBoundingClientRect();
-    return x - r.left < r.width * 0.34 ? -1 : 1;
-  }
   function chevronIn(node) {
     return node && node.closest ? node.closest('.abk-tocgo') : null;
   }
 
-  document.addEventListener('touchstart', function () {}, { passive: true });
+  // A tap is a tap: finger down and up in nearly the same place, quickly.
+  // Anything else is a gesture, and only a clear horizontal swipe turns a page.
+  var TAP_MAX_MOVE = 10;   // px of finger travel still counts as a tap
+  var TAP_MAX_MS = 350;    // a longer press is not a tap
+  var SWIPE_MIN = 60;      // px of horizontal travel for a swipe
+  var ts = null;
+
+  document.addEventListener('touchstart', function (e) {
+    var t = e.changedTouches && e.changedTouches[0];
+    ts = t ? { x: t.clientX, y: t.clientY, t: Date.now(), moved: false, target: e.target } : null;
+  }, { passive: true });
+
+  document.addEventListener('touchmove', function (e) {
+    if (!ts) return;
+    var t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    if (Math.abs(t.clientX - ts.x) > TAP_MAX_MOVE || Math.abs(t.clientY - ts.y) > TAP_MAX_MOVE) ts.moved = true;
+  }, { passive: true });
+
+  document.addEventListener('touchcancel', function () { ts = null; }, { passive: true });
 
   document.addEventListener('touchend', function (e) {
     var t = e.changedTouches && e.changedTouches[0];
-    if (!t) return;
+    var g = ts;
+    ts = null;
+    if (!t || !g) return;
     // the browser's own click after this touch would be a second turn
     if (e.cancelable) e.preventDefault();
-    var go = chevronIn(e.target);
-    if (go) { jumpTo(parseInt(go.getAttribute('data-p'), 10)); return; }
-    turn(dirFromX(t.clientX), true);
+    var dx = t.clientX - g.x;
+    var dy = t.clientY - g.y;
+    var adx = Math.abs(dx);
+    var ady = Math.abs(dy);
+    var dur = Date.now() - g.t;
+    if (!g.moved && adx < TAP_MAX_MOVE && ady < TAP_MAX_MOVE && dur < TAP_MAX_MS) {
+      var go = chevronIn(g.target);
+      if (go) { jumpTo(parseInt(go.getAttribute('data-p'), 10)); return; }
+      turn(1, true);                                  // a tap always goes one page forward
+      return;
+    }
+    // a clear horizontal swipe is the only way to go back
+    if (adx >= SWIPE_MIN && adx > ady * 1.5) turn(dx < 0 ? 1 : -1, true);
   }, { passive: false });
 
   document.addEventListener('click', function (e) {
-    // desktop path; a click synthesized from the touch above is swallowed by the lock
+    // desktop path. A click the browser synthesized from a touch is never a second turn.
+    if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return;
+    if (Date.now() - touchTurnAt < 700) return;
     var go = chevronIn(e.target);
     if (go) { jumpTo(parseInt(go.getAttribute('data-p'), 10)); return; }
-    turn(dirFromX(e.clientX));
+    turn(1);
   }, false);
 
   document.addEventListener('keydown', function (e) {
