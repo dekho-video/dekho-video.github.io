@@ -44,7 +44,7 @@
       ".mk-chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;min-height:40px}",
       ".mk-chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}",
       ".mk-pays{display:flex;gap:7px;padding:9px 18px 0}",
-      ".mk-pays .mk-chip{flex:1;text-align:center;padding:8px 10px}",
+      ".mk-pays .mk-chip{flex:1;text-align:center;padding:8px 10px;justify-content:center}",
       ".mk-note{margin:12px 18px 0;background:var(--soft);border:1px solid var(--soft-line);color:var(--muted);border-radius:12px;padding:8px 11px;font-size:11.5px;line-height:1.45}",
       ".mk-list{padding:12px 18px 130px;display:flex;flex-direction:column;gap:10px}",
       ".mk-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;box-shadow:var(--sh-s)}",
@@ -177,7 +177,7 @@
     var out = CATS.map(function(c){
       return '<button class="mk-chip' + (S.cat === c[0] ? " on" : "") + '" data-mk-cat="' + c[0] + '">' + (en() ? c[2] : c[1]) + '</button>';
     });
-    var pay = [["all", L("सब", "All")], ["free", L("फ्री", "Free")], ["paid", L("पैसे वाले", "Paid")]].map(function(x){
+    var pay = [["all", L("सब", "All")], ["free", L("फ्री", "Free")], ["paid", L("पैसे वाले", "Paid")]].filter(function(x){ return x[0] !== "all"; }).map(function(x){
       return '<button class="mk-chip' + (S.pay === x[0] ? " on" : "") + '" data-mk-pay="' + x[0] + '">' + x[1] + '</button>';
     });
     return '<div class="mk-chips">' + out.join("") + '</div>'
