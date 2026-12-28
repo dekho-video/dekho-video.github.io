@@ -9,7 +9,7 @@ window.TOPPER = {
   version: 5,
   updated: "2026-12-28",
   whatsapp: "919931810465",
-  upiVpa: "",                    /* Karan ki UPI ID yahan daalo, jaise "karan@okhdfcbank" */
+  upiVpa: "karan2009@nyes",       /* Karan ki UPI ID (Navi / Yes Bank handle) */
   payee: "Topper Notes",
 
   brand: { name: "Topper Notes" },
