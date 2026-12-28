@@ -30,7 +30,7 @@ html[data-theme="dark"]{
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'NSD',system-ui,-apple-system,'Segoe UI',sans-serif;
-  font-size:15px;line-height:1.6;padding-bottom:92px;-webkit-font-smoothing:antialiased}
+  font-size:15px;line-height:1.6;padding-bottom:124px;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button{font:inherit}
 h1,h2,h3{margin:0;letter-spacing:-.3px;line-height:1.3}
@@ -536,7 +536,7 @@ function payPage(p){
     } catch(e){ qr = ""; }
   }
   var msg = "नमस्ते! मैंने " + label + " के लिए " + money(amount) + " भेज दिए हैं। स्क्रीनशॉट भेज रहा हूँ — PDF और unlock code भेज दीजिए।";
-  app.innerHTML = head() + '<div class="wrap">'
+  app.innerHTML = head() + '<div class="wrap" style="padding-bottom:36px">'
     + '<a class="crumb" href="' + (p ? "#/p/" + p.id + "/buy" : "#/") + '">' + I.back + ' वापस</a>'
     + '<h1 class="ptitle">अनलॉक करो</h1><div class="pmeta">' + esc(label) + '</div>'
     + '<div class="card">'
