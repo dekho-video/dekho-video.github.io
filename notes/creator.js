@@ -76,6 +76,8 @@
       ".cr-ok .ic{width:56px;height:56px;border-radius:18px;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:24px}",
       ".cr-ok b{display:block;font-size:16px;margin-bottom:6px}",
       ".cr-ok span{display:block;font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:16px}",
+      ".cr-pill{display:inline-block;font-size:9.5px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px;background:var(--soft);color:var(--accent);border:1px solid var(--soft-line);white-space:nowrap}",
+      ".cr-pill.paid{background:var(--bg);color:var(--muted);border-color:var(--line)}",
       ".cr-tag{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.2px;border-radius:999px;padding:2px 7px;background:var(--soft);color:var(--accent);border:1px solid var(--soft-line)}"
     ].join("");
     document.head.appendChild(st);
@@ -143,7 +145,7 @@
       return '<div class="cr-sale' + (paidRow ? " paid" : "") + '">'
         + '<i class="dot"></i>'
         + '<div class="body"><div class="l1">' + esc((C && C.medium === "en") ? x.p.en : x.p.hi) + '</div>'
-        + '<div class="l2">' + esc(line2) + '</div></div>'
+        + '<div class="l2">' + esc(line2.replace(/ · (pending|paid)$/, "")) + '<span class="cr-pill' + (paidRow ? " paid" : "") + '">' + esc(paidRow ? L("मिल गया", "paid") : L("बाकी", "pending")) + '</span></div></div>'
         + '<div class="amt">' + money(net) + '</div></div>';
     }).join("");
 
