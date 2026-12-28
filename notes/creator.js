@@ -22,13 +22,15 @@
 
   var COMMISSION = 15;
 
+  /* own: true = Topper Notes (Karan) ka apna notes — uspar koi commission nahi.
+     own: false = doosre teacher ka notes — 15% platform, 85% teacher. */
   var DEMO_SALES = [
-    { p: { hi: "SSC CGL Maths — पूरा कोर्स नोट्स", en: "SSC CGL Maths — full course notes" }, d: { hi: "26 दिसंबर", en: "26 Dec" }, amt: 199, st: "pending" },
-    { p: { hi: "SSC English — Grammar + Vocab", en: "SSC English — grammar + vocab" }, d: { hi: "25 दिसंबर", en: "25 Dec" }, amt: 99, st: "pending" },
-    { p: { hi: "SSC CGL Maths — पूरा कोर्स नोट्स", en: "SSC CGL Maths — full course notes" }, d: { hi: "22 दिसंबर", en: "22 Dec" }, amt: 199, st: "paid" },
-    { p: { hi: "SSC GK/GS वन-लाइनर", en: "SSC GK/GS one-liners" }, d: { hi: "19 दिसंबर", en: "19 Dec" }, amt: 0, st: "paid" }
+    { p: { hi: "SSC CGL Maths — पूरा कोर्स नोट्स", en: "SSC CGL Maths — full course notes" }, d: { hi: "26 दिसंबर", en: "26 Dec" }, amt: 199, st: "pending", own: true },
+    { p: { hi: "SSC English — Grammar + Vocab", en: "SSC English — grammar + vocab" }, d: { hi: "25 दिसंबर", en: "25 Dec" }, amt: 99, st: "pending", own: false },
+    { p: { hi: "SSC CGL Maths — पूरा कोर्स नोट्स", en: "SSC CGL Maths — full course notes" }, d: { hi: "22 दिसंबर", en: "22 Dec" }, amt: 199, st: "paid", own: true },
+    { p: { hi: "SSC GK/GS वन-लाइनर", en: "SSC GK/GS one-liners" }, d: { hi: "19 दिसंबर", en: "19 Dec" }, amt: 0, st: "paid", own: false }
   ];
-  function cut(a){ return Math.round(a * COMMISSION / 100); }
+  function cut(a, own){ return own ? 0 : Math.round(a * COMMISSION / 100); }
 
   function css(){
     if (document.getElementById("cr-css")) return;
@@ -115,24 +117,28 @@
   function dash(ctx){
     C = ctx; css();
     var s = sess() || { name: "Rahul Sir", demo: true };
-    var total = 0, paid = 0, pending = 0;
-    DEMO_SALES.forEach(function(x){ total += x.amt; if (x.st === "paid") paid += x.amt; else pending += x.amt; });
+    var total = 0, commission = 0, pendingNet = 0, paidNet = 0;
+    DEMO_SALES.forEach(function(x){
+      var c = cut(x.amt, x.own), net = x.amt - c;
+      total += x.amt; commission += c;
+      if (x.st === "paid") paidNet += net; else pendingNet += net;
+    });
     var mine = products();
-    var pendNet = pending - cut(pending);
 
     var nums = '<div class="cr-3">'
       + '<div class="cr-num"><div class="v">' + money(total) + '</div><div class="k">' + esc(L("कुल बिक्री", "Total sales")) + '</div></div>'
-      + '<div class="cr-num"><div class="v">' + money(cut(total)) + '</div><div class="k">' + esc(L("कमीशन कटा " + COMMISSION + "%", COMMISSION + "% commission")) + '</div></div>'
-      + '<div class="cr-num big"><div class="v">' + money(pendNet) + '</div><div class="k">' + esc(L("मिलना बाकी", "Pending payout")) + '</div></div>'
+      + '<div class="cr-num"><div class="v">' + money(commission) + '</div><div class="k">' + esc(L("कमीशन कटा", "Commission")) + '</div></div>'
+      + '<div class="cr-num big"><div class="v">' + money(pendingNet) + '</div><div class="k">' + esc(L("मिलना बाकी", "Pending payout")) + '</div></div>'
       + '</div>'
-      + '<div class="cr-hintline">' + esc(L("कमीशन " + COMMISSION + "% Topper Notes का, बाकी तुम्हारा। पेमेंट सिस्टम अभी बंद है — यह सिर्फ़ हिसाब है।", COMMISSION + "% goes to Topper Notes, the rest is yours. Payouts are off for now — this is only the calculation.")) + '</div>';
+      + '<div class="cr-hintline">' + esc(L("अपने नोट्स पर 100% तुम्हारा · दूसरे teachers के नोट्स पर " + COMMISSION + "% ऐप का। पेमेंट सिस्टम अभी बंद है — यह सिर्फ़ हिसाब है।", "Your own notes: 100% yours · other teachers' notes: " + COMMISSION + "% to the app. Payouts are off for now — this is only the calculation.")) + '</div>';
 
     rows = DEMO_SALES.map(function(x){
-      var net = x.amt - cut(x.amt);
+      var c = cut(x.amt, x.own), net = x.amt - c;
       var paidRow = x.st === "paid";
+      var share = x.own ? L("तुम्हारा 100%", "100% yours") : (L("तुम्हारा " + money(net) + " (" + money(c) + " कमीशन)", "your " + money(net) + " (" + money(c) + " commission)"));
       var line2 = (en()
-        ? (x.d.en + " · sold for " + money(x.amt) + " · your " + money(net) + " (" + money(cut(x.amt)) + " commission) · ")
-        : (x.d.hi + " · " + money(x.amt) + " में बिका · तुम्हारा " + money(net) + " (" + money(cut(x.amt)) + " कमीशन) · "))
+        ? (x.d.en + " · sold for " + money(x.amt) + " · " + share + " · ")
+        : (x.d.hi + " · " + money(x.amt) + " में बिका · " + share + " · "))
         + (paidRow ? L("मिल गया", "paid") : L("बाकी", "pending"));
       return '<div class="cr-sale' + (paidRow ? " paid" : "") + '">'
         + '<i class="dot"></i>'
