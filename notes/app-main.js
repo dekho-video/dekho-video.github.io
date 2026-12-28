@@ -551,6 +551,7 @@ function help(){
     + '<p style="margin:0 0 10px;font-size:13px;color:var(--muted)">' + esc(isEn() ? "Order, payment or PDF problem — support is being set up. The contact option will appear right here." : "ऑर्डर, पेमेंट या PDF की दिक्कत — सहायता चालू हो रही है। संपर्क का तरीका यहीं दिखेगा।") + '</p>'
     + '<p style="margin:0;font-size:12px;color:var(--muted)">' + esc(isEn() ? "Until then nothing is charged on this site: payment is off." : "तब तक इस साइट पर कोई पैसा नहीं कटता: पेमेंट बंद है।") + '</p></div>'
     + '<div class="card"><h3>' + esc(isEn() ? "More" : "और जानकारी") + '</h3>'
+    + '<a class="hlink" href="how-it-works.html">' + esc(isEn() ? "How this app works" : "यह ऐप कैसे काम करता है") + '</a>'
     + '<a class="hlink" href="privacy.html">' + esc(isEn() ? "Privacy Policy" : "प्राइवेसी पॉलिसी") + '</a>'
     + '<a class="hlink" href="terms.html">' + esc(isEn() ? "Terms & Conditions" : "नियम और शर्तें") + '</a>'
     + '<a class="hlink" href="refund.html">' + esc(isEn() ? "Refund Policy" : "रिफंड पॉलिसी") + '</a>'
