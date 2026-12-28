@@ -609,7 +609,7 @@ function boardPage(bid){
 
 function subjectTile(bid, cid, sub){
   return '<a class="tile" href="#/b/' + bid + '/' + cid + '/' + encodeURIComponent(sub) + '"><div class="ic">' + I.doc + '</div>'
-    + '<div><div class="lt">' + esc(sub) + '</div><div class="ls">' + esc(t("comingSoon")) + '</div></div>'
+    + '<div><div class="lt">' + esc(sub) + '</div></div>'
     + '<span class="badge soon" style="margin-left:auto">' + esc(t("soon")) + '</span></a>';
 }
 
