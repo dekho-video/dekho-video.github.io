@@ -118,7 +118,7 @@
   function fetchRemote(){
     if (S.loading) return;
     S.loading = true;
-    var url = CFG.supabaseUrl.replace(/\/$/, "") + "/rest/v1/products?select=*&status=eq.published&limit=60";
+    var url = CFG.supabaseUrl.replace(/\/$/, "") + "/rest/v1/products?select=*&status=eq.live&limit=60";
     fetch(url, { headers: { apikey: CFG.supabaseAnonKey, Authorization: "Bearer " + CFG.supabaseAnonKey } })
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(rows){
