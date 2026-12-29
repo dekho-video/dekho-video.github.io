@@ -24,9 +24,9 @@ var qrTimer = null;
 var medium = (function(){ try { var m = localStorage.getItem(MEDIUM_KEY); return (m === "en") ? "en" : "hi"; } catch(e){ return "hi"; } })();
 function setMedium(m){ medium = (m === "en") ? "en" : "hi"; try { localStorage.setItem(MEDIUM_KEY, medium); } catch(e){} }
 /* UI ki bhasha (lang) aur notes ki bhasha (medium) alag-alag hain.
-   lang = app ka text (buttons, headings, errors) — default English.
+   lang = app ka text (buttons, headings, errors) — default Hindi.
    medium = notes/paper ka content. */
-var lang = (function(){ try { var v = localStorage.getItem(LANG_KEY); return (v === "hi") ? "hi" : "en"; } catch(e){ return "en"; } })();
+var lang = (function(){ try { var v = localStorage.getItem(LANG_KEY); return (v === "en") ? "en" : "hi"; } catch(e){ return "hi"; } })();
 function setLang(l){ lang = (l === "hi") ? "hi" : "en"; try { localStorage.setItem(LANG_KEY, lang); } catch(e){} }
 function isEn(){ return lang === "en"; }
 
