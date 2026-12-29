@@ -469,7 +469,7 @@
       "#rd-x{margin-left:auto}",
       "#rd-in,#rd-out{min-width:44px}",
       ".rd-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 8px 40px;display:flex;flex-direction:column;align-items:center;gap:10px}",
-      ".rd-body canvas{max-width:100%;background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.4)}",
+      ".rd-body canvas{max-width:100%;background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.4);image-rendering:auto;display:block}",
       ".rd-msg{color:#ddd;font-size:13.5px;line-height:1.6;text-align:center;padding:40px 18px;max-width:420px}",
       ".rd-msg a{color:#a9aaff;font-weight:800}"
     ].join("");
