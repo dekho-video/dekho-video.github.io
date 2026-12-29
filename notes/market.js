@@ -142,7 +142,7 @@
   function fetchRemote(){
     if (S.loading) return;
     S.loading = true;
-    var url = CFG.supabaseUrl.replace(/\/$/, "") + "/rest/v1/products?select=*&status=eq.live&limit=60";
+    var url = CFG.supabaseUrl.replace(/\/$/, "") + "/rest/v1/products_pub?select=*&limit=60";
     fetch(url, { headers: { apikey: CFG.supabaseAnonKey, Authorization: "Bearer " + CFG.supabaseAnonKey } })
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(rows){
@@ -640,7 +640,7 @@
         .then(function(items){
           var ids = (items || []).map(function(x){ return x.product_id; });
           if (!ids.length) return draw(set, [], []);
-          return fetch(base + "/rest/v1/products?select=id,title_hi,title_en,subject,paper&id=in.(" + ids.map(encodeURIComponent).join(",") + ")", { headers: hdr })
+          return fetch(base + "/rest/v1/products_pub?select=id,title_hi,title_en,subject,paper&id=in.(" + ids.map(encodeURIComponent).join(",") + ")", { headers: hdr })
             .then(function(r){ return r.ok ? r.json() : []; })
             .then(function(prods){ draw(set, items, prods || []); });
         }).catch(function(){ draw(set, [], []); });
