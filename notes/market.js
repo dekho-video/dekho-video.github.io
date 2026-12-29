@@ -6,6 +6,7 @@
    ===================================================================== */
 (function(){
   var CFG = window.MARKET_CONFIG || {};
+  function SB(){ return window.SB; }
   var S = { q: "", cat: "all", board: "", uni: "", sem: "", pay: "all", items: null, medium: "hi", lang: "en", ctx: null, loading: false };
 
   /* ---------- demo products (jab tak Supabase nahi) ---------- */
