@@ -467,9 +467,12 @@
         SB().select("purchases", "select=amount,status,created_at,product_id,teacher:products(teacher_id,teacher_name,title_hi,title_en,price),payout_id&status=eq.paid&order=paid_at.desc&limit=200"),
         SB().select("products", "select=id,title_hi,title_en,price,is_free,status,teacher_name,created_at,subject,pdf_path,cover_path&order=created_at.desc&limit=100"),
         SB().select("profiles", "select=id,naam,role,blocked,upi_id,payout_qr,created_at&order=created_at.desc&limit=100"),
-        SB().select("payouts", "select=*,profiles(naam)&order=created_at.desc&limit=50")
+        SB().select("payouts", "select=*,profiles(naam)&order=created_at.desc&limit=50"),
+        SB().select("bundles", "select=id,title_hi,title_en,price,is_free,status,teacher_name,created_at&order=created_at.desc&limit=100").catch(function(){ return []; }),
+        SB().select("bundle_items", "select=bundle_id&limit=1000").catch(function(){ return []; })
       ]).then(function(res){
         var buys = res[0] || [], prods = res[1] || [], users = res[2] || [], outs = res[3] || [];
+        var sets = res[4] || [], setItems = res[5] || [];
         var total = 0, today = 0, t0 = new Date(); t0.setHours(0,0,0,0);
         buys.forEach(function(b){
           total += b.amount || 0;
@@ -501,6 +504,20 @@
             + '<button class="sh-mini" data-sh-del="' + esc(p.id) + '" data-sh-pdf="' + esc(p.pdf_path || "") + '" data-sh-cover="' + esc(p.cover_path || "") + '" data-sh-title="' + esc(t) + '">'
             + esc(L("हटाओ", "Delete")) + '</button></div>';
         }).join("") : '<div class="sh-empty">' + esc(L("कोई नोट्स नहीं।", "No notes.")) + '</div>';
+
+        var setCount = {};
+        (setItems || []).forEach(function(x){ setCount[x.bundle_id] = (setCount[x.bundle_id] || 0) + 1; });
+        var slist = sets.length ? sets.map(function(b){
+          var t = b.title_hi || b.title_en || b.id;
+          var live = b.status === "live";
+          var n = setCount[b.id] || 0;
+          return '<div class="sh-li"><div class="m"><div class="l1">' + esc(t) + '</div>'
+            + '<div class="l2">' + esc([b.teacher_name, b.price ? money(b.price) : L("फ्री", "Free"), n + " " + L("नोट", "notes"), b.status].filter(Boolean).join(" · ")) + '</div></div>'
+            + '<button class="sh-mini' + (live ? " on" : "") + '" data-sh-bhide="' + esc(b.id) + '" data-sh-bstatus="' + esc(b.status) + '">'
+            + esc(live ? L("छिपाओ", "Hide") : L("दिखाओ", "Show")) + '</button>'
+            + '<button class="sh-mini" data-sh-bdel="' + esc(b.id) + '" data-sh-btitle="' + esc(t) + '">'
+            + esc(L("हटाओ", "Delete")) + '</button></div>';
+        }).join("") : '<div class="sh-empty">' + esc(L("कोई सेट नहीं।", "No sets.")) + '</div>';
 
         var ulist = users.length ? users.map(function(u){
           return '<div class="sh-li"><div class="m"><div class="l1">' + esc(u.naam || L("बिना नाम", "No name")) + '</div>'
@@ -583,6 +600,7 @@
           + meter
           + '<div class="sh-sec"><div class="sh-secT">' + esc(L("बिक्री", "Sales")) + '</div><div class="card">' + sales + '</div></div>'
           + '<div class="sh-sec"><div class="sh-secT">' + esc(L("नोट्स", "Notes")) + '</div><div class="card">' + plist + '</div></div>'
+          + '<div class="sh-sec"><div class="sh-secT">' + esc(L("सेट (पूरा सेमेस्टर)", "Sets (full semester)")) + '</div><div class="card">' + slist + '</div></div>'
           + '<div class="sh-sec"><div class="sh-secT">' + esc(L("यूज़र", "Users")) + '</div><div class="card">' + ulist + '</div></div>'
           + '<div class="sh-sec"><div class="sh-secT">' + esc(L("पेआउट बाकी", "Payouts pending")) + '</div><div class="card">' + payout + '</div></div>'
           + '<div class="sh-sec"><div class="sh-secT">' + esc(L("पेआउट हो गए", "Payouts done")) + '</div><div class="card">' + past + '</div></div>'
@@ -650,6 +668,18 @@
       .catch(function(e){ btn.disabled = false; alert(etext(e)); });
   }
 
+  function deleteBundle(btn){
+    var id = btn.getAttribute("data-sh-bdel");
+    var title = btn.getAttribute("data-sh-btitle") || "";
+    var ok = window.confirm(L("यह सेट हट जाएगा — " + title + ". अंदर के नोट्स बने रहेंगे, सिर्फ़ सेट खत्म होगा। पक्का?", "This set will be deleted — " + title + ". The notes inside stay; only the set goes. Sure?"));
+    if (!ok) return;
+    btn.disabled = true;
+    SB().del("bundle_items", "bundle_id=eq." + encodeURIComponent(id))
+      .then(function(){ return SB().del("bundles", "id=eq." + encodeURIComponent(id)); })
+      .then(function(){ routeAgain(); })
+      .catch(function(e){ btn.disabled = false; var e6 = document.getElementById("sh-e"); if (e6) e6.textContent = etext(e); });
+  }
+
   function routeAgain(){ if (window.__route) window.__route(); }
 
   /* ---------- clicks ---------- */
@@ -679,6 +709,18 @@
     if (ed){ editProduct(ed.getAttribute("data-sh-edit")); return; }
     var dl = t.closest("[data-sh-del]");
     if (dl){ deleteProduct(dl); return; }
+    var bhide = t.closest("[data-sh-bhide]");
+    if (bhide){
+      var bid = bhide.getAttribute("data-sh-bhide");
+      var bst = bhide.getAttribute("data-sh-bstatus");
+      var bnext = bst === "live" ? "hidden" : "live";
+      bhide.disabled = true;
+      SB().update("bundles", "id=eq." + encodeURIComponent(bid), { status: bnext }).then(function(){ routeAgain(); })
+        .catch(function(err){ bhide.disabled = false; var e5 = document.getElementById("sh-e"); if (e5) e5.textContent = etext(err); });
+      return;
+    }
+    var bdel = t.closest("[data-sh-bdel]");
+    if (bdel){ deleteBundle(bdel); return; }
     var blk = t.closest("[data-sh-block]");
     if (blk){
       var uid = blk.getAttribute("data-sh-block");
