@@ -585,6 +585,7 @@
     }
 
     function relayout(){
+      Array.prototype.forEach.call(pageList(), release);
       layout();
       paintVisible();
     }
