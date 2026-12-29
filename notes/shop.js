@@ -465,7 +465,9 @@
     st.textContent = [
       "#tn-reader{position:fixed;inset:0;z-index:9999;background:#0b0b0f;display:flex;flex-direction:column}",
       ".rd-top{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#12121a;color:#fff;font-size:13px;font-weight:800;position:sticky;top:0;z-index:2}",
-      ".rd-top button{margin-left:auto;background:#242433;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:800}",
+      ".rd-top button{background:#242433;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:800}",
+      "#rd-x{margin-left:auto}",
+      "#rd-in,#rd-out{min-width:44px}",
       ".rd-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 8px 40px;display:flex;flex-direction:column;align-items:center;gap:10px}",
       ".rd-body canvas{max-width:100%;background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.4)}",
       ".rd-msg{color:#ddd;font-size:13.5px;line-height:1.6;text-align:center;padding:40px 18px;max-width:420px}",
@@ -479,15 +481,67 @@
     var ov = document.createElement("div");
     ov.id = "tn-reader";
     ov.innerHTML = '<div class="rd-top"><span id="rd-title">' + esc(L("पढ़ रहे हो", "Reading")) + '</span>'
-      + '<span id="rd-pg"></span><button id="rd-x">' + esc(L("बंद करो", "Close")) + '</button></div>'
+      + '<span id="rd-pg"></span>'
+      + '<button id="rd-out">−</button><button id="rd-in">+</button>'
+      + '<button id="rd-x">' + esc(L("बंद करो", "Close")) + '</button></div>'
       + '<div class="rd-body" id="rd-body"><div class="rd-msg">' + esc(L("PDF खुल रही है…", "Opening the PDF…")) + '</div></div>';
     document.body.appendChild(ov);
     document.body.style.overflow = "hidden";
-    function close(){ try { ov.remove(); } catch(e){} document.body.style.overflow = ""; }
+
+    var pdfDoc = null, zoom = 1, timer = null, shown = 1, total = 0;
+    function dpr(){ return Math.min(3, Math.max(1, window.devicePixelRatio || 1)); }
+    function bodyEl(){ return ov.querySelector("#rd-body"); }
+    function cssWidth(){
+      var b = bodyEl();
+      var w = (b && b.clientWidth) ? b.clientWidth : window.innerWidth;
+      return Math.max(220, Math.min(w - 18, 900));
+    }
+    function setPg(n){ if (n !== shown){ shown = n; var pg = ov.querySelector("#rd-pg"); if (pg) pg.textContent = L("पन्ना " + n + " / " + total, "Page " + n + " / " + total); } }
+
+    function draw(){
+      if (!pdfDoc) return;
+      var body = bodyEl();
+      body.innerHTML = "";
+      var cssW = cssWidth() * zoom;
+      var i = 1;
+      function step(){
+        if (i > pdfDoc.numPages) return;
+        var n = i;
+        pdfDoc.getPage(n).then(function(page){
+          var vp1 = page.getViewport({ scale: 1 });
+          var rs = (cssW / vp1.width) * dpr();
+          var vp = page.getViewport({ scale: rs });
+          var cv = document.createElement("canvas");
+          cv.width = Math.floor(vp.width);
+          cv.height = Math.floor(vp.height);
+          cv.style.width = Math.floor(cssW) + "px";
+          cv.style.height = Math.floor(cssW * vp1.height / vp1.width) + "px";
+          cv.setAttribute("data-page", n);
+          body.appendChild(cv);
+          page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise.then(function(){ i++; step(); })
+            .catch(function(){ i++; step(); });
+        }).catch(function(){ i++; step(); });
+      }
+      step();
+      setPg(1);
+    }
+    function redrawSoon(){ clearTimeout(timer); timer = setTimeout(draw, 220); }
+    function onResize(){ redrawSoon(); }
+
+    function close(){
+      try { ov.remove(); } catch(e){}
+      document.body.style.overflow = "";
+      window.removeEventListener("resize", onResize);
+      if (window.visualViewport) { try { window.visualViewport.removeEventListener("resize", onResize); } catch(e){} }
+    }
     ov.querySelector("#rd-x").addEventListener("click", close);
+    ov.querySelector("#rd-in").addEventListener("click", function(){ zoom = Math.min(3, Math.round(zoom * 1.25 * 100) / 100); draw(); });
+    ov.querySelector("#rd-out").addEventListener("click", function(){ zoom = Math.max(0.6, Math.round(zoom / 1.25 * 100) / 100); draw(); });
+    window.addEventListener("resize", onResize);
+    if (window.visualViewport) { try { window.visualViewport.addEventListener("resize", onResize); } catch(e){} }
 
     function fail(msg){
-      var b = ov.querySelector("#rd-body");
+      var b = bodyEl();
       b.innerHTML = '<div class="rd-msg"><b>' + esc(L("PDF नहीं खुल पाई", "The PDF did not open")) + '</b><br>'
         + esc(msg || L("फाइल नहीं मिली या नेट नहीं है।", "The file was not found or the network is down.")) + '<br><br>'
         + '<a href="#/help">' + esc(L("Help से मदद लो", "Get help from Help")) + '</a></div>';
@@ -501,36 +555,13 @@
         var pdfjsLib = r[0], url = r[1];
         if (!url) { fail(); return; }
         return pdfjsLib.getDocument({ url: url }).promise.then(function(pdf){
-          var body = ov.querySelector("#rd-body");
-          body.innerHTML = "";
-          var total = pdf.numPages;
-          var shown = 0;
-          function next(n){
-            if (n > total) return;
-            pdf.getPage(n).then(function(page){
-              var vw = Math.min(window.innerWidth - 26, 900);
-              var vp1 = page.getViewport({ scale: 1 });
-              var scale = vw / vp1.width;
-              var vp = page.getViewport({ scale: scale * (window.devicePixelRatio > 1 ? Math.min(2, window.devicePixelRatio) : 1) });
-              var cv = document.createElement("canvas");
-              cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
-              cv.style.width = Math.floor(vp.width / (window.devicePixelRatio > 1 ? Math.min(2, window.devicePixelRatio) : 1)) + "px";
-              cv.setAttribute("data-page", n);
-              body.appendChild(cv);
-              page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise.then(function(){ next(n + 1); })
-                .catch(function(){ next(n + 1); });
-            }).catch(function(){ next(n + 1); });
-          }
-          next(1);
-          var pg = ov.querySelector("#rd-pg");
-          pg.textContent = L("पन्ना 1 / ", "Page 1 / ") + total;
-          body.addEventListener("scroll", function(){
-            var cvs = body.querySelectorAll("canvas");
+          pdfDoc = pdf; total = pdf.numPages;
+          draw();
+          bodyEl().addEventListener("scroll", function(){
+            var cvs = bodyEl().querySelectorAll("canvas");
             var cur = 1;
-            for (var i = 0; i < cvs.length; i++){
-              if (cvs[i].getBoundingClientRect().top < 120) cur = i + 1;
-            }
-            if (cur !== shown){ shown = cur; pg.textContent = L("पन्ना " + cur + " / " + total, "Page " + cur + " / " + total); }
+            for (var k = 0; k < cvs.length; k++){ if (cvs[k].getBoundingClientRect().top < 120) cur = k + 1; }
+            setPg(cur);
           });
         });
       }).catch(function(){ fail(); });
