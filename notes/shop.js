@@ -636,8 +636,7 @@
         .then(function(rows){
           if (!rows || !rows.length){
             slot.innerHTML = '<div class="sh-empty">' + esc(L("अभी कुछ नहीं खरीदा। मार्केटप्लेस से नोट्स लो — वो यहीं दिखेंगे।", "Nothing bought yet. Get notes from the marketplace and they show up here.")) + '</div>';
-            return;
-          }
+          } else {
           var le = document.getElementById("lib-empty-local");
           if (le) le.remove();   /* cloud me kharida hua hai to "kuch nahi kharida" na dikhe */
           slot.innerHTML = rows.map(function(r){
@@ -647,6 +646,48 @@
               + '<div class="l2">' + esc([p.subject, p.price ? money(p.price) : L("फ्री", "Free")].filter(Boolean).join(" · ")) + '</div></div>'
               + '<button class="sh-mini on" data-sh-open="' + esc(p.id) + '">' + esc(L("PDF", "PDF")) + '</button></div>';
           }).join("");
+          }
+          SB().select("orders", "select=*&student_id=eq." + encodeURIComponent(uid) + "&order=created_at.desc&limit=100").then(function(ords){
+            ords = ords || [];
+            var tids = [];
+            ords.forEach(function(o){ if (o.teacher_id && tids.indexOf(o.teacher_id) < 0) tids.push(o.teacher_id); });
+            var nameP = tids.length
+              ? SB().select("profiles", "select=id,naam&id=in.(" + tids.join(",") + ")").catch(function(){ return []; })
+              : Promise.resolve([]);
+            nameP.then(function(prs){
+              var nm = {};
+              (prs || []).forEach(function(x){ nm[x.id] = x.naam; });
+              var items = ords.map(function(o){
+                return {
+                  title: o.title || "",
+                  sub: [nm[o.teacher_id] || L("टीचर", "Teacher"), o.item_type === "set" ? L("सेट", "Set") : L("नोट", "Note"), new Date(o.created_at).toLocaleDateString()].join(" · "),
+                  amount: o.amount || 0,
+                  st: ordStatus(o.status)
+                };
+              });
+              var seen = {};
+              ords.forEach(function(o){ if (o.product_id) seen[o.product_id] = 1; });
+              (rows || []).forEach(function(r){
+                var p = r.products || {};
+                if (p.id && seen[p.id]) return;
+                items.push({
+                  title: (E() ? (p.title_en || p.title_hi) : (p.title_hi || p.title_en)) || "",
+                  sub: [L("टीचर", "Teacher"), L("फ्री", "Free"), new Date(r.paid_at || r.created_at || Date.now()).toLocaleDateString()].join(" · "),
+                  amount: r.amount || 0,
+                  st: { t: L("मिल गया", "Received"), c: "var(--good)" }
+                });
+              });
+              if (!items.length) return;
+              var hist = '<div class="sh-sec"><div class="sh-secT">' + esc(L("इतिहास", "History")) + '</div><div class="card">'
+                + items.map(function(x){
+                    return '<div class="sh-li"><div class="m"><div class="l1">' + esc(x.title) + '</div>'
+                      + '<div class="l2">' + esc(x.sub) + '</div></div>'
+                      + '<div style="text-align:right;margin-right:6px"><div style="font-weight:800;font-size:13px">' + money(x.amount) + '</div>'
+                      + '<div style="font-size:11px;font-weight:800;color:' + x.st.c + '">' + esc(x.st.t) + '</div></div></div>';
+                  }).join("") + '</div></div>';
+              slot.insertAdjacentHTML("beforeend", hist);
+            });
+          }).catch(function(){});
         }).catch(function(){
           slot.innerHTML = '<div class="sh-empty">' + esc(L("लोड नहीं हो पाया — फिर कोशिश करो।", "Could not load — try again.")) + '</div>';
         });
