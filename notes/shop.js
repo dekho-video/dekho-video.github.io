@@ -117,7 +117,7 @@
       medium: r.medium || "hi",
       cover: r.cover_path ? SB().publicUrl("covers", r.cover_path) : "",
       isSample: !!(r.is_sample),
-      samplePath: r.sample_path || "",
+      samplePath: r.sample_path || (r.is_sample ? (r.pdf_path || "") : ""),
       raw: r
     };
   }
