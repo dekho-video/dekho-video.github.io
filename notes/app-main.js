@@ -391,22 +391,24 @@ function normSub(v){
 }
 function sampleSlot(p){
   var slot = document.getElementById("smpSlot");
-  if (!slot || !window.SB || !window.SB.select) return;
+  if (!slot || !window.SHOP || !window.SHOP.load) return;
   var want = normSub(p.en || p.name);
-  window.SB.select("products", "select=id,title_hi,title_en,subject,pages&is_sample=eq.true&status=eq.live&limit=50")
-    .then(function(rows){
-      var hit = null;
-      (rows || []).forEach(function(r){
-        if (hit) return;
-        var a = normSub(r.subject);
-        if (a && want && (a === want || a.indexOf(want) === 0 || want.indexOf(a) === 0)) hit = r;
-      });
-      if (!hit) return;
-      var ttl = (lang === "en") ? (hit.title_en || hit.title_hi) : (hit.title_hi || hit.title_en);
-      slot.innerHTML = '<a class="tile" href="#/buy/' + esc(hit.id) + '"><div class="ic">' + I.doc + '</div>'
-        + '<div><div class="lt">' + esc(t("sampleBtn")) + '</div><div class="ls">' + esc(ttl || "") + '</div></div>'
-        + '<div class="lp">' + I.chev + '</div></a>';
-    }).catch(function(){});
+  window.SHOP.load().then(function(items){
+    var hit = null;
+    (items || []).forEach(function(it){
+      if (hit) return;
+      var isSmp = !!(it.isSample || (it.raw && it.raw.is_sample));
+      if (!isSmp) return;
+      var sub = it.subject || (it.raw && it.raw.subject) || "";
+      var a = normSub(sub);
+      if (a && want && (a === want || a.indexOf(want) === 0 || want.indexOf(a) === 0)) hit = it;
+    });
+    if (!hit) return;
+    var ttl = (lang === "en") ? (hit.t.en || hit.t.hi) : (hit.t.hi || hit.t.en);
+    slot.innerHTML = '<a class="tile" href="#/buy/' + esc(hit.id) + '"><div class="ic">' + I.doc + '</div>'
+      + '<div><div class="lt">' + esc(t("sampleBtn")) + '</div><div class="ls">' + esc(ttl || "") + '</div></div>'
+      + '<div class="lp">' + I.chev + '</div></a>';
+  }).catch(function(){});
 }
 
 function buyPage(p){
