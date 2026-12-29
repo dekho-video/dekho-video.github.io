@@ -779,8 +779,9 @@
           + '<div class="sh-sec"><div class="sh-secT">' + esc(L("प्लेटफ़ॉर्म UPI (यहाँ खरीदार के पैसे आते हैं)", "Platform UPI (buyers pay here)")) + '</div><div class="card" id="adm-upi-card"><div class="sh-empty">…</div></div></div>'
           + '<div class="sh-sec"><div class="sh-secT">' + esc(L("नए ऑर्डर — पैसा आने का इंतज़ार", "New orders — waiting for money")) + '</div><div class="card" id="adm-orders"><div class="sh-empty">…</div></div></div>'
           + '<div class="sh-sec"><div class="sh-secT">' + esc(L("निकालने की रिक्वेस्ट", "Withdraw requests")) + '</div><div class="card" id="adm-wd"><div class="sh-empty">…</div></div></div>'
+          + '<div class="sh-sec"><div class="sh-secT">' + esc(L("सारे ऑर्डर (इतिहास)", "All orders (history)")) + '</div><div class="card" id="adm-hist"><div class="sh-empty">…</div></div></div>'
           + '<div class="sh-err" id="sh-e"></div>');
-        adminUpi(); adminOrders(); adminWithdraws();
+        adminUpi(); adminOrders(); adminWithdraws(); adminHistory();
       }).catch(function(e){
         wrap('<h1 class="ptitle">' + esc(L("एडमिन", "Admin")) + '</h1>'
           + '<div class="sh-note">' + esc(etext(e)) + '</div>');
@@ -834,6 +835,35 @@
           }).catch(function(e){ b.disabled = false; alert(etext(e)); });
         });
       });
+    }).catch(function(e){ box.innerHTML = '<div class="sh-empty">' + esc(etext(e)) + '</div>'; });
+  }
+
+  function ordStatus(s){
+    var v = String(s || "").toLowerCase();
+    if (v === "paid") return { t: L("पूरा हुआ", "Completed"), c: "var(--good)" };
+    if (v === "pending") return { t: L("पैसा आने का इंतज़ार", "Waiting for money"), c: "var(--accent)" };
+    if (v === "cancel" || v === "canceled" || v === "cancelled") return { t: L("रद्द", "Canceled"), c: "var(--bad)" };
+    return { t: v ? v : L("अधूरा", "Incomplete"), c: "var(--bad)" };
+  }
+
+  function adminHistory(){
+    var box = document.getElementById("adm-hist");
+    if (!box) return;
+    SB().select("orders", "select=*&order=created_at.desc&limit=200").then(function(rows){
+      rows = rows || [];
+      if (!rows.length){ box.innerHTML = '<div class="sh-empty">' + esc(L("अभी कोई ऑर्डर नहीं।", "No orders yet.")) + '</div>'; return; }
+      var n = rows.length, wait = 0, done = 0;
+      rows.forEach(function(o){ if (String(o.status||"").toLowerCase() === "paid") done++; else wait++; });
+      box.innerHTML = '<div class="sh-note" style="margin:0 0 10px">' + esc(L("कुल " + n + " ऑर्डर — " + done + " पूरे, " + wait + " बाकी।", n + " orders in all — " + done + " completed, " + wait + " still open.")) + '</div>'
+        + rows.map(function(o){
+          var st = ordStatus(o.status);
+          var when = o.created_at ? new Date(o.created_at).toLocaleString() : "";
+          var kind = o.item_type === "set" ? L("सेट", "Set") : L("नोट", "Note");
+          return '<div class="sh-li"><div class="m"><div class="l1">' + esc(o.title || o.product_id || o.bundle_id || "") + '</div>'
+            + '<div class="l2">' + esc([kind, o.student_name, o.student_email, when].filter(Boolean).join(" · ")) + '</div></div>'
+            + '<div style="text-align:right;margin-right:6px"><div style="font-weight:800;font-size:13px">' + money(o.amount || 0) + '</div>'
+            + '<div style="font-size:11px;font-weight:800;color:' + st.c + '">' + esc(st.t) + '</div></div></div>';
+        }).join("");
     }).catch(function(e){ box.innerHTML = '<div class="sh-empty">' + esc(etext(e)) + '</div>'; });
   }
 
