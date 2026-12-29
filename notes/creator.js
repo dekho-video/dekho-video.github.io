@@ -410,7 +410,7 @@
         + '<div class="cr-f"><label for="cr-pages">' + esc(L("कितने पन्ने", "Pages")) + '<span class="hint2">' + esc(L("वैकल्पिक", "optional")) + '</span></label>'
         + '<input class="cr-in" id="cr-pages" type="number" inputmode="numeric" min="0" max="2000" value="' + esc(DRAFT.pages) + '"></div>'
         + '<div class="cr-f"><label for="cr-price">' + esc(L("दाम (₹)", "Price (₹)")) + '<span class="hint2">' + esc(L("0 = फ्री", "0 = free")) + '</span></label>'
-        + '<input class="cr-in" id="cr-price" type="number" inputmode="numeric" min="0" max="2999" value="' + esc(DRAFT.price) + '"><div class="cr-err" id="e-price"></div></div>'
+        + '<input class="cr-in" id="cr-price" type="number" inputmode="numeric" min="0" max="2999" value="' + esc(DRAFT.price) + '"' + (DRAFT.is_sample ? ' disabled style="opacity:.5"' : '') + '><div class="cr-err" id="e-price"></div></div>'
         + '<div class="cr-f"><label style="display:flex;align-items:center;gap:10px;font-weight:700"><input type="checkbox" id="cr-sample" style="width:22px;height:22px;flex:0 0 22px"' + (DRAFT.is_sample ? ' checked' : '') + '> ' + esc(L("इसे सैंपल बनाओ (सब देख सकेंगे, फ्री)", "Make this a sample (everyone can see it, free)")) + '</label>'
         + '<div class="cr-note" style="margin:8px 0 0">' + esc(L("सैंपल हमेशा फ्री रहेगा और मार्केटप्लेस पर \"सैंपल\" लिखा दिखेगा।", "A sample is always free and shows a Sample tag on the marketplace.")) + '</div></div>';
       body += '<div class="cr-note" style="margin:14px 0 0">' + esc(L("नोट्स पब्लिश करने से पहले UPI ID / QR डालना होगा।", "You will need a UPI ID / QR before your notes can be published.")) + '</div>';
@@ -445,6 +445,15 @@
 
     if (DRAFT.step === 1){
       bindPlace();
+      var smpEl = document.getElementById("cr-sample");
+      if (smpEl) smpEl.addEventListener("change", function(){
+        DRAFT.is_sample = !!smpEl.checked;
+        var pe = document.getElementById("cr-price");
+        if (DRAFT.is_sample){
+          DRAFT.price = "0";
+          if (pe){ pe.value = "0"; pe.disabled = true; pe.style.opacity = ".5"; }
+        } else if (pe){ pe.disabled = false; pe.style.opacity = "1"; }
+      });
       var catEl = document.getElementById("cr-cat");
       if (catEl) catEl.addEventListener("change", function(){
         keep();
