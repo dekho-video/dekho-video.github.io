@@ -392,35 +392,40 @@
       var uid = p.id, id = newId(), code = newCode();
       var pdfPath = id + "/notes.pdf";
       var coverPath = "";
-      var upPdf = shrink(DRAFT.pdf).then(function(r){
-        SAVED = r;
-        return SB().upload("notes-pdf", pdfPath, r.blob);
-      });
-      var upCover = DRAFT.cover
-        ? SB().upload("covers", uid + "/" + id + "." + (DRAFT.cover.name.split(".").pop() || "png"), DRAFT.cover)
-          .then(function(){ coverPath = uid + "/" + id + "." + (DRAFT.cover.name.split(".").pop() || "png"); })
-          .catch(function(){ coverPath = ""; })
-        : Promise.resolve();
-      return Promise.all([upPdf, upCover]).then(function(){
-        var isFree = Number(DRAFT.price) === 0;
-        return SB().insert("products", {
-          id: id,
-          teacher_id: uid,
-          teacher_name: p.naam || "",
-          title_hi: DRAFT.title_hi.trim(),
-          title_en: (DRAFT.title_en || "").trim(),
-          subject: DRAFT.subject,
-          category: DRAFT.category,
-          pages: Number(DRAFT.pages) || 0,
-          price: isFree ? 0 : Number(DRAFT.price),
-          is_free: isFree,
-          status: "live",
-          medium: cEn() ? "en" : "hi",
-          pdf_path: pdfPath,
-          cover_path: coverPath,
-          unlock_code: code,
-          desc_hi: (DRAFT.desc || "").trim(),
-          yt: DRAFT.yt || ""
+      var isFree = Number(DRAFT.price) === 0;
+      /* pehle draft row (storage policy product row dekhti hai), phir file, phir live */
+      return SB().insert("products", {
+        id: id,
+        teacher_id: uid,
+        teacher_name: p.naam || "",
+        title_hi: DRAFT.title_hi.trim(),
+        title_en: (DRAFT.title_en || "").trim(),
+        subject: DRAFT.subject,
+        category: DRAFT.category,
+        pages: Number(DRAFT.pages) || 0,
+        price: isFree ? 0 : Number(DRAFT.price),
+        is_free: isFree,
+        status: "draft",
+        medium: cEn() ? "en" : "hi",
+        pdf_path: "",
+        cover_path: "",
+        unlock_code: code,
+        desc_hi: (DRAFT.desc || "").trim(),
+        yt: DRAFT.yt || ""
+      }).then(function(){
+        var upPdf = shrink(DRAFT.pdf).then(function(r){
+          SAVED = r;
+          return SB().upload("notes-pdf", pdfPath, r.blob);
+        });
+        var upCover = DRAFT.cover
+          ? SB().upload("covers", uid + "/" + id + "." + (DRAFT.cover.name.split(".").pop() || "png"), DRAFT.cover)
+            .then(function(){ coverPath = uid + "/" + id + "." + (DRAFT.cover.name.split(".").pop() || "png"); })
+            .catch(function(){ coverPath = ""; })
+          : Promise.resolve();
+        return Promise.all([upPdf, upCover]);
+      }).then(function(){
+        return SB().update("products", "id=eq." + encodeURIComponent(id), {
+          pdf_path: pdfPath, cover_path: coverPath, status: "live"
         });
       }).then(function(){
         DRAFT = fresh();
