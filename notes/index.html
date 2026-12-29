@@ -253,6 +253,28 @@ html[data-theme="dark"] .hero:before{background:radial-gradient(60% 60% at 30% 3
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(min-width:520px){body{max-width:520px;margin:0 auto}}
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Topper Notes">
+<link rel="apple-touch-icon" href="https://dekho-video.github.io/icon-192.png">
+<style>
+  #apkbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:8px;
+    padding:7px 12px;font:inherit;font-size:12px;font-weight:700;
+    background:var(--accent);color:#0B0B10;cursor:pointer;line-height:1.25}
+  #apkbar .apk-ic{flex:0 0 16px;width:16px;height:16px;display:flex;align-items:center;justify-content:center}
+  #apkbar .apk-ic svg{width:15px;height:15px}
+  #apkbar .apk-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #apkbar .apk-x{flex:0 0 auto;border:0;background:transparent;color:#0B0B10;
+    font:inherit;font-size:13px;font-weight:800;padding:2px 4px;cursor:pointer;opacity:.75}
+  #apkguide{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:flex;
+    align-items:flex-end;justify-content:center;padding:16px}
+  #apkguide .apk-g-in{width:100%;max-width:420px;background:var(--card);color:var(--ink);
+    border:1px solid var(--line);border-radius:18px;padding:18px;display:block}
+  #apkguide b{display:block;font-size:15px;margin:0 0 8px}
+  #apkguide span{display:block;font-size:12.5px;color:var(--muted);line-height:1.6;margin:0 0 8px}
+  #apkguide .btn{margin-top:6px}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -265,5 +287,13 @@ html[data-theme="dark"] .hero:before{background:radial-gradient(60% 60% at 30% 3
 <script src="library.js"></script>
 <script src="creator.js"></script>
 <script src="app-main.js"></script>
+<script src="appbar.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+</script>
 </body>
 </html>
