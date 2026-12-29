@@ -73,7 +73,14 @@
       ".cr-in:focus{border-color:var(--accent)}",
       ".cr-in.bad{border-color:var(--bad)}",
       ".cr-err{font-size:11.5px;color:var(--bad);margin:5px 0 0;line-height:1.5}",
-      ".cr-file{display:block;width:100%;box-sizing:border-box;font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:13px;padding:12px;background:var(--card)}",
+      ".cr-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}",
+      ".cr-setrow{display:flex;align-items:center;gap:10px;min-height:46px;border-bottom:1px solid var(--line);padding:6px 0}",
+      ".cr-setrow:last-child{border-bottom:0}",
+      ".cr-setck{width:22px;height:22px;flex:0 0 22px}",
+      ".cr-setname{flex:1;font-size:13px;font-weight:700;line-height:1.35}",
+      ".cr-setpr{font-size:12px;font-weight:800;color:var(--accent)}",
+      ".cr-filebtn{display:inline-flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:46px;border:1px dashed var(--line);border-radius:13px;background:var(--card);color:var(--accent);font:inherit;font-size:13px;font-weight:800;padding:12px}",
+      ".cr-fname{font-size:11.5px;color:var(--muted);margin:8px 0 0;word-break:break-all}",
       ".cr-nav{display:flex;gap:8px;margin-top:4px}",
       ".cr-nav .btn{flex:1}",
       ".cr-ok{text-align:center;padding:26px 10px 6px}",
@@ -270,6 +277,7 @@
                         + '<div class="l2">' + esc(new Date(o.created_at).toLocaleDateString()) + '<span class="cr-pill paid">' + esc(L("मिल गया", "received")) + '</span></div></div></div>';
                     }).join("") + '</div>' : '')
               + '<a class="btn btn-accent" href="#/creator/new" style="margin:0 0 12px">+ ' + esc(L("नया नोट्स अपलोड करो", "Upload new notes")) + '</a>'
+          + '<a class="btn btn-soft" href="#/creator/set" style="margin:0 0 12px">' + esc(L("सेट बनाओ (पूरा सेमेस्टर)", "Make a set (full semester)")) + '</a>'
               + adminLink
               + '<div class="card"><h3>' + esc(L("बिक्री", "Sales")) + '</h3>' + sales + '</div>'
               + '<div class="card"><h3>' + esc(L("मेरे नोट्स", "My notes")) + '</h3>' + plist + '</div>');
@@ -381,12 +389,17 @@
         + '<input class="cr-in" id="cr-pages" type="number" inputmode="numeric" min="0" max="2000" value="' + esc(DRAFT.pages) + '"></div>'
         + '<div class="cr-f"><label for="cr-price">' + esc(L("दाम (₹)", "Price (₹)")) + '<span class="hint2">' + esc(L("0 = फ्री", "0 = free")) + '</span></label>'
         + '<input class="cr-in" id="cr-price" type="number" inputmode="numeric" min="0" max="2999" value="' + esc(DRAFT.price) + '"><div class="cr-err" id="e-price"></div></div>';
+      body += '<div class="cr-note" style="margin:14px 0 0">' + esc(L("नोट्स पब्लिश करने से पहले UPI ID / QR डालना होगा।", "You will need a UPI ID / QR before your notes can be published.")) + '</div>';
     } else if (DRAFT.step === 2){
       body = '<div class="cr-f"><label for="cr-file">' + esc(L("PDF फाइल", "PDF file")) + ' *</label>'
-        + '<input class="cr-file" id="cr-file" type="file" accept="application/pdf"><div class="cr-err" id="e-file"></div>'
+        + '<input class="cr-file" id="cr-file" type="file" accept="application/pdf">'
+        + '<button type="button" class="cr-filebtn" data-for="cr-file">' + esc(L("PDF चुनो", "Choose PDF")) + '</button>'
+        + '<div class="cr-fname" id="cr-file-name"></div><div class="cr-err" id="e-file"></div>'
         + '<div class="cr-note" style="margin:10px 0 0">' + esc(L("PDF सिर्फ़ खरीदने वाले को खुलेगी — 15 मिनट की लिंक से।", "The PDF opens only for buyers — through a 15-minute link.")) + '</div></div>'
         + '<div class="cr-f"><label for="cr-cover">' + esc(L("कवर तस्वीर", "Cover image")) + '<span class="hint2">' + esc(L("वैकल्पिक", "optional")) + '</span></label>'
-        + '<input class="cr-file" id="cr-cover" type="file" accept="image/png,image/jpeg,image/webp"></div>';
+        + '<input class="cr-file" id="cr-cover" type="file" accept="image/png,image/jpeg,image/webp">'
+        + '<button type="button" class="cr-filebtn" data-for="cr-cover">' + esc(L("कवर तस्वीर चुनो", "Choose cover image")) + '</button>'
+        + '<div class="cr-fname" id="cr-cover-name"></div></div>';
     } else {
       body = '<div class="cr-f"><label for="cr-desc">' + esc(L("नोट्स के बारे में", "About the notes")) + '<span class="hint2">' + esc(L("वैकल्पिक", "optional")) + '</span></label>'
         + '<textarea class="cr-in" id="cr-desc" rows="3" placeholder="' + esc(L("किस काम के हैं, किसके लिए हैं…", "What it covers, who it is for…")) + '">' + esc(DRAFT.desc) + '</textarea></div>'
@@ -437,6 +450,17 @@
     }
     var back = document.getElementById("cr-back");
     if (back) back.addEventListener("click", function(){ keep(); form(ctx, DRAFT.step - 1); });
+
+    ["cr-file", "cr-cover"].forEach(function(id){
+      var inp = document.getElementById(id);
+      var btn = document.querySelector('[data-for="' + id + '"]');
+      var nm = document.getElementById(id + "-name");
+      if (!inp || !btn) return;
+      btn.addEventListener("click", function(){ inp.click(); });
+      inp.addEventListener("change", function(){
+        if (nm) nm.textContent = (inp.files && inp.files[0]) ? inp.files[0].name : "";
+      });
+    });
 
     document.getElementById("cr-next").addEventListener("click", function(){
       keep();
@@ -674,11 +698,114 @@
 
   function route(){ if (window.__route) window.__route(); }
 
+
+  var SETD = { title_hi: "", title_en: "", price: "", items: {} };
+
+  function rs(n){ return "\u20b9" + n; }
+
+  function setPage(ctx){
+    me().then(function(p){
+      if (!p) return login(ctx);
+      window.__CRME = p;
+      var head = '<h1 class="ptitle">' + esc(L("सेट बनाओ", "Make a set")) + '</h1>'
+        + '<div class="cr-note">' + esc(L("अपने लाइव नोट्स में से चुनो — एक सेट में जितने चाहो नोट डाल सकते हो। खरीदने वाले को एक ही unlock code मिलेगा।", "Pick from your live notes — a set can hold as many as you like. The buyer gets one unlock code for all of them.")) + '</div>'
+        + (hasPayout(p) ? '' : '<div class="cr-note" style="border-color:var(--accent)">' + esc(L("सेट पब्लिश करने से पहले UPI ID / QR डालना होगा।", "You will need a UPI ID / QR before publishing a set.")) + '</div>');
+      SB().select("products", "select=id,title_hi,title_en,price,is_free,pages&teacher_id=eq." + encodeURIComponent(p.id) + "&status=eq.live&order=created_at.desc&limit=100").then(function(rows){
+        rows = rows || [];
+        if (!rows.length){
+          shell(ctx, head + '<div class="card">' + esc(L("अभी कोई लाइव नोट नहीं है। पहले एक नोट पब्लिश करो, फिर उसे सेट में डाल सकते हो।", "No live notes yet. Publish a note first, then you can put it in a set.")) + '</div>'
+            + '<a class="btn btn-accent" href="#/creator/new">' + esc(L("नया नोट अपलोड करो", "Upload a new note")) + '</a>',
+            [L("टीचर", "Seller"), "#/creator"]);
+          return;
+        }
+        var list = rows.map(function(r){
+          var pr = r.is_free ? 0 : Number(r.price || 0);
+          return '<label class="cr-setrow"><input type="checkbox" class="cr-setck" value="' + esc(r.id) + '" data-price="' + pr + '">'
+            + '<span class="cr-setname">' + esc(r.title_hi || r.title_en || r.id) + '</span>'
+            + '<span class="cr-setpr">' + (pr ? rs(pr) : L("फ्री", "Free")) + '</span></label>';
+        }).join("");
+        shell(ctx, head
+          + '<div class="cr-f"><label>' + esc(L("कौन से नोट्स सेट में डालने हैं", "Which notes go in the set")) + ' *</label>'
+          + '<div class="card" style="padding:4px 14px">' + list + '</div><div class="cr-err" id="e-setitems"></div></div>'
+          + '<div class="cr-f"><label for="cr-setname">' + esc(L("सेट का नाम (हिंदी)", "Set name (Hindi)")) + ' *</label>'
+          + '<input class="cr-in" id="cr-setname" placeholder="' + esc(L("जैसे: सेम 1 — पूरा सेट", "e.g. Sem 1 — full set")) + '"><div class="cr-err" id="e-setname"></div></div>'
+          + '<div class="cr-f"><label for="cr-setnameen">' + esc(L("नाम (English)", "Name (English)")) + '<span class="hint2">' + esc(L("वैकल्पिक", "optional")) + '</span></label>'
+          + '<input class="cr-in" id="cr-setnameen" placeholder="Sem 1 — full set"></div>'
+          + '<div class="cr-f"><label for="cr-setprice">' + esc(L("सेट का दाम (₹)", "Set price (₹)")) + ' *</label>'
+          + '<input class="cr-in" id="cr-setprice" type="number" inputmode="numeric" min="0" max="4999">'
+          + '<div class="cr-note" id="cr-setcalc" style="margin:10px 0 0">' + esc(L("नोट्स चुनो — यहाँ दिखेगा कि अलग-अलग बेचने पर कितना बनता।", "Pick notes — it will show what they add up to separately.")) + '</div>'
+          + '<div class="cr-err" id="e-setprice"></div></div>'
+          + '<button class="btn btn-accent" id="cr-setgo">' + esc(L("सेट पब्लिश करो", "Publish set")) + '</button>'
+          + '<div class="cr-err" id="e-setmain"></div>',
+          [L("टीचर", "Seller"), "#/creator"]);
+
+        function calc(){
+          var sum = 0, n = 0;
+          [].slice.call(document.querySelectorAll(".cr-setck")).forEach(function(c){
+            if (c.checked){ sum += Number(c.getAttribute("data-price") || 0); n++; }
+          });
+          var pr = Number(document.getElementById("cr-setprice").value || 0);
+          var el = document.getElementById("cr-setcalc");
+          if (!n){ el.textContent = L("नोट्स चुनो — यहाँ दिखेगा कि अलग-अलग बेचने पर कितना बनता।", "Pick notes — it will show what they add up to separately."); return; }
+          el.textContent = L("अलग-अलग बेचने पर " + rs(sum) + " · सेट में " + (pr ? rs(pr) : "—") + " (" + n + " नोट)", "Separately " + rs(sum) + " · in the set " + (pr ? rs(pr) : "—") + " (" + n + " notes)");
+        }
+        document.querySelectorAll(".cr-setck").forEach(function(c){ c.addEventListener("change", calc); });
+        document.getElementById("cr-setprice").addEventListener("input", calc);
+
+        document.getElementById("cr-setgo").addEventListener("click", function(){
+          var btn = this;
+          var ids = [].slice.call(document.querySelectorAll(".cr-setck")).filter(function(c){ return c.checked; }).map(function(c){ return c.value; });
+          var nm = (document.getElementById("cr-setname").value || "").trim();
+          var pr = String(document.getElementById("cr-setprice").value || "").trim();
+          var e1 = document.getElementById("e-setitems"), e2 = document.getElementById("e-setname"), e3 = document.getElementById("e-setprice"), e4 = document.getElementById("e-setmain");
+          e1.textContent = ""; e2.textContent = ""; e3.textContent = ""; e4.textContent = "";
+          var ok = true;
+          if (!ids.length){ e1.textContent = L("कम से कम एक नोट चुनो", "Pick at least one note"); ok = false; }
+          if (nm.length < 3){ e2.textContent = L("नाम लिखो (कम से कम 3 अक्षर)", "Write a name (at least 3 letters)"); ok = false; }
+          var pnum = Number(pr);
+          if (pr === "" || isNaN(pnum) || pnum < 0 || pnum > 4999){ e3.textContent = L("दाम 0 से 4999 के बीच", "Price between 0 and 4999"); ok = false; }
+          if (!ok) return;
+          if (!hasPayout(window.__CRME)){ e4.textContent = L("पहले UPI / QR डालो", "Add UPI / QR first"); return; }
+          btn.disabled = true; btn.textContent = L("पब्लिश हो रहा है…", "Publishing…");
+          var id = "set" + Date.now().toString(36);
+          var code = newCode();
+          SB().insert("bundles", {
+            id: id,
+            teacher_id: window.__CRME.id,
+            teacher_name: window.__CRME.naam || "",
+            title_hi: nm,
+            title_en: (document.getElementById("cr-setnameen").value || "").trim(),
+            price: pnum,
+            is_free: pnum === 0,
+            status: "live",
+            unlock_code: code,
+            category: "set"
+          }).then(function(){
+            var rows = ids.map(function(pid, i){ return { bundle_id: id, product_id: pid, position: i }; });
+            return SB().insert("bundle_items", rows);
+          }).then(function(){
+            shell(ctx, '<h1 class="ptitle">' + esc(L("सेट लाइव हो गया", "Set is live")) + '</h1>'
+              + '<div class="cr-note">' + esc(L("खरीदने वाले को यह unlock code देगा — एक ही code पूरे सेट को खोलेगा:", "Give the buyer this unlock code — one code opens the whole set:")) + '</div>'
+              + '<div class="card" style="text-align:center"><div style="font-size:26px;font-weight:900;letter-spacing:2px">' + esc(code) + '</div></div>'
+              + '<a class="btn btn-accent" href="#/explore">' + esc(L("मार्केटप्लेस देखो", "See marketplace")) + '</a>',
+              [L("टीचर", "Seller"), "#/creator"]);
+          }).catch(function(e){
+            btn.disabled = false; btn.textContent = L("सेट पब्लिश करो", "Publish set");
+            e4.textContent = etext(e);
+          });
+        });
+      }).catch(function(e){
+        shell(ctx, '<h1 class="ptitle">' + esc(L("सेट बनाओ", "Make a set")) + '</h1><div class="cr-note">' + esc(etext(e)) + '</div>', [L("टीचर", "Seller"), "#/creator"]);
+      });
+    });
+  }
+
   function handle(p, ctx){
     if (p[0] !== "creator") return false;
     C = ctx;
     if (!SB() || !SB().signedIn()){ login(ctx); return true; }
     if (p[1] === "payout"){ payoutPage(ctx); return true; }
+    if (p[1] === "set"){ setPage(ctx); return true; }
     if (p[1] === "new"){
       var st = Number(p[2]);
       form(ctx, (st >= 1 && st <= 3) ? st : 1);
