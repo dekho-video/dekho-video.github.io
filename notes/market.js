@@ -211,7 +211,7 @@
   }
   function subjectCard(g, esc){
     var n = g.items.length;
-    var smpN = g.items.filter(function(x){ return x.isSample; }).length;
+    var smpN = g.items.filter(function(x){ return x.isSample || (x.raw && x.raw.is_sample); }).length;
     var meta = (g.units ? g.units + " " + L("unit", "units") + " · " : "") + n + " " + (n === 1 ? L("नोट", "note") : L("नोट्स", "notes")) + (smpN ? " · " + smpN + " " + L("सैंपल", "sample") : "");
     var price = g.min === 0
       ? '<div class="mk-price mk-free">' + L("फ्री", "Free") + '</div>'
@@ -456,7 +456,7 @@
       rows2.forEach(function(x){ total += (x.price || 0); });
       var units = rows2.filter(function(x){ return unitOf(x) > 0; }).length;
       var big = "";
-      if (bundleId && rows2.length > 1){
+      if (bundleId && rows2.length > 0){
         big = '<a class="mk-cta" href="#/set/' + esc(bundleId) + '">'
           + esc(L("पूरा सब्जेक्ट लो", "Get the whole subject")) + (total ? ' ₹' + total : ' ' + L("फ्री", "Free")) + '</a>'
           + '<div class="mk-ctaNote">' + esc(L("एक ही unlock code से सारे units खुलेंगे।", "One unlock code opens every unit.")) + '</div>';
@@ -466,8 +466,9 @@
         var uNo = unitOf(p);
         var ttl = uNo ? ("Unit " + uNo) : L("पूरा सब्जेक्ट", "Whole subject");
         var sub = unitNameOf(p) || (p.t && (en() ? (p.t.en || p.t.hi) : (p.t.hi || p.t.en))) || "";
-        var price = (p.price === 0 || p.isSample) ? L("फ्री", "Free") : '₹' + p.price;
-        var smp = p.isSample ? '<span class="mk-tag" style="background:var(--accent);color:var(--bg);border-color:var(--accent);margin-left:6px">' + esc(L("सैंपल", "Sample")) + '</span>' : '';
+        var price = (p.price === 0 || isSmp) ? L("फ्री", "Free") : '₹' + p.price;
+        var isSmp = !!(p.isSample || (p.raw && p.raw.is_sample));
+        var smp = isSmp ? '<span class="mk-tag" style="background:var(--accent);color:var(--bg);border-color:var(--accent);margin-left:6px">' + esc(L("सैंपल", "Sample")) + '</span>' : '';
         return '<div class="mk-unit' + (isOwn ? '' : ' lock') + '">'
           + '<div class="mk-un">' + (uNo ? esc(uNo) : '★') + '</div>'
           + '<div class="mk-um"><div class="mk-ut">' + esc(ttl) + (sub ? ' · ' + esc(sub) : '') + smp + '</div>'
