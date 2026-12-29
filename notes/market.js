@@ -509,7 +509,7 @@
   function loadSets(){
     var base = CFG.supabaseUrl.replace(/\/$/, "");
     var hdr = { apikey: CFG.supabaseAnonKey, Authorization: "Bearer " + CFG.supabaseAnonKey };
-    fetch(base + "/rest/v1/bundles?select=id,title_hi,title_en,price,is_free,teacher_name,category&status=eq.live&limit=60", { headers: hdr })
+    fetch(base + "/rest/v1/bundles?select=id,title_hi,title_en,price,is_free,teacher_name,teacher_id,category&status=eq.live&limit=60", { headers: hdr })
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(rows){
         SETS = rows || [];
@@ -645,7 +645,7 @@
         }).catch(function(){ draw(set, [], []); });
     }
     if (b){ loadAndDraw(b); return; }
-    fetch(base + "/rest/v1/bundles?select=id,title_hi,title_en,price,is_free,teacher_name,category&id=eq." + encodeURIComponent(id), { headers: hdr })
+    fetch(base + "/rest/v1/bundles?select=id,title_hi,title_en,price,is_free,teacher_name,teacher_id,category&id=eq." + encodeURIComponent(id), { headers: hdr })
       .then(function(r){ return r.ok ? r.json() : []; })
       .then(function(rows){ if (rows && rows[0]){ loadAndDraw(rows[0]); } else { location.hash = "#/explore"; } })
       .catch(function(){ location.hash = "#/explore"; });
