@@ -421,7 +421,7 @@
       Promise.all([
         SB().select("purchases", "select=amount,status,created_at,product_id,teacher:products(teacher_id,teacher_name,title_hi,title_en,price),payout_id&status=eq.paid&order=paid_at.desc&limit=200"),
         SB().select("products", "select=id,title_hi,title_en,price,is_free,status,teacher_name,created_at&order=created_at.desc&limit=100"),
-        SB().select("profiles", "select=id,naam,role,blocked,created_at&order=created_at.desc&limit=100"),
+        SB().select("profiles", "select=id,naam,role,blocked,upi_id,payout_qr,created_at&order=created_at.desc&limit=100"),
         SB().select("payouts", "select=*,profiles(naam)&order=created_at.desc&limit=50")
       ]).then(function(res){
         var buys = res[0] || [], prods = res[1] || [], users = res[2] || [], outs = res[3] || [];
@@ -473,10 +473,20 @@
           byTeacher[tid].gross += amt; byTeacher[tid].share += (amt - cut); byTeacher[tid].n++;
         });
         var tids = Object.keys(byTeacher);
+        var byId = {};
+        users.forEach(function(u){ byId[u.id] = u; });
         var payout = tids.length ? tids.map(function(tid){
           var x = byTeacher[tid];
+          var u = byId[tid] || {};
+          var upi = (u.upi_id || "").trim();
+          var qr = (u.payout_qr || "").trim();
+          var where = upi
+            ? '<a href="#" data-sh-qr="' + esc(upi) + '" data-sh-kind="upi" style="color:var(--accent);font-weight:800">' + esc(upi) + '</a>'
+            : (qr
+                ? '<a href="#" data-sh-qr="' + esc(qr) + '" data-sh-kind="qr" style="color:var(--accent);font-weight:800">' + esc(L("QR देखो", "See QR")) + '</a>'
+                : '<span style="color:var(--bad);font-weight:800">' + esc(L("UPI/QR नहीं है", "No UPI/QR")) + '</span>');
           return '<div class="sh-li"><div class="m"><div class="l1">' + esc(x.name) + '</div>'
-            + '<div class="l2">' + esc(x.n + " " + L("बिक्री · कुल ", "sales · gross ") + money(x.gross)) + '</div></div>'
+            + '<div class="l2">' + esc(x.n + " " + L("बिक्री · कुल ", "sales · gross ") + money(x.gross)) + ' · ' + where + '</div></div>'
             + '<div style="font-weight:800;font-size:13px;margin-right:6px">' + money(x.share) + '</div>'
             + '<button class="sh-mini" data-sh-payout="' + esc(tid) + '" data-sh-amt="' + x.share + '" data-sh-nm="' + esc(x.name) + '">'
             + esc(L("दे दिया", "Paid out")) + '</button></div>';
@@ -566,6 +576,22 @@
       blk.disabled = true;
       SB().rpc("admin_set_blocked", { p_user: uid, p_blocked: !cur }).then(function(){ routeAgain(); })
         .catch(function(err){ blk.disabled = false; var e3 = document.getElementById("sh-e"); if (e3) e3.textContent = err.message || ""; });
+      return;
+    }
+    var qrl = t.closest("[data-sh-qr]");
+    if (qrl){
+      e.preventDefault();
+      var val = qrl.getAttribute("data-sh-qr");
+      var kind = qrl.getAttribute("data-sh-kind");
+      if (kind === "upi"){
+        try { navigator.clipboard.writeText(val); } catch(err){}
+        qrl.textContent = L("कॉपी: ", "Copied: ") + val;
+        return;
+      }
+      SB().sign("payout-qr", val, 600).then(function(u){
+        if (u) window.open(u, "_blank");
+        else alert(L("QR नहीं खुला", "Could not open the QR"));
+      }).catch(function(){ alert(L("QR नहीं खुला", "Could not open the QR")); });
       return;
     }
     var pay = t.closest("[data-sh-payout]");
