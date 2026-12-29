@@ -488,7 +488,7 @@
     document.body.appendChild(ov);
     document.body.style.overflow = "hidden";
 
-    var pdfDoc = null, zoom = 1, timer = null, shown = 1, total = 0, secondPass = false, ro = null;
+    var pdfDoc = null, zoom = 1, timer = null, shown = 1, total = 0, secondPass = false, ro = null, keepPage = 1, keepRatio = 0;
     function dpr(){ return Math.min(3, Math.max(1, window.devicePixelRatio || 1)); }
     function bodyEl(){ return ov.querySelector("#rd-body"); }
     function cssWidth(){
@@ -503,15 +503,38 @@
       var body = bodyEl();
       if (!body) return;
       if ((body.clientWidth || 0) < 160){ requestAnimationFrame(draw); return; }
+      var bt = body.getBoundingClientRect().top;
+      var prev = body.querySelectorAll("canvas");
+      if (prev.length){
+        var idx = 0;
+        for (var q = 0; q < prev.length; q++){
+          var rr = prev[q].getBoundingClientRect();
+          if (rr.bottom > bt + 8){ idx = q; break; }
+        }
+        var pr = prev[idx].getBoundingClientRect();
+        keepPage = Math.min(prev.length, idx + 1);
+        keepRatio = Math.max(0, Math.min(1, (bt - pr.top) / Math.max(1, pr.height)));
+      }
       body.innerHTML = "";
       var cssW = cssWidth() * zoom;
       var i = 1;
       var done = 0;
+      function restore(){
+        var now = body.querySelectorAll("canvas");
+        var t = now[keepPage - 1];
+        if (!t) return;
+        var tr = t.getBoundingClientRect();
+        body.scrollTop = body.scrollTop + (tr.top - bt) + keepRatio * tr.height;
+        setPg(keepPage);
+      }
       function finished(){
         done++;
-        if (done === pdfDoc.numPages && !secondPass){
-          secondPass = true;
-          setTimeout(function(){ draw(); }, 180);
+        if (done === pdfDoc.numPages){
+          restore();
+          if (!secondPass){
+            secondPass = true;
+            setTimeout(function(){ draw(); }, 180);
+          }
         }
       }
       function step(){
@@ -533,7 +556,7 @@
         }).catch(function(){ finished(); i++; step(); });
       }
       step();
-      setPg(1);
+      setPg(keepPage || 1);
     }
     function redrawSoon(){ clearTimeout(timer); timer = setTimeout(draw, 220); }
     function onResize(){ redrawSoon(); }
