@@ -648,7 +648,8 @@
       var sp = (p && (p.samplePath || (p.raw && p.raw.sample_path))) || "";
       if (isSmp && sp){
         var purl = SB().publicUrl("samples", sp);
-        return Promise.all([loadPdfJs(), Promise.resolve(purl)]).then(openWith).catch(function(){ fail(); });
+        var bufP = fetch(purl).then(function(r){ return r.arrayBuffer(); });
+        return Promise.all([loadPdfJs(), bufP]).then(function(r){ openWith([r[0], { data: r[1] }]); }).catch(function(){ fail(); });
       }
       if (!p || !p.raw.pdf_path){ fail(L("इस नोट की PDF अभी अपलोड नहीं हुई।", "This note has no PDF uploaded yet.")); return; }
       var t = (p.t && (p.t.hi || p.t.en)) || "";
@@ -657,7 +658,7 @@
       function openWith(r){
         var pdfjsLib = r[0], url = r[1];
         if (!url) { fail(); return; }
-        return pdfjsLib.getDocument({ url: url }).promise.then(function(pdf){
+        return pdfjsLib.getDocument(typeof url === "string" ? { url: url } : url).promise.then(function(pdf){
           pdfDoc = pdf; total = pdf.numPages;
           requestAnimationFrame(function(){ requestAnimationFrame(function(){ build(); }); });
           try {
