@@ -119,7 +119,7 @@ function pick(o){ return (typeof o === "string") ? o : ((o && (o[lang] || o.hi))
 
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function money(n){ return "₹" + n; }
-function pline(p){ return isEn() ? (p.units + " units · " + p.answers + " Q&A") : p.line; }
+function pline(p){ if (!p.units) return isEn() ? "Coming soon" : (p.line || ""); return isEn() ? (p.units + " units") : ((p.units + " यूनिट") + (p.price ? "" : "")); }
 /* Public number nahi hai — har support request #/help par jaati hai.
    Number wapas chahiye to D.whatsapp me daal do, link wa.me ban jayega. */
 function wa(msg){ return D.whatsapp ? ("https://wa.me/" + D.whatsapp + "?text=" + encodeURIComponent(msg)) : "#/help"; }
@@ -370,11 +370,12 @@ function paperPage(p){
     + '<div id="smpSlot"></div>'
     + '<div class="card" style="margin:0 0 14px">'
     +   '<div style="display:flex;align-items:baseline;gap:9px;margin:0 0 10px">'
-    +     '<div style="font-size:30px;font-weight:800;letter-spacing:-.8px">' + money(p.price) + '</div>'
-    +     '<div style="font-size:11.5px;color:var(--muted)">' + esc(t("perPaper")) + (p.units ? ' · ' + esc(p.units + " " + (lang === "en" ? "units" : "यूनिट")) : '') + '</div>'
+    +     '<div style="font-size:22px;font-weight:800;letter-spacing:-.4px">' + (p.price ? money(p.price) : (lang === "en" ? "Price coming soon" : "दाम बाद में")) + '</div>'
+    +     '<div style="font-size:11.5px;color:var(--muted)">' + (p.units ? esc(p.units + " " + (lang === "en" ? "units" : "यूनिट")) : '') + '</div>'
     +   '</div>'
-    +   '<a class="btn btn-accent" style="min-height:52px;font-size:15px" href="#/p/' + p.id + '/buy">' + esc(t("fullBtn")) + ' — ' + money(p.price) + '</a>'
-    +   '<div class="hint" style="margin-top:9px">' + esc(t("perPaper")) + ' · UPI · PDF</div>'
+    + (p.price
+        ? '<a class="btn btn-accent" style="min-height:52px;font-size:15px" href="#/p/' + p.id + '/buy">' + esc(t("fullBtn")) + ' — ' + money(p.price) + '</a>'
+        : '<div class="hint" style="margin:0">' + (lang === "en" ? "Price is not set yet — it will show here." : "दाम अभी सेट नहीं हुआ — यहीं दिखेगा।") + '</div>')
     + '</div>'
     + '<div class="card" style="margin-top:14px"><h3>' + esc(t("how")) + '</h3><ol class="steps">'
     +   '<li><b>' + esc(t("s1t")) + '</b><span>' + esc(t("s1p")) + '</span></li>'
