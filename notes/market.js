@@ -459,7 +459,7 @@
       if (bundleId && rows2.length > 0){
         big = '<a class="mk-cta" href="#/set/' + esc(bundleId) + '">'
           + esc(L("पूरा सब्जेक्ट लो", "Get the whole subject")) + (anyNull ? ' — ' + L("दाम बाद में", "price soon") : (total ? ' ₹' + total : ' ' + L("फ्री", "Free"))) + '</a>'
-          + '<div class="mk-ctaNote">' + esc(L("एक ही unlock code से सारे units खुलेंगे।", "One unlock code opens every unit.")) + '</div>';
+          + '<div class="mk-ctaNote">' + esc(L("सारे units एक साथ खुल जाएंगे।", "Every unit opens together.")) + '</div>';
       }
       var list = rows2.map(function(p){
         var isOwn = !!own[p.id];
@@ -559,7 +559,7 @@
       var body = '<div class="wrap">'
         + '<a class="crumb" href="#/explore">' + L("मार्केटप्लेस", "Marketplace") + '</a>'
         + '<h1 class="ptitle">' + esc(t) + '</h1>'
-        + '<div class="sh-note">' + L("इस सेट में " + (items || []).length + " नोट हैं — एक ही unlock code से सब खुलेंगे।", "This set has " + (items || []).length + " notes — one unlock code opens all of them.") + '</div>'
+        + '<div class="sh-note">' + L("इस सेट में " + (items || []).length + " नोट हैं — सब एक साथ खुल जाएंगे।", "This set has " + (items || []).length + " notes — they all open together.") + '</div>'
         + '<div class="card">' + (list || '<div class="sh-empty">' + L("इस सेट में अभी कोई नोट नहीं है।", "No notes in this set yet.") + '</div>') + '</div>';
       if (set.is_free){
         body += '<button class="btn btn-accent" id="set-get" data-set-free="' + esc(set.id) + '">' + L("फ्री में लो", "Get free") + '</button>'
