@@ -357,6 +357,16 @@
     } else {
       h += field(L("विषय", "Subject"), "cr-subject", opt(ed.fallbackSubjects(), DRAFT.subject, L("विषय चुनो", "Pick a subject")));
     }
+    var hasSub = (DRAFT.category === "grad") ? !!DRAFT.paper : !!DRAFT.subject;
+    if (hasSub){
+      var units = [{ v: "", label: L("पूरा सब्जेक्ट (कोई unit नहीं)", "Whole subject (no unit)") }];
+      for (var u = 1; u <= 10; u++) units.push({ v: String(u), label: "Unit " + u });
+      h += field(L("Unit", "Unit"), "cr-unit", opt2(units, String(DRAFT.unit_no || ""), L("Unit चुनो", "Pick a unit")));
+      if (DRAFT.unit_no){
+        h += '<div class="cr-f"><label for="cr-unitname">' + esc(L("Unit का नाम", "Unit name")) + '<span class="hint2">' + esc(L("वैकल्पिक", "optional")) + '</span></label>'
+          + '<input class="cr-in" id="cr-unitname" value="' + esc(DRAFT.unit_name || "") + '" placeholder="' + esc(L("जैसे: माँग और आपूर्ति", "e.g. Demand and Supply")) + '" autocomplete="off"></div>';
+      }
+    }
     return h;
   }
   function bindPlace(){
@@ -371,6 +381,7 @@
     on("cr-course", function(v){ DRAFT.course = v; DRAFT.semester = ""; DRAFT.paper = ""; DRAFT.subject = ""; });
     on("cr-sem", function(v){ DRAFT.semester = v; DRAFT.paper = ""; DRAFT.subject = ""; });
     on("cr-paper", function(v){ DRAFT.paper = v; DRAFT.subject = v; });
+    on("cr-unit", function(v){ DRAFT.unit_no = v ? Number(v) : null; DRAFT.unit_name = v ? (DRAFT.unit_name || "") : ""; });
   }
   function repaintPlace(){
     var host = document.getElementById("cr-place");
@@ -455,6 +466,7 @@
       if (g("cr-paper") !== undefined){ DRAFT.paper = (g("cr-paper") || "").trim(); if (DRAFT.paper) DRAFT.subject = DRAFT.paper; }
       if (g("cr-pages") !== undefined) DRAFT.pages = g("cr-pages");
       if (g("cr-price") !== undefined) DRAFT.price = g("cr-price");
+      if (g("cr-unitname") !== undefined) DRAFT.unit_name = g("cr-unitname");
       if (g("cr-desc") !== undefined) DRAFT.desc = g("cr-desc");
       if (g("cr-yt") !== undefined) DRAFT.yt = g("cr-yt");
       var f = document.getElementById("cr-file"); if (f && f.files && f.files[0]) DRAFT.pdf = f.files[0];
@@ -661,6 +673,8 @@
         course: DRAFT.category === "grad" ? DRAFT.course : "",
         semester: DRAFT.category === "grad" ? String(DRAFT.semester || "") : "",
         paper: DRAFT.category === "grad" ? DRAFT.paper : "",
+        unit_no: DRAFT.unit_no || null,
+        unit_name: (DRAFT.unit_name || "").trim(),
         pages: Number(DRAFT.pages) || 0,
         price: isFree ? 0 : Number(DRAFT.price),
         is_free: isFree,
@@ -693,7 +707,7 @@
           + '<b>' + esc(L("नोट्स लाइव हो गया", "Your notes are live")) + '</b>'
           + '<span>' + esc(L("मार्केटप्लेस पर सबको दिख रहा है। खरीदने वाले को यह unlock code दो (या यहीं से भेजो):", "It is on the marketplace now. Give the buyer this unlock code:")) + '</span>'
           + '<div class="cr-code">' + esc(code) + '</div>'
-          + (SAVED ? '<div class="cr-hintline">' + esc(L("PDF: " + kb(SAVED.before) + " → " + kb(SAVED.after) + (SAVED.ok ? " (छोटा हो गया)" : " (जैसा था वैसा)"), "PDF: " + kb(SAVED.before) + " → " + kb(SAVED.after) + (SAVED.ok ? " (smaller)" : " (unchanged)"))) + '</div>' : '')
+          + '<div class="cr-hintline">' + esc(L("फाइल जुड़ गई।", "File attached.")) + '</div>'
           + '<div style="height:6px"></div>'
           + '<a class="btn btn-accent" href="#/creator">' + esc(L("डैशबोर्ड देखो", "See dashboard")) + '</a>'
           + '<div style="height:10px"></div>'
