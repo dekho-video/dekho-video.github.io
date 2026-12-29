@@ -515,11 +515,9 @@
         keepPage = Math.min(prev.length, idx + 1);
         keepRatio = Math.max(0, Math.min(1, (bt - pr.top) / Math.max(1, pr.height)));
       }
-      body.innerHTML = "";
       var cssW = cssWidth() * zoom;
-      var i = 1;
-      var done = 0;
-      function restore(){
+      var want = pdfDoc.numPages;
+      function place(){
         var now = body.querySelectorAll("canvas");
         var t = now[keepPage - 1];
         if (!t) return;
@@ -527,33 +525,48 @@
         body.scrollTop = body.scrollTop + (tr.top - bt) + keepRatio * tr.height;
         setPg(keepPage);
       }
-      function finished(){
-        done++;
-        if (done === pdfDoc.numPages){
-          restore();
-          if (!secondPass){
-            secondPass = true;
-            setTimeout(function(){ draw(); }, 180);
-          }
-        }
+      function settle(){
+        place();
+        requestAnimationFrame(place);
+        setTimeout(place, 120);
+        setTimeout(place, 340);
+        if (!secondPass){ secondPass = true; setTimeout(place, 900); }
       }
-      function step(){
-        if (i > pdfDoc.numPages) return;
-        var n = i;
+      function paint(cv, n, then){
         pdfDoc.getPage(n).then(function(page){
           var vp1 = page.getViewport({ scale: 1 });
           var rs = (cssW / vp1.width) * dpr();
           var vp = page.getViewport({ scale: rs });
-          var cv = document.createElement("canvas");
           cv.width = Math.floor(vp.width);
           cv.height = Math.floor(vp.height);
           cv.style.width = Math.floor(cssW) + "px";
           cv.style.height = Math.floor(cssW * vp1.height / vp1.width) + "px";
           cv.setAttribute("data-page", n);
-          body.appendChild(cv);
-          page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise.then(function(){ finished(); i++; step(); })
-            .catch(function(){ finished(); i++; step(); });
-        }).catch(function(){ finished(); i++; step(); });
+          page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise.then(function(){ then(); }).catch(function(){ then(); });
+        }).catch(function(){ then(); });
+      }
+      if (prev.length === want){
+        var n2 = 0;
+        for (var k = 0; k < want; k++){
+          (function(cv, pn){
+            paint(cv, pn, function(){ n2++; if (n2 === want) settle(); });
+          })(prev[k], k + 1);
+        }
+        return;
+      }
+      body.innerHTML = "";
+      var i = 1;
+      var done = 0;
+      function finished(){
+        done++;
+        if (done === want) settle();
+      }
+      function step(){
+        if (i > want) return;
+        var n = i;
+        var cv = document.createElement("canvas");
+        body.appendChild(cv);
+        paint(cv, n, function(){ finished(); i++; step(); });
       }
       step();
       setPg(keepPage || 1);
