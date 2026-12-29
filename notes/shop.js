@@ -228,7 +228,7 @@
   /* ---------- buy page ---------- */
   function page(ctx, inner, crumb){
     ctx.app.innerHTML = ctx.head()
-      + '<div class="wrap" style="padding-bottom:36px">'
+      + '<div class="wrap" style="padding-bottom:130px">'
       +   '<a class="crumb" href="' + (crumb ? crumb[1] : "#/explore") + '">' + ctx.I.back + ' ' + esc(crumb ? crumb[0] : ctx.t("market")) + '</a>'
       +   inner
       + '</div>' + ctx.foot() + ctx.tabs("market");
@@ -255,7 +255,7 @@
           page(ctx, '<h1 class="ptitle">' + esc(L("लॉगिन करो", "Log in")) + '</h1>'
             + '<p class="sh-lead">' + esc(L("खरीदने से पहले एक छोटा अकाउंट। इससे तुम्हारी खरीदी PDF तुम्हारे नाम पर रहेगी।", "A small account before you buy. It keeps your PDF tied to you.")) + '</p>'
             + sumRow(p)
-            + authCard(ctx, function(){ render(); }), ["मार्केटप्लेस", "#/explore"]);
+            + authCard(ctx, function(){ render(); }), [L("मार्केटप्लेस", "Marketplace"), "#/explore"]);
           bindAuth(ctx, function(){ render(); });
           return;
         }
@@ -283,7 +283,7 @@
       +   '<div style="height:10px"></div>'
       +   '<a class="btn btn-soft" href="#/library">' + esc(L("मेरी लाइब्रेरी", "My Library")) + '</a>'
       + '</div></div>'
-      + sumRow(p), ["मार्केटप्लेस", "#/explore"]);
+      + sumRow(p), [L("मार्केटप्लेस", "Marketplace"), "#/explore"]);
   }
 
   function payUI(ctx, p, pr){
@@ -315,7 +315,7 @@
         + '<a class="btn btn-soft" href="#/help">' + esc(L("code नहीं मिला? मदद", "No code? Get help")) + '</a>'
         + '</div>';
     }
-    page(ctx, whoBar(pr) + sumRow(p) + body, ["मार्केटप्लेस", "#/explore"]);
+    page(ctx, whoBar(pr) + sumRow(p) + body, [L("मार्केटप्लेस", "Marketplace"), "#/explore"]);
 
     var freeBtn = document.getElementById("sh-free");
     if (freeBtn) freeBtn.addEventListener("click", function(){
