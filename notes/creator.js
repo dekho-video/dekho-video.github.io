@@ -217,7 +217,7 @@
               + '<div class="cr-num"><div class="v">' + money(cutAll) + '</div><div class="k">' + esc(L("15% ऐप का", "15% to the app")) + '</div></div>'
               + '<div class="cr-num big"><div class="v">' + money(pend) + '</div><div class="k">' + esc(L("निकालने लायक", "Available to withdraw")) + '</div></div>'
               + '</div>'
-              + '<div class="cr-hintline">' + esc(L("तुम्हारी कमाई का 15% ऐप का होता है, 85% तुम्हारा। खरीदार के पैसे पहले ऐप के UPI पर आते हैं, फिर हम तुम्हारे UPI पर भेजते हैं।", "15% of your earnings goes to the app, 85% is yours. Buyers pay the app's UPI first, then we send your share to your UPI.")) + '</div>'
+              + '<div class="cr-hintline">' + esc(L("85% तुम्हारा, 15% ऐप का। निकालने पर पैसा तुम्हारे UPI पर भेजा जाता है।", "85% is yours, 15% goes to the app. When you withdraw, the money is sent to your UPI.")) + '</div>'
               + (function(){
                   var can = pend >= 500;
                   return '<div class="card"><h3>' + esc(L("पैसे निकालो", "Withdraw")) + '</h3>'
