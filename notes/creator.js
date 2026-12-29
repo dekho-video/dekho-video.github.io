@@ -411,8 +411,10 @@
         + '<input class="cr-in" id="cr-pages" type="number" inputmode="numeric" min="0" max="2000" value="' + esc(DRAFT.pages) + '"></div>'
         + '<div class="cr-f"><label for="cr-price">' + esc(L("दाम (₹)", "Price (₹)")) + '<span class="hint2">' + esc(L("0 = फ्री", "0 = free")) + '</span></label>'
         + '<input class="cr-in" id="cr-price" type="number" inputmode="numeric" min="0" max="2999" value="' + esc(DRAFT.price) + '"' + (DRAFT.is_sample ? ' disabled style="opacity:.5"' : '') + '><div class="cr-err" id="e-price"></div></div>'
-        + '<div class="cr-f"><label style="display:flex;align-items:center;gap:10px;font-weight:700"><input type="checkbox" id="cr-sample" style="width:22px;height:22px;flex:0 0 22px"' + (DRAFT.is_sample ? ' checked' : '') + '> ' + esc(L("इसे सैंपल बनाओ (सब देख सकेंगे, फ्री)", "Make this a sample (everyone can see it, free)")) + '</label>'
-        + '<div class="cr-note" style="margin:8px 0 0">' + esc(L("सैंपल हमेशा फ्री रहेगा और मार्केटप्लेस पर \"सैंपल\" लिखा दिखेगा।", "A sample is always free and shows a Sample tag on the marketplace.")) + '</div></div>';
+        + ((ME && ME.role === "admin")
+            ? '<div class="cr-f"><label style="display:flex;align-items:center;gap:10px;font-weight:700"><input type="checkbox" id="cr-sample" style="width:22px;height:22px;flex:0 0 22px"' + (DRAFT.is_sample ? ' checked' : '') + '> ' + esc(L("इसे सैंपल बनाओ (सब देख सकेंगे, फ्री)", "Make this a sample (everyone can see it, free)")) + '</label>'
+              + '<div class="cr-note" style="margin:8px 0 0">' + esc(L("सैंपल हमेशा फ्री रहेगा और मार्केटप्लेस पर \"सैंपल\" लिखा दिखेगा।", "A sample is always free and shows a Sample tag on the marketplace.")) + '</div></div>'
+            : '');
       body += '<div class="cr-note" style="margin:14px 0 0">' + esc(L("नोट्स पब्लिश करने से पहले UPI ID / QR डालना होगा।", "You will need a UPI ID / QR before your notes can be published.")) + '</div>';
     } else if (DRAFT.step === 2){
       body = '<div class="cr-f"><label for="cr-file">' + esc(L("PDF फाइल", "PDF file")) + ' *</label>'
@@ -691,7 +693,7 @@
         pages: Number(DRAFT.pages) || 0,
         price: isFree ? 0 : Number(DRAFT.price),
         is_free: isFree,
-        is_sample: !!DRAFT.is_sample,
+        is_sample: (!!DRAFT.is_sample && !!(ME && ME.role === "admin")),
         status: "draft",
         medium: cEn() ? "en" : "hi",
         pdf_path: "",
@@ -850,7 +852,7 @@
     if (p[1] === "set"){ setPage(ctx); return true; }
     if (p[1] === "new"){
       var st = Number(p[2]);
-      form(ctx, (st >= 1 && st <= 3) ? st : 1);
+      me().then(function(){ form(ctx, (st >= 1 && st <= 3) ? st : 1); }).catch(function(){ form(ctx, (st >= 1 && st <= 3) ? st : 1); });
       return true;
     }
     dash(ctx);
