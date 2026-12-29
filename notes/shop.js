@@ -687,18 +687,23 @@
           }
           SB().select("orders", "select=*&student_id=eq." + encodeURIComponent(uid) + "&order=created_at.desc&limit=100").then(function(ords){
             ords = ords || [];
-            var tids = [];
-            ords.forEach(function(o){ if (o.teacher_id && tids.indexOf(o.teacher_id) < 0) tids.push(o.teacher_id); });
-            var nameP = tids.length
-              ? SB().select("profiles", "select=id,naam&id=in.(" + tids.join(",") + ")").catch(function(){ return []; })
-              : Promise.resolve([]);
-            nameP.then(function(prs){
+            var pids = [], bids = [];
+            ords.forEach(function(o){
+              if (o.product_id && pids.indexOf(o.product_id) < 0) pids.push(o.product_id);
+              if (o.bundle_id && bids.indexOf(o.bundle_id) < 0) bids.push(o.bundle_id);
+            });
+            var nameP = Promise.all([
+              pids.length ? SB().select("products", "select=id,teacher_name&id=in.(" + pids.join(",") + ")").catch(function(){ return []; }) : Promise.resolve([]),
+              bids.length ? SB().select("bundles", "select=id,teacher_name&id=in.(" + bids.join(",") + ")").catch(function(){ return []; }) : Promise.resolve([])
+            ]);
+            nameP.then(function(res){
               var nm = {};
-              (prs || []).forEach(function(x){ nm[x.id] = x.naam; });
+              ((res && res[0]) || []).forEach(function(x){ if (x.teacher_name) nm["p:" + x.id] = x.teacher_name; });
+              ((res && res[1]) || []).forEach(function(x){ if (x.teacher_name) nm["b:" + x.id] = x.teacher_name; });
               var items = ords.map(function(o){
                 return {
                   title: o.title || "",
-                  sub: [nm[o.teacher_id] || L("टीचर", "Teacher"), o.item_type === "set" ? L("सेट", "Set") : L("नोट", "Note"), new Date(o.created_at).toLocaleDateString()].join(" · "),
+                  sub: [nm["p:" + o.product_id] || nm["b:" + o.bundle_id] || L("टीचर", "Teacher"), o.item_type === "set" ? L("सेट", "Set") : L("नोट", "Note"), new Date(o.created_at).toLocaleDateString()].join(" · "),
                   amount: o.amount || 0,
                   st: ordStatus(o.status)
                 };
@@ -710,7 +715,7 @@
                 if (p.id && seen[p.id]) return;
                 items.push({
                   title: (E() ? (p.title_en || p.title_hi) : (p.title_hi || p.title_en)) || "",
-                  sub: [L("टीचर", "Teacher"), L("फ्री", "Free"), new Date(r.paid_at || r.created_at || Date.now()).toLocaleDateString()].join(" · "),
+                  sub: [(p.teacher_name || L("टीचर", "Teacher")), L("फ्री", "Free"), new Date(r.paid_at || r.created_at || Date.now()).toLocaleDateString()].join(" · "),
                   amount: r.amount || 0,
                   st: { t: L("मिल गया", "Received"), c: "var(--good)" }
                 });
