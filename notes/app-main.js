@@ -367,6 +367,7 @@ function paperPage(p){
         ? '<a class="tile" href="#/p/' + p.id + '/sample"><div class="ic">' + I.doc + '</div>'
           + '<div><div class="lt">' + esc(t("sampleBtn")) + '</div><div class="ls">' + esc(t("sampleSub")) + '</div></div><div class="lp">' + I.chev + '</div></a>'
         : '')
+    + '<div id="smpSlot"></div>'
     + '<div class="card" style="margin:0 0 14px">'
     +   '<div style="display:flex;align-items:baseline;gap:9px;margin:0 0 10px">'
     +     '<div style="font-size:30px;font-weight:800;letter-spacing:-.8px">' + money(p.price) + '</div>'
@@ -382,6 +383,30 @@ function paperPage(p){
     + '</ol></div>'
     + aiBlock()
     + '</div>' + foot() + tabs("home");
+  sampleSlot(p);
+}
+
+function normSub(v){
+  return String(v || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+}
+function sampleSlot(p){
+  var slot = document.getElementById("smpSlot");
+  if (!slot || !window.SB || !window.SB.select) return;
+  var want = normSub(p.en || p.name);
+  window.SB.select("products", "select=id,title_hi,title_en,subject,pages&is_sample=eq.true&status=eq.live&limit=50")
+    .then(function(rows){
+      var hit = null;
+      (rows || []).forEach(function(r){
+        if (hit) return;
+        var a = normSub(r.subject);
+        if (a && want && (a === want || a.indexOf(want) === 0 || want.indexOf(a) === 0)) hit = r;
+      });
+      if (!hit) return;
+      var ttl = (lang === "en") ? (hit.title_en || hit.title_hi) : (hit.title_hi || hit.title_en);
+      slot.innerHTML = '<a class="tile" href="#/buy/' + esc(hit.id) + '"><div class="ic">' + I.doc + '</div>'
+        + '<div><div class="lt">' + esc(t("sampleBtn")) + '</div><div class="ls">' + esc(ttl || "") + '</div></div>'
+        + '<div class="lp">' + I.chev + '</div></a>';
+    }).catch(function(){});
 }
 
 function buyPage(p){
