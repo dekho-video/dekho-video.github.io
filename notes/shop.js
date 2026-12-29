@@ -488,7 +488,7 @@
     document.body.appendChild(ov);
     document.body.style.overflow = "hidden";
 
-    var pdfDoc = null, zoom = 1, timer = null, shown = 1, total = 0;
+    var pdfDoc = null, zoom = 1, timer = null, shown = 1, total = 0, secondPass = false, ro = null;
     function dpr(){ return Math.min(3, Math.max(1, window.devicePixelRatio || 1)); }
     function bodyEl(){ return ov.querySelector("#rd-body"); }
     function cssWidth(){
@@ -501,9 +501,19 @@
     function draw(){
       if (!pdfDoc) return;
       var body = bodyEl();
+      if (!body) return;
+      if ((body.clientWidth || 0) < 160){ requestAnimationFrame(draw); return; }
       body.innerHTML = "";
       var cssW = cssWidth() * zoom;
       var i = 1;
+      var done = 0;
+      function finished(){
+        done++;
+        if (done === pdfDoc.numPages && !secondPass){
+          secondPass = true;
+          setTimeout(function(){ draw(); }, 180);
+        }
+      }
       function step(){
         if (i > pdfDoc.numPages) return;
         var n = i;
@@ -518,9 +528,9 @@
           cv.style.height = Math.floor(cssW * vp1.height / vp1.width) + "px";
           cv.setAttribute("data-page", n);
           body.appendChild(cv);
-          page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise.then(function(){ i++; step(); })
-            .catch(function(){ i++; step(); });
-        }).catch(function(){ i++; step(); });
+          page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise.then(function(){ finished(); i++; step(); })
+            .catch(function(){ finished(); i++; step(); });
+        }).catch(function(){ finished(); i++; step(); });
       }
       step();
       setPg(1);
@@ -529,6 +539,7 @@
     function onResize(){ redrawSoon(); }
 
     function close(){
+      try { if (ro) ro.disconnect(); } catch(e){}
       try { ov.remove(); } catch(e){}
       document.body.style.overflow = "";
       window.removeEventListener("resize", onResize);
@@ -556,7 +567,13 @@
         if (!url) { fail(); return; }
         return pdfjsLib.getDocument({ url: url }).promise.then(function(pdf){
           pdfDoc = pdf; total = pdf.numPages;
-          draw();
+          requestAnimationFrame(function(){ requestAnimationFrame(function(){ draw(); }); });
+          try {
+            if (window.ResizeObserver){
+              ro = new ResizeObserver(function(){ redrawSoon(); });
+              ro.observe(bodyEl());
+            }
+          } catch(e){}
           bodyEl().addEventListener("scroll", function(){
             var cvs = bodyEl().querySelectorAll("canvas");
             var cur = 1;
