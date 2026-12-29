@@ -32,7 +32,7 @@
   function cEn(){ return !!(C && C.medium === "en"); }
 
   function fresh(){
-    return { step: 1, title_hi: "", title_en: "", category: "school", board: "", klass: "", subject: "",
+    return { step: 1, title_hi: "", title_en: "", category: "", board: "", klass: "", subject: "",
              uni: "", course: "", semester: "", paper: "", pages: "", price: "0", desc: "", yt: "", pdf: null, cover: null };
   }
   DRAFT = fresh();
@@ -372,6 +372,7 @@
         + '<div class="cr-f"><label for="cr-titleen">' + esc(L("नाम (English)", "Name (English)")) + '<span class="hint2">' + esc(L("वैकल्पिक", "optional")) + '</span></label>'
         + '<input class="cr-in" id="cr-titleen" value="' + esc(DRAFT.title_en) + '" placeholder="SSC CGL Maths — full course" autocomplete="off"></div>'
         + '<div class="cr-f"><label for="cr-cat">' + esc(L("किस तरफ़", "Where it goes")) + ' *</label><select class="cr-in" id="cr-cat">'
+        + '<option value=""' + (DRAFT.category ? "" : " selected") + '>' + esc(L("चुनो", "Choose")) + '</option>'
         + CATS.map(function(x){ return '<option value="' + x[0] + '"' + (DRAFT.category === x[0] ? " selected" : "") + '>' + esc(E() ? x[2] : x[1]) + '</option>'; }).join("")
         + '</select></div>'
         + '<div id="cr-place">' + placeHtml() + '</div>'
@@ -444,6 +445,7 @@
         if ((DRAFT.title_hi || "").trim().length < 3){ document.getElementById("e-title").textContent = L("नाम लिखो (कम से कम 3 अक्षर)", "Write a name (at least 3 letters)"); okk = false; }
         var ep = document.getElementById("e-place");
         var need = function(cond, msg){ if (!cond){ if (ep) ep.textContent = msg; okk = false; return false; } return true; };
+        need(!!DRAFT.category, L("किस तरफ़ चुनो", "Choose where it goes"));
         if (DRAFT.category === "school"){
           need(DRAFT.board, L("बोर्ड चुनो (जैसे बिहार बोर्ड)", "Pick a board (e.g. Bihar Board)"))
             && need(DRAFT.klass, L("क्लास चुनो", "Pick a class"))
