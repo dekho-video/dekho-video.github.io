@@ -549,7 +549,7 @@ function mine(){
   app.innerHTML = head() + '<div class="wrap" style="padding-top:16px">'
     + '<h1 class="ptitle">' + esc(t("mine")) + '</h1><div class="pmeta">' + esc(t("mineSub")) + '</div>'
     + '<div class="card"><h3>' + esc(t("codeT")) + '</h3>'
-    + '<div class="codebox"><input id="code" placeholder="' + (lang === "en" ? "e.g. AB12CD" : "जैसे: AB12CD") + '" autocomplete="off" autocapitalize="characters"><button id="go">' + esc(t("open")) + '</button></div>'
+    + '<div class="codebox"><input id="code" placeholder="' + (lang === "en" ? "AB12CD" : "जैसे: AB12CD") + '" autocomplete="off" autocapitalize="characters"><button id="go">' + esc(t("open")) + '</button></div>'
     + '<div class="msg" id="m"></div></div>'
     + '<a class="bcard" href="#/library" style="margin:0 0 12px">'
     +   '<div class="ic">' + I.notes + '</div>'
