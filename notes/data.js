@@ -1915,8 +1915,8 @@ window.TOPPER.universities = [
    {
     "id": "bcom-sem1",
     "label": {
-     "hi": "B.Com सेमेस्टर 1",
-     "en": "B.Com Semester 1"
+     "hi": "B.Com",
+     "en": "B.Com"
     },
     "papers": [
      {
@@ -2271,6 +2271,17 @@ window.TOPPER.universities = [
     return null;
   }
 
+  /* course ke hisaab se semester kitne — B.Tech/B.Pharm 8, PG 4, baaki UG 6 */
+  var SEM_OVERRIDE = {};   /* "uni|course": n */
+  function semCount(courseId, courseLabel){
+    var key = String(courseId || "");
+    if (SEM_OVERRIDE[key]) return SEM_OVERRIDE[key];
+    var s = key.toLowerCase() + " " + String((courseLabel && (courseLabel.en || courseLabel.hi)) || "").toLowerCase();
+    if (/b\.?tech|b\.?pharm|btech|bpharm/.test(s)) return 8;
+    if (/m\.?a\b|m\.?com|m\.?sc|mba|mca|master/.test(s)) return 4;
+    return 6;
+  }
+
   var edu = {
     fallbackSubjects: function(){ return FB.slice(); },
 
@@ -2310,6 +2321,22 @@ window.TOPPER.universities = [
       }
       return en || "";
     },
+    sems: function(uniId, courseId){
+      var c = edu.course(uniId, courseId);
+      var n = semCount(courseId, c && c.label);
+      var out = [];
+      for (var i = 1; i <= n; i++) out.push(i);
+      return out;
+    },
+    semName: function(n, lang){ return (lang === "en" ? "Semester " : "सेमेस्टर ") + n; },
+    semShort: function(n, lang){ return (lang === "en" ? "Sem " : "सेम ") + n; },
+    /* us semester ke paper — sirf wahan jahan data.js me asli naam hain (DU SOL B.Com Sem 1) */
+    papersFor: function(uniId, courseId, sem){
+      if (Number(sem) !== 1) return [];
+      var list = edu.papers(uniId, courseId);
+      return list.length > 1 ? list : [];
+    },
+
     /* product row se tag list: ["बिहार बोर्ड (BSEB)", "क्लास 10", "Maths"] */
     tags: function(p, lang){
       if (!p) return [];
@@ -2318,6 +2345,7 @@ window.TOPPER.universities = [
       if (p.class_level) out.push(edu.className(p.board, p.class_level, lang));
       if (p.university) out.push(edu.uniName(p.university, lang));
       if (p.course) out.push(edu.courseName(p.university, p.course, lang));
+      if (p.semester) out.push(edu.semShort(p.semester, lang));
       if (p.paper) out.push(edu.paperName(p.university, p.course, p.paper, lang));
       else if (p.subject) out.push(p.subject);
       return out.filter(Boolean);
@@ -2333,6 +2361,7 @@ window.TOPPER.universities = [
       } else if ((p.category || "") === "grad" || p.university){
         if (p.university) out.push(edu.uniName(p.university, lang));
         if (p.course) out.push(edu.courseName(p.university, p.course, lang));
+        if (p.semester) out.push(edu.semShort(p.semester, lang));
         if (p.paper) out.push(edu.paperName(p.university, p.course, p.paper, lang));
         else if (p.subject) out.push(p.subject);
       } else if (p.subject){

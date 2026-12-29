@@ -21,7 +21,7 @@
 
   function fresh(){
     return { step: 1, title_hi: "", title_en: "", category: "school", board: "", klass: "", subject: "",
-             uni: "", course: "", paper: "", pages: "", price: "0", desc: "", yt: "", pdf: null, cover: null };
+             uni: "", course: "", semester: "", paper: "", pages: "", price: "0", desc: "", yt: "", pdf: null, cover: null };
   }
   DRAFT = fresh();
 
@@ -306,7 +306,18 @@
       if (DRAFT.uni){
         h += field(L("कोर्स", "Course"), "cr-course", opt2(ed.courses(DRAFT.uni).map(function(c){ return { v: c.id, label: lbl(c.label) }; }), DRAFT.course));
         if (DRAFT.course){
-          h += field(L("पेपर", "Paper"), "cr-paper", opt2(ed.papers(DRAFT.uni, DRAFT.course).map(function(pp){ return { v: (pp.label && pp.label.en) || "", label: lbl(pp.label) }; }), DRAFT.paper));
+          h += field(L("सेमेस्टर", "Semester"), "cr-sem", opt2(ed.sems(DRAFT.uni, DRAFT.course).map(function(n){
+            return { v: String(n), label: ed.semName(n, E() ? "en" : "hi") };
+          }), String(DRAFT.semester)));
+          if (DRAFT.semester){
+            var plist = ed.papersFor(DRAFT.uni, DRAFT.course, DRAFT.semester);
+            if (plist.length){
+              h += field(L("पेपर", "Paper"), "cr-paper", opt2(plist.map(function(pp){ return { v: (pp.label && pp.label.en) || "", label: lbl(pp.label) }; }), DRAFT.paper));
+            } else {
+              h += '<div class="cr-f"><label for="cr-paper">' + esc(L("पेपर / विषय", "Paper / subject")) + '<span class="hint2">' + esc(L("नाम लिखो", "write the name")) + '</span></label>'
+                + '<input class="cr-in" id="cr-paper" value="' + esc(DRAFT.paper) + '" placeholder="' + esc(L("जैसे: Business Laws", "e.g. Business Laws")) + '" autocomplete="off"></div>';
+            }
+          }
         }
       }
     } else {
@@ -322,8 +333,9 @@
     on("cr-board", function(v){ DRAFT.board = v; DRAFT.klass = ""; DRAFT.subject = ""; });
     on("cr-class", function(v){ DRAFT.klass = v; DRAFT.subject = ""; });
     on("cr-subject", function(v){ DRAFT.subject = v; });
-    on("cr-uni", function(v){ DRAFT.uni = v; DRAFT.course = ""; DRAFT.paper = ""; DRAFT.subject = ""; });
-    on("cr-course", function(v){ DRAFT.course = v; DRAFT.paper = ""; DRAFT.subject = ""; });
+    on("cr-uni", function(v){ DRAFT.uni = v; DRAFT.course = ""; DRAFT.semester = ""; DRAFT.paper = ""; DRAFT.subject = ""; });
+    on("cr-course", function(v){ DRAFT.course = v; DRAFT.semester = ""; DRAFT.paper = ""; DRAFT.subject = ""; });
+    on("cr-sem", function(v){ DRAFT.semester = v; DRAFT.paper = ""; DRAFT.subject = ""; });
     on("cr-paper", function(v){ DRAFT.paper = v; DRAFT.subject = v; });
   }
   function repaintPlace(){
@@ -383,7 +395,7 @@
       if (catEl) catEl.addEventListener("change", function(){
         keep();
         DRAFT.category = catEl.value;
-        DRAFT.board = ""; DRAFT.klass = ""; DRAFT.subject = ""; DRAFT.uni = ""; DRAFT.course = ""; DRAFT.paper = "";
+        DRAFT.board = ""; DRAFT.klass = ""; DRAFT.subject = ""; DRAFT.uni = ""; DRAFT.course = ""; DRAFT.semester = ""; DRAFT.paper = "";
         repaintPlace();
       });
     }
@@ -398,7 +410,8 @@
       if (g("cr-subject") !== undefined) DRAFT.subject = g("cr-subject");
       if (g("cr-uni") !== undefined) DRAFT.uni = g("cr-uni");
       if (g("cr-course") !== undefined) DRAFT.course = g("cr-course");
-      if (g("cr-paper") !== undefined){ DRAFT.paper = g("cr-paper"); if (g("cr-paper")) DRAFT.subject = g("cr-paper"); }
+      if (g("cr-sem") !== undefined) DRAFT.semester = g("cr-sem");
+      if (g("cr-paper") !== undefined){ DRAFT.paper = (g("cr-paper") || "").trim(); if (DRAFT.paper) DRAFT.subject = DRAFT.paper; }
       if (g("cr-pages") !== undefined) DRAFT.pages = g("cr-pages");
       if (g("cr-price") !== undefined) DRAFT.price = g("cr-price");
       if (g("cr-desc") !== undefined) DRAFT.desc = g("cr-desc");
@@ -423,7 +436,8 @@
         } else if (DRAFT.category === "grad"){
           need(DRAFT.uni, L("university चुनो", "Pick a university"))
             && need(DRAFT.course, L("कोर्स चुनो", "Pick a course"))
-            && need(DRAFT.paper, L("पेपर चुनो", "Pick a paper"));
+            && need(DRAFT.semester, L("सेमेस्टर चुनो", "Pick a semester"))
+            && need(DRAFT.paper, L("पेपर चुनो या नाम लिखो", "Pick a paper or write its name"));
         } else {
           need(DRAFT.subject, L("विषय चुनो", "Pick a subject"));
         }
@@ -591,6 +605,7 @@
         class_level: DRAFT.category === "school" ? DRAFT.klass : "",
         university: DRAFT.category === "grad" ? DRAFT.uni : "",
         course: DRAFT.category === "grad" ? DRAFT.course : "",
+        semester: DRAFT.category === "grad" ? String(DRAFT.semester || "") : "",
         paper: DRAFT.category === "grad" ? DRAFT.paper : "",
         pages: Number(DRAFT.pages) || 0,
         price: isFree ? 0 : Number(DRAFT.price),

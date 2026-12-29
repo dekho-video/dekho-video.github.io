@@ -92,6 +92,7 @@
       class_level: r.class_level || "",
       university: r.university || "",
       course: r.course || "",
+      semester: r.semester || "",
       paper: r.paper || "",
       t: { hi: r.title_hi || r.title_en || "", en: r.title_en || r.title_hi || "" },
       teacher: r.teacher_name || "",
@@ -576,7 +577,7 @@
   }
 
   function editProduct(id){
-    SB().select("products", "select=id,title_hi,title_en,subject,price,is_free,category,board,class_level,university,course,paper&id=eq." + encodeURIComponent(id)).then(function(rows){
+    SB().select("products", "select=id,title_hi,title_en,subject,price,is_free,category,board,class_level,university,course,semester,paper&id=eq." + encodeURIComponent(id)).then(function(rows){
       var p = rows && rows[0];
       if (!p) return;
       var el = sheet('<b style="display:block;font-size:15px;margin:0 0 12px">' + esc(L("नोट बदलो", "Edit note")) + '</b>'

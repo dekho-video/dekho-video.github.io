@@ -6,7 +6,7 @@
    ===================================================================== */
 (function(){
   var CFG = window.MARKET_CONFIG || {};
-  var S = { q: "", cat: "all", board: "", uni: "", pay: "all", items: null, medium: "hi", lang: "en", ctx: null, loading: false };
+  var S = { q: "", cat: "all", board: "", uni: "", sem: "", pay: "all", items: null, medium: "hi", lang: "en", ctx: null, loading: false };
 
   /* ---------- demo products (jab tak Supabase nahi) ---------- */
   var DEMO = [];   /* koi demo product nahi — sirf asli */
@@ -46,6 +46,8 @@
       ".mk-chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}",
       ".mk-pays{display:flex;gap:7px;padding:9px 18px 0}",
       ".mk-pays .mk-chip{flex:1;text-align:center;padding:8px 10px;justify-content:center}",
+      ".mk-semrow{display:flex;padding:9px 18px 0}",
+      ".mk-semrow select{flex:1;min-height:44px;padding:8px 12px;appearance:none;-webkit-appearance:none;background:var(--card);text-align:left}",
       ".mk-note{margin:12px 18px 0;background:var(--soft);border:1px solid var(--soft-line);color:var(--muted);border-radius:12px;padding:8px 11px;font-size:11.5px;line-height:1.45}",
       ".mk-list{padding:12px 18px 130px;display:flex;flex-direction:column;gap:10px}",
       ".mk-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;box-shadow:var(--sh-s)}",
@@ -105,6 +107,7 @@
       class_level: r.class_level || "",
       university: r.university || "",
       course: r.course || "",
+      semester: r.semester || "",
       paper: r.paper || "",
       t: { hi: r.title || "", en: r.title_en || r.title || "" },
       teacher: r.creator_name || r.teacher || "",
@@ -157,6 +160,7 @@
       if (S.cat !== "all" && p.cat !== S.cat) return false;
       if (S.cat === "school" && S.board && p.board !== S.board) return false;
       if (S.cat === "grad" && S.uni && p.university !== S.uni) return false;
+      if (S.cat === "grad" && S.sem && String(p.semester) !== String(S.sem)) return false;
       if (S.pay === "free" && p.price !== 0) return false;
       if (S.pay === "paid" && p.price === 0) return false;
       if (!q) return true;
@@ -214,13 +218,27 @@
             var nm = (u.name && (en() ? (u.name.en || u.name.hi) : (u.name.hi || u.name.en))) || u.id;
             return '<button class="mk-chip' + (S.uni === u.id ? " on" : "") + '" data-mk-uni="' + u.id + '">' + (S.ctx ? S.ctx.esc(nm) : nm) + '</button>';
           }).join("")
-        + '</div>';
+        + '</div>'
+        + '<div class="mk-semrow"><select id="mk-sem" class="mk-chip">'
+        + '<option value="">' + L("सब सेमेस्टर", "All semesters") + '</option>'
+        + [1,2,3,4,5,6,7,8].map(function(n){
+            return '<option value="' + n + '"' + (String(S.sem) === String(n) ? " selected" : "") + '>' + L("सेमेस्टर " + n, "Semester " + n) + '</option>';
+          }).join("")
+        + '</select></div>';
     }
     return '<div id="mk-filters">'
       + '<div class="mk-chips">' + out.join("") + '</div>'
       + sub
       + '<div class="mk-pays">' + pay.join("") + '</div>'
       + '</div>';
+  }
+
+  function bindFilters(){
+    var sel = document.getElementById("mk-sem");
+    if (sel && !sel.__mk){
+      sel.__mk = 1;
+      sel.addEventListener("change", function(){ S.sem = sel.value; renderList(); });
+    }
   }
 
   function explore(ctx){
@@ -247,6 +265,7 @@
     if (inp){
       inp.addEventListener("input", function(){ S.q = inp.value; renderList(); });
     }
+    bindFilters();
     if (window.SHOP && SHOP.ready()){
       SHOP.load().then(function(){ S.items = SHOP.items(); renderList(); });
     }
@@ -391,12 +410,13 @@
     var pay = c.getAttribute("data-mk-pay");
     var brd = c.getAttribute("data-mk-board");
     var uni = c.getAttribute("data-mk-uni");
-    if (cat !== null){ S.cat = cat; S.board = ""; S.uni = ""; }
+    if (cat !== null){ S.cat = cat; S.board = ""; S.uni = ""; S.sem = ""; }
     if (pay !== null){ S.pay = pay; }
     if (brd !== null){ S.board = brd; }
     if (uni !== null){ S.uni = uni; }
     var host = document.getElementById("mk-filters");
     if (host) host.innerHTML = chipRow();
+    bindFilters();
     renderList();
   });
 
