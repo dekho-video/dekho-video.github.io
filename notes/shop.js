@@ -370,7 +370,10 @@
     page(ctx, whoBar(pr) + sumRow(p) + body, [L("मार्केटप्लेस", "Marketplace"), "#/explore"]);
 
     var smpBtn = document.getElementById("sh-smp");
-    if (smpBtn) smpBtn.addEventListener("click", function(){ openPdf(p.id); });
+    if (smpBtn) smpBtn.addEventListener("click", function(){
+      if (p.samplePath){ var w = window.open("", "_blank"); openPdf(p.id, w, p.samplePath); return; }
+      openPdf(p.id);
+    });
     var freeBtn = document.getElementById("sh-free");
     if (freeBtn) freeBtn.addEventListener("click", function(){
       freeBtn.disabled = true;
@@ -491,7 +494,13 @@
     document.head.appendChild(st);
   }
 
-  function openPdf(id){
+  function openPdf(id, win, smpUrl){
+    if (smpUrl){
+      var pu = SB().publicUrl("samples", smpUrl);
+      if (win && !win.closed){ try { win.location.href = pu; } catch(e){ window.open(pu, "_blank"); } }
+      else { window.open(pu, "_blank"); }
+      return;
+    }
     readerCss();
     var ov = document.createElement("div");
     ov.id = "tn-reader";
