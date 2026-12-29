@@ -4,7 +4,7 @@
    ===================================================================== */
 (function(){
   var APK_URL = "";                      /* khaali = abhi APK nahi hai */
-  var KEY = "topperNotes.apkBar.v1";
+  var KEY = "tn_apkbar_v1";
   var PROMPT = null;
 
   function seen(){ try { return localStorage.getItem(KEY) === "1"; } catch(e){ return false; } }
@@ -12,7 +12,7 @@
   function standalone(){
     return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
   }
-  function isEn(){ try { return localStorage.getItem("topperNotes.lang") !== "hi"; } catch(e){ return true; } }
+  function isEn(){ try { return localStorage.getItem("tn_lang") !== "hi"; } catch(e){ return true; } }
 
   function bar(){
     if (seen() || standalone()) return;

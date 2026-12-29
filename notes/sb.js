@@ -8,7 +8,11 @@
   var CFG = window.MARKET_CONFIG || {};
   var URL_ = String(CFG.supabaseUrl || "").replace(/\/+$/, "");
   var KEY  = String(CFG.supabaseAnonKey || "");
-  var SKEY = "topperNotes.sb.session.v1";
+  var SKEY = "tn_sb_session_v1";
+  try {
+    var _old = localStorage.getItem("topperNotes.sb.session.v1");
+    if (_old && !localStorage.getItem(SKEY)){ localStorage.setItem(SKEY, _old); localStorage.removeItem("topperNotes.sb.session.v1"); }
+  } catch(e){}
   var S = null;
 
   function ready(){ return !!(URL_ && KEY); }

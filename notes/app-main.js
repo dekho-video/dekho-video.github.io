@@ -1,9 +1,22 @@
 (function(){
 var D = window.TOPPER;
-var KEY = "topperNotes.purchases.v1";
-var THEME_KEY = "topperNotes.theme";
-var MEDIUM_KEY = "topperNotes.medium";
-var LANG_KEY = "topperNotes.lang";
+/* purane naam (topperNotes.*) se naye tn_* me — ek baar, chupchap */
+(function(){
+  var MAP = { "tn_purchases_v1":"topperNotes.purchases.v1", "tn_theme":"topperNotes.theme",
+    "tn_medium":"topperNotes.medium", "tn_lang":"topperNotes.lang", "tn_apkbar_v1":"topperNotes.apkBar.v1",
+    "tn_library_v1":"topperNotes.library.v1" };
+  try {
+    for (var k in MAP){
+      var v = localStorage.getItem(MAP[k]);
+      if (v !== null && localStorage.getItem(k) === null) localStorage.setItem(k, v);
+      if (v !== null) localStorage.removeItem(MAP[k]);
+    }
+  } catch(e){}
+})();
+var KEY = "tn_purchases_v1";
+var THEME_KEY = "tn_theme";
+var MEDIUM_KEY = "tn_medium";
+var LANG_KEY = "tn_lang";
 var app = document.getElementById("app");
 var board = D.boards[0];
 var q = "";

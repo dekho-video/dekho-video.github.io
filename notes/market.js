@@ -274,7 +274,7 @@
   /* ---------- home card ---------- */
   function curMedium(med){
     if (med === "en" || med === "hi") return med;
-    try { return (localStorage.getItem("topperNotes.medium") === "en") ? "en" : "hi"; } catch(e){ return "hi"; }
+    try { return (localStorage.getItem("tn_medium") === "en") ? "en" : "hi"; } catch(e){ return "hi"; }
   }
   function homeCard(med){
     var e = (curMedium(med) === "en");
