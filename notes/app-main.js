@@ -46,6 +46,7 @@ var STR = {
     noRes: "इस नाम से कुछ नहीं मिला। सहायता पेज पर देख लो।",
     view: "देखो", ask: "पूछो",
     sample: "फ्री सैंपल", sampleSub: "2 पन्ने · फ्री", fullNotes: "पूरे पेपर के नोट्स", perPaper: "प्रति पेपर",
+    sampleBtn: "सैंपल देखो (फ्री)", fullBtn: "पूरा पेपर लो", tapHint: "दबाओ",
     how: "कैसे मिलेगा", s1t: "पहले सैंपल देखो", s1p: "2 पन्ने का फ्री नमूना — देख लो कि लिखाई तुम्हारे काम की है।",
     s2t: "अनलॉक करो", s2p: "UPI QR स्कैन करो, पैसे भेजो।", s3t: "PDF + code", s3p: "स्क्रीनशॉट भेजो — PDF और unlock code सहायता से मिलेगा।",
     bullets: "क्या-क्या मिलेगा", faq: "सवाल",
@@ -86,6 +87,7 @@ var STR = {
     noRes: "Nothing matched that. Check the Help page.",
     view: "View", ask: "Ask",
     sample: "Free sample", sampleSub: "2 pages · Free", fullNotes: "Full paper notes", perPaper: "per paper",
+    sampleBtn: "See the free sample", fullBtn: "Get the full paper", tapHint: "Tap",
     how: "How you get it", s1t: "Check the sample", s1p: "A free 2-page sample — see if the notes work for you.",
     s2t: "Unlock it", s2p: "Scan the UPI QR and pay.", s3t: "PDF + code", s3p: "Send the screenshot — the PDF and unlock code come through support.",
     bullets: "What you get", faq: "Questions",
@@ -363,11 +365,16 @@ function paperPage(p){
     + '<h1 class="ptitle">' + esc(p.name) + '</h1><div class="pmeta">' + esc(p.en) + ' · ' + esc(pline(p)) + '</div>'
     + (p.sample
         ? '<a class="tile" href="#/p/' + p.id + '/sample"><div class="ic">' + I.doc + '</div>'
-          + '<div><div class="lt">' + esc(t("sample")) + '</div><div class="ls">' + esc(t("sampleSub")) + '</div></div><div class="lp">' + I.chev + '</div></a>'
+          + '<div><div class="lt">' + esc(t("sampleBtn")) + '</div><div class="ls">' + esc(t("sampleSub")) + '</div></div><div class="lp">' + I.chev + '</div></a>'
         : '')
-    + '<a class="tile" href="#/p/' + p.id + '/buy"><div class="ic">' + I.book + '</div>'
-    +   '<div><div class="lt">' + esc(t("fullNotes")) + '</div><div class="ls">' + esc(pline(p)) + '</div></div>'
-    +   '<div class="lp">' + money(p.price) + '<small>' + esc(t("perPaper")) + '</small></div></a>'
+    + '<div class="card" style="margin:0 0 14px">'
+    +   '<div style="display:flex;align-items:baseline;gap:9px;margin:0 0 10px">'
+    +     '<div style="font-size:30px;font-weight:800;letter-spacing:-.8px">' + money(p.price) + '</div>'
+    +     '<div style="font-size:11.5px;color:var(--muted)">' + esc(t("perPaper")) + (p.units ? ' · ' + esc(p.units + " " + (lang === "en" ? "units" : "यूनिट")) : '') + '</div>'
+    +   '</div>'
+    +   '<a class="btn btn-accent" style="min-height:52px;font-size:15px" href="#/p/' + p.id + '/buy">' + esc(t("fullBtn")) + ' — ' + money(p.price) + '</a>'
+    +   '<div class="hint" style="margin-top:9px">' + esc(t("perPaper")) + ' · UPI · PDF</div>'
+    + '</div>'
     + '<div class="card" style="margin-top:14px"><h3>' + esc(t("how")) + '</h3><ol class="steps">'
     +   '<li><b>' + esc(t("s1t")) + '</b><span>' + esc(t("s1p")) + '</span></li>'
     +   '<li><b>' + esc(t("s2t")) + '</b><span>' + esc(t("s2p")) + '</span></li>'
