@@ -139,7 +139,7 @@
   }
 
   function productCard(p, esc){
-    var title = (p.t && (cEn() ? p.t.en : p.t.hi)) || "";
+    var title = (p.t && (en() ? (p.t.en || p.t.hi) : (p.t.hi || p.t.en))) || "";
     var tags = tagList(p, esc);
     var price = p.price === 0
       ? '<div class="mk-price mk-free">' + L("फ्री", "Free") + '</div>'
@@ -312,7 +312,7 @@
       return;
     }
     var d = detail(p.id);
-    var title = (p.t && (cEn() ? p.t.en : p.t.hi)) || "";
+    var title = (p.t && (en() ? (p.t.en || p.t.hi) : (p.t.hi || p.t.en))) || "";
     var free = (p.price === 0);
     var tags = tagList(p, esc);
 
