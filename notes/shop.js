@@ -295,6 +295,7 @@
             + '<p class="sh-lead">' + esc(L("मार्केटप्लेस पर वापस जाओ।", "Go back to the marketplace.")) + '</p>');
           return;
         }
+        if (p.isSample){ payUI(ctx, p, null); return; }
         if (!SB() || !SB().ready() || !SB().signedIn()){
           page(ctx, '<h1 class="ptitle">' + esc(L("लॉगिन करो", "Log in")) + '</h1>'
             + '<p class="sh-lead">' + esc(L("खरीदने से पहले एक छोटा अकाउंट। इससे तुम्हारी खरीदी PDF तुम्हारे नाम पर रहेगी।", "A small account before you buy. It keeps your PDF tied to you.")) + '</p>'
