@@ -88,28 +88,27 @@ window.TOPPER = {
   papers: [
     /* ---- HINDI MEDIUM ---- */
     { id: "bom", medium: "hi", short: "BOM", name: "बिज़नेस ऑर्गनाइज़ेशन एंड मैनेजमेंट", en: "Business Organisation & Management",
-      units: 5, answers: 72, price: 99, code: "BOM72", ready: true,
-      line: "5 units · 72 प्रश्न-उत्तर",
+      units: 5, answers: null, price: null, code: "BOM72", ready: true,
+      line: "5 units",
       bullets: [
         "पूरे 5 units — शुरू से आख़िर तक",
-        "72 परीक्षा-संभावित प्रश्न + पूरे उत्तर",
         "हर उत्तर के ऊपर वही प्रश्न, जैसा पेपर में आता है",
         "9 नंबर के लंबे उत्तर और शॉर्ट नोट्स — एक चीज़ दो बार नहीं",
         "हिंदी मीडियम, ज़रूरी English शब्दों के साथ",
         "PDF — सहायता से तुरंत"
       ] },
     { id: "bl",  medium: "hi", short: "BL",  name: "बिज़नेस लॉज़", en: "Business Laws",
-      units: 5, answers: null, price: 99, code: "BL99", ready: false, line: "नोट्स बन रहे हैं" },
+      units: 5, answers: null, price: null, code: "BL99", ready: false, line: "नोट्स बन रहे हैं" },
     { id: "fa",  medium: "hi", short: "FA",  name: "फाइनेंशियल अकाउंटिंग", en: "Financial Accounting",
-      units: 5, answers: null, price: 99, code: "FA99", ready: false, line: "नोट्स बन रहे हैं" },
+      units: 5, answers: null, price: null, code: "FA99", ready: false, line: "नोट्स बन रहे हैं" },
     { id: "ge",  medium: "hi", short: "GE",  name: "हिंदी भाषा और साहित्य का उद्भव और विकास", en: "GE — Hindi",
-      units: null, answers: null, price: 99, code: "GE99", ready: false, line: "नोट्स बन रहे हैं" },
+      units: null, answers: null, price: null, code: "GE99", ready: false, line: "नोट्स बन रहे हैं" },
     { id: "aec", medium: "hi", short: "AEC", name: "भाषा सम्प्रेषण और संचार", en: "AEC — Hindi",
-      units: null, answers: null, price: 99, code: "AEC99", ready: false, line: "नोट्स बन रहे हैं" },
+      units: null, answers: null, price: null, code: "AEC99", ready: false, line: "नोट्स बन रहे हैं" },
     { id: "vac", medium: "hi", short: "VAC", name: "राइटिंग इंडियन फ़िक्शन इन इंग्लिश", en: "VAC — Reading Indian Fiction in English",
-      units: null, answers: null, price: 99, code: "VAC99", ready: false, line: "नोट्स बन रहे हैं" },
+      units: null, answers: null, price: null, code: "VAC99", ready: false, line: "नोट्स बन रहे हैं" },
     { id: "it",  medium: "hi", short: "IT",  name: "बेसिक आईटी टूल्स", en: "Basic IT Tools",
-      units: null, answers: null, price: 99, code: "IT99", ready: false, line: "नोट्स बन रहे हैं" },
+      units: null, answers: null, price: null, code: "IT99", ready: false, line: "नोट्स बन रहे हैं" },
 
     /* ---- ENGLISH MEDIUM (abhi kuch taiyaar nahi) ---- */
     { id: "en-bom", medium: "en", short: "BOM", name: "Business Organization & Management", en: "B.Com Sem 1 · DU SOL",
