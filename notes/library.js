@@ -117,15 +117,22 @@
     var all = items();
     var n = all.length;
     var dcount = all.filter(function(x){ return x.demo; }).length;
+    var cloudSlot = null;
     ctx.app.innerHTML = ctx.head()
       + '<div class="wrap" style="padding-top:16px">'
       +   '<a class="crumb" href="#/mine">' + ctx.I.back + ' ' + esc(ctx.t("mine")) + '</a>'
       +   '<h1 class="ptitle">' + esc(L("मेरी लाइब्रेरी", "My Library")) + '</h1>'
       +   '<div class="pmeta">' + esc(L("खरीदी और सेव की फाइलें — exam और subject के हिसाब से", "Files you bought and saved — grouped by exam and subject")) + '</div>'
       +   '<div style="height:14px"></div>'
+      +   '<div id="lib-cloud"></div>'
       +   body()
       +   '<div style="height:16px"></div>'
       + '</div>' + ctx.foot() + ctx.tabs("mine");
+    cloudSlot = document.getElementById("lib-cloud");
+    if (cloudSlot && window.SHOP && window.SHOP.library){
+      cloudSlot.innerHTML = '<div class="lib-g">' + esc(L("खरीदी हुई PDF", "Bought PDFs")) + '</div><div class="card" style="padding:4px 14px"><div class="lib-s" style="padding:10px 0">' + esc(L("लोड हो रहा है…", "Loading…")) + '</div></div>';
+      window.SHOP.library(ctx, cloudSlot);
+    }
   }
 
   function css(){
