@@ -727,7 +727,7 @@ function help(){
     + '<a class="hlink" href="how-it-works.html">' + esc(isEn() ? "How this app works" : "यह ऐप कैसे काम करता है") + '</a>'
     + '<a class="hlink" href="privacy.html">' + esc(isEn() ? "Privacy Policy" : "प्राइवेसी पॉलिसी") + '</a>'
     + '<a class="hlink" href="terms.html">' + esc(isEn() ? "Terms & Conditions" : "नियम और शर्तें") + '</a>'
-    + '<a class="hlink" href="refund.html">' + esc(isEn() ? "Refund Policy" : "रिफंड पॉलिसी") + '</a>'
+
     + '<a class="hlink" href="about.html">' + esc(isEn() ? "About Topper Notes" : "Topper Notes के बारे में") + '</a>'
     + '<a class="hlink" href="contact.html">' + esc(isEn() ? "Contact" : "संपर्क") + '</a>'
     + '<a class="hlink" href="disclaimer.html">' + esc(isEn() ? "Disclaimer" : "डिस्क्लेमर") + '</a>'

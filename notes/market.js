@@ -52,6 +52,9 @@
       ".mk-semrow{display:flex;padding:9px 18px 0}",
       ".mk-semrow select{flex:1;min-height:44px;padding:8px 12px;appearance:none;-webkit-appearance:none;background:var(--card);text-align:left}",
       ".mk-note{margin:12px 18px 0;background:var(--soft);border:1px solid var(--soft-line);color:var(--muted);border-radius:12px;padding:8px 11px;font-size:11.5px;line-height:1.45}",
+      ".sh-warn{background:#fff4e5;border:1px solid #f0c48a;color:#7a4a00;border-radius:12px;padding:11px 13px;font-size:12.5px;font-weight:800;line-height:1.55;margin:0 0 8px}",
+      ".sh-warn2{font-size:11.5px;color:var(--muted);margin:0 0 14px;padding:0 2px}",
+      ".sh-warn2 a{color:var(--accent);font-weight:800;text-decoration:none}",
       ".mk-list{padding:12px 18px 130px;display:flex;flex-direction:column;gap:10px}",
       ".mk-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;box-shadow:var(--sh-s)}",
       ".mk-t{font-size:15px;font-weight:700;line-height:1.3;margin:0 0 3px;color:var(--ink)}",
@@ -429,15 +432,74 @@
         body += '<button class="btn btn-accent" id="set-get" data-set-free="' + esc(set.id) + '">' + L("फ्री में लो", "Get free") + '</button>'
           + '<div class="sh-err" id="set-e"></div>';
       } else {
-        body += '<div class="card"><div style="font-weight:800;margin-bottom:6px">₹' + set.price + '</div>'
-          + '<div class="sh-note" style="margin:0">' + L("पैसे UPI से भेजो, फिर टीचर से मिला unlock code यहाँ डालो।", "Send the money over UPI, then enter the unlock code the teacher gives you.") + '</div>'
-          + '<div class="codebox" style="margin-top:12px"><input id="set-code" placeholder="AB12CD" autocomplete="off" autocapitalize="characters"><button id="set-open" data-set-code="' + esc(set.id) + '">' + L("खोलो", "Open") + '</button></div>'
+        body += '<div class="sh-warn">' + L("खरीदने से पहले ठीक से देख लो — रिफंड नहीं होता।", "Look properly before you buy — there are no refunds.") + '</div>'
+          + '<div class="sh-warn2"><a href="#/help">' + L("फाइल न खुले तो Help से मदद लो।", "If the file does not open, get help from Help.") + '</a></div>'
+          + '<div class="card"><div style="font-weight:800;margin-bottom:6px">₹' + set.price + '</div><div id="set-pay">'
+          + L("UPI देख रहे हैं…", "Checking UPI…") + '</div></div>'
+          + '<div class="card"><div style="font-weight:800;margin-bottom:6px">' + L("कोड मिल गया?", "Got the code?") + '</div>'
+          + '<div class="codebox"><input id="set-code" placeholder="AB12CD" autocomplete="off" autocapitalize="characters"><button id="set-open" data-set-code="' + esc(set.id) + '">' + L("खोलो", "Open") + '</button></div>'
           + '<div class="sh-err" id="set-e"></div></div>';
       }
       body += '</div>' + ctx.foot() + ctx.tabs("market");
       var app = document.getElementById("app");
       app.innerHTML = body;
       SETPAGE = set;
+      if (!set.is_free) drawSetPay(set);
+    }
+    function drawSetPay(set){
+      var box = document.getElementById("set-pay");
+      if (!box || !SB() || !SB().ready()) return;
+      SB().select("settings", "select=value&key=eq.platform_upi").then(function(r){
+        var vpa = ((r && r[0] && r[0].value) || "").trim();
+        if (!vpa){
+          box.innerHTML = '<div class="sh-note" style="margin:0"><b>' + L("UPI सेट नहीं हुआ", "UPI is not set up") + '</b> — ' + L("टीचर से पूछो, अभी पैसे भेजने की जगह नहीं है।", "ask the teacher, there is nowhere to send money yet.") + '</div>';
+          return;
+        }
+        var nm = (en() ? (set.title_en || set.title_hi) : (set.title_hi || set.title_en)) || "";
+        var qr = "";
+        try {
+          if (window.qrcode && qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs["UTF-8"]) qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+          var q = qrcode(0, "M");
+          q.addData("upi://pay?pa=" + encodeURIComponent(vpa) + "&pn=" + encodeURIComponent("Topper Notes") + "&am=" + set.price + "&cu=INR&tn=" + encodeURIComponent(nm));
+          q.make();
+          qr = '<div class="qrbox">' + q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }) + '</div>';
+        } catch(e){ qr = ""; }
+        box.innerHTML = qr
+          + '<div class="sh-note" style="margin:0 0 10px">' + L("QR स्कैन करके ₹", "Scan the QR and pay ₹") + set.price + L(" भेजो।", ".") + '</div>'
+          + '<div class="sh-row"><button class="btn btn-soft" id="set-copy">' + L("UPI ID कॉपी", "Copy UPI ID") + '</button>'
+          + '<button class="btn btn-accent" id="set-sent">' + L("मैंने पैसे भेज दिए", "I have paid") + '</button></div>'
+          + '<div class="sh-err" id="set-e2"></div>';
+        var cp = document.getElementById("set-copy");
+        if (cp) cp.addEventListener("click", function(){
+          try { navigator.clipboard.writeText(vpa); } catch(e){}
+          cp.textContent = L("कॉपी हो गया: ", "Copied: ") + vpa;
+        });
+        var sn = document.getElementById("set-sent");
+        if (sn) sn.addEventListener("click", function(){
+          if (!SB().signedIn()){ setMsg(L("पहले लॉगिन करो", "Log in first")); return; }
+          var u = SB().user() || {};
+          sn.disabled = true;
+          SB().insert("orders", {
+            student_id: u.id,
+            teacher_id: set.teacher_id,
+            product_id: "",
+            bundle_id: set.id,
+            title: nm,
+            amount: set.price,
+            student_name: "",
+            student_email: u.email || "",
+            item_type: "set"
+          }).then(function(){
+            box.innerHTML = '<div class="sh-note" style="margin:0;border-color:var(--accent)"><b>' + L("ऑर्डर दर्ज हो गया", "Order placed") + '</b><br>' + L("पैसे पहुँचने पर ऐप तुम्हें unlock code देगा — वो नीचे डालना।", "Once the money reaches us you will get an unlock code — enter it below.") + '</div>';
+          }).catch(function(e){
+            sn.disabled = false;
+            var e2 = document.getElementById("set-e2");
+            if (e2) e2.textContent = (e && e.message) || L("नहीं हो पाया", "Could not do it");
+          });
+        });
+      }).catch(function(){
+        box.innerHTML = '<div class="sh-note" style="margin:0">' + L("UPI की जानकारी नहीं मिली।", "Could not load the UPI details.") + '</div>';
+      });
     }
     function loadAndDraw(set){
       fetch(base + "/rest/v1/bundle_items?select=bundle_id,product_id,position&bundle_id=eq." + encodeURIComponent(set.id), { headers: hdr })

@@ -7,7 +7,7 @@
 (function(){
   var CFG = window.MARKET_CONFIG || {};
   var C = null, DRAFT = null, ME = null, MODE = "in";
-  var COMMISSION = 0;   /* koi commission nahi — paisa seedha teacher ke UPI par */
+  var COMMISSION = 15;  /* har bikri par 15% app ka, 85% teacher ka */
   /* jahan note jayega — wahi app ka structure (data.js se) */
   var CATS = [["school", "स्कूल", "School"], ["grad", "ग्रेजुएशन", "Graduation"], ["ssc", "SSC", "SSC"], ["jee", "JEE", "JEE"], ["coding", "Coding", "Coding"], ["skills", "Skills", "Skills"]];
 
@@ -199,33 +199,42 @@
       var uid = p.id;
       SB().select("products", "select=*&teacher_id=eq." + encodeURIComponent(uid) + "&order=created_at.desc")
         .then(function(prods){
-          var pr = SB().rpc("seller_sales", {}).catch(function(){ return []; });
-          var po = SB().select("payouts", "select=amount,created_at&teacher_id=eq." + encodeURIComponent(uid) + "&order=created_at.desc&limit=10").catch(function(){ return []; });
-          Promise.all([pr, po]).then(function(res){
+          var po = SB().select("orders", "select=product_id,title,amount,teacher_share,platform_share,student_name,student_email,paid_at,created_at&teacher_id=eq." + encodeURIComponent(uid) + "&status=eq.paid&order=paid_at.desc&limit=50").catch(function(){ return []; });
+          var pw = SB().select("withdraws", "select=amount,status,created_at,sent_at&teacher_id=eq." + encodeURIComponent(uid) + "&order=created_at.desc&limit=20").catch(function(){ return []; });
+          Promise.all([po, pw]).then(function(res){
             var buys = res[0] || [], outs = res[1] || [];
-            buys = buys || [];
-            var gross = 0, mine = 0, pend = 0;
+            buys = buys || []; outs = outs || [];
+            var gross = 0, mine = 0, cutAll = 0, taken = 0;
             buys.forEach(function(b){
-              var amt = b.amount || 0;
-              var cut = Math.round(amt * COMMISSION / 100);
-              gross += amt; mine += (amt - cut);
-              if (!b.payout_id) pend += (amt - cut);
+              gross += (b.amount || 0);
+              mine += (b.teacher_share || 0);
+              cutAll += (b.platform_share || 0);
             });
+            outs.forEach(function(w){ if (w.status === "pending" || w.status === "sent") taken += (w.amount || 0); });
+            var pend = Math.max(0, mine - taken);
             var nums = '<div class="cr-3">'
-              + '<div class="cr-num"><div class="v">' + money(gross) + '</div><div class="k">' + esc(L("कुल बिक्री", "Total sales")) + '</div></div>'
-              + '<div class="cr-num"><div class="v">' + money(mine) + '</div><div class="k">' + esc(L("तुम्हारा हिस्सा", "Your share")) + '</div></div>'
-              + '<div class="cr-num big"><div class="v">' + money(pend) + '</div><div class="k">' + esc(L("मिलना बाकी", "Pending payout")) + '</div></div>'
+              + '<div class="cr-num"><div class="v">' + money(mine) + '</div><div class="k">' + esc(L("कुल कमाई", "Total earned")) + '</div></div>'
+              + '<div class="cr-num"><div class="v">' + money(cutAll) + '</div><div class="k">' + esc(L("15% ऐप का", "15% to the app")) + '</div></div>'
+              + '<div class="cr-num big"><div class="v">' + money(pend) + '</div><div class="k">' + esc(L("निकालने लायक", "Available to withdraw")) + '</div></div>'
               + '</div>'
-              + '<div class="cr-hintline">' + esc(L("पूरा पैसा सीधे तुम्हारे UPI पर आता है — ऐप कुछ नहीं काटता।", "The full amount comes straight to your UPI — the app takes nothing.")) + '</div>';
+              + '<div class="cr-hintline">' + esc(L("तुम्हारी कमाई का 15% ऐप का होता है, 85% तुम्हारा। खरीदार के पैसे पहले ऐप के UPI पर आते हैं, फिर हम तुम्हारे UPI पर भेजते हैं।", "15% of your earnings goes to the app, 85% is yours. Buyers pay the app's UPI first, then we send your share to your UPI.")) + '</div>'
+              + (function(){
+                  var can = pend >= 500;
+                  return '<div class="card"><h3>' + esc(L("पैसे निकालो", "Withdraw")) + '</h3>'
+                    + '<div class="cr-sale"><i class="dot"></i><div class="body"><div class="l1">' + esc(L("निकालने लायक: ", "Available: ")) + money(pend) + '</div>'
+                    + '<div class="l2">' + esc(can ? L("कम से कम ₹500 — अब निकाल सकते हो।", "Minimum ₹500 — you can withdraw now.") : L("कम से कम ₹500 पर निकाल सकते हो। अभी ₹", "You can withdraw at ₹500 or more. Now ₹") + pend + "।") + '</div></div>'
+                    + '<button class="sh-mini' + (can ? " on" : "") + '" id="cr-wd"' + (can ? "" : " disabled") + '>' + esc(L("निकालो", "Withdraw")) + '</button></div>'
+                    + '<div id="cr-wd-box"></div><div class="sh-err" id="cr-wd-e"></div></div>';
+                })();
 
             var sales = buys.length ? buys.slice(0, 20).map(function(b){
-              var t = (ctx.medium === "en") ? (b.title_en || b.title_hi) : (b.title_hi || b.title_en);
+              var t = b.title || b.product_id;
               var when = b.paid_at ? new Date(b.paid_at).toLocaleDateString() : "";
               return '<div class="cr-sale"><i class="dot"></i><div class="body">'
-                + '<div class="l1">' + esc(t || b.product_id) + '</div>'
-                + '<div class="l2">' + esc((b.buyer_name || L("खरीदार", "Buyer")) + " · " + (b.buyer_email || "") + " · " + when)
-                + '<span class="cr-pill' + (b.payout_id ? " paid" : "") + '">' + esc(b.payout_id ? L("पैसा मिल गया", "paid out") : L("बाकी", "pending")) + '</span></div></div>'
-                + '<div class="amt">' + money(b.amount) + '</div></div>';
+                + '<div class="l1">' + esc(t || "") + '</div>'
+                + '<div class="l2">' + esc([(b.student_name || L("खरीदार", "Buyer")), (b.student_email || ""), when].filter(Boolean).join(" · "))
+                + '<span class="cr-pill paid">' + esc(L("बिक गया", "sold")) + '</span></div></div>'
+                + '<div class="amt">' + money(b.teacher_share || 0) + '</div></div>';
             }).join("")
               : '<div class="cr-empty"><div class="cr-eic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5m0 14h16"/><path d="M8 15l3-4 3 3 4-6"/></svg></div>'
                 + '<b>' + esc(L("अभी कोई बिक्री नहीं", "No sales yet")) + '</b>'
@@ -243,7 +252,7 @@
             var payCard = hasPayout(p)
               ? '<div class="card"><h3>' + esc(L("पैसा कैसे मिलेगा", "How you get paid")) + '</h3>'
                 + '<div class="cr-sale"><i class="dot"></i><div class="body"><div class="l1">' + esc(p.upi_id || L("QR लगा हुआ है", "QR saved")) + '</div>'
-                + '<div class="l2">' + esc(L("बिक्री के पैसे यहाँ भेजे जाएंगे", "Your share is sent here")) + '</div></div>'
+                + '<div class="l2">' + esc(L("तुम्हारा 85% हिस्सा यहाँ भेजा जाएगा", "Your 85% share is sent here")) + '</div></div>'
                 + '<a class="cr-pill" href="#/creator/payout">' + esc(L("बदलो", "Change")) + '</a></div></div>'
               : '<div class="card" style="border-color:var(--accent)"><h3>' + esc(L("पैसा कैसे मिलेगा?", "How you get paid?")) + '</h3>'
                 + '<p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.6">'
@@ -259,8 +268,9 @@
               + (buys.length ? (function(){
                   var byProd = {}, order = [];
                   buys.forEach(function(b){
-                    if (!byProd[b.product_id]){ byProd[b.product_id] = { n: 0, amt: 0, t: (ctx.medium === "en" ? (b.title_en || b.title_hi) : (b.title_hi || b.title_en)) || b.product_id }; order.push(b.product_id); }
-                    byProd[b.product_id].n++; byProd[b.product_id].amt += (b.amount || 0);
+                    var k = b.product_id || b.title || "?";
+                    if (!byProd[k]){ byProd[k] = { n: 0, amt: 0, t: b.title || k }; order.push(k); }
+                    byProd[k].n++; byProd[k].amt += (b.teacher_share || 0);
                   });
                   return '<div class="card"><h3>' + esc(L("कौन-सा नोट कितना बिका", "Sales by note")) + '</h3>'
                     + order.map(function(id){
@@ -271,10 +281,11 @@
                       }).join("") + '</div>';
                 })() : '')
               + payCard
-              + (outs.length ? '<div class="card"><h3>' + esc(L("पैसे मिल गए", "Paid to you")) + '</h3>'
+              + (outs.length ? '<div class="card"><h3>' + esc(L("निकालने का हिसाब", "Withdrawals")) + '</h3>'
                   + outs.map(function(o){
+                      var st = o.status === "sent" ? L("भेज दिया", "sent") : L("इंतज़ार", "waiting");
                       return '<div class="cr-sale"><i class="dot"></i><div class="body"><div class="l1">' + money(o.amount) + '</div>'
-                        + '<div class="l2">' + esc(new Date(o.created_at).toLocaleDateString()) + '<span class="cr-pill paid">' + esc(L("मिल गया", "received")) + '</span></div></div></div>';
+                        + '<div class="l2">' + esc(new Date(o.created_at).toLocaleDateString()) + '<span class="cr-pill' + (o.status === "sent" ? " paid" : "") + '">' + esc(st) + '</span></div></div></div>';
                     }).join("") + '</div>' : '')
               + '<a class="btn btn-accent" href="#/creator/new" style="margin:0 0 12px">+ ' + esc(L("नया नोट्स अपलोड करो", "Upload new notes")) + '</a>'
           + '<a class="btn btn-soft" href="#/creator/set" style="margin:0 0 12px">' + esc(L("सेट बनाओ (पूरा सेमेस्टर)", "Make a set (full semester)")) + '</a>'
@@ -405,7 +416,8 @@
         + '<textarea class="cr-in" id="cr-desc" rows="3" placeholder="' + esc(L("किस काम के हैं, किसके लिए हैं…", "What it covers, who it is for…")) + '">' + esc(DRAFT.desc) + '</textarea></div>'
         + '<div class="cr-f"><label for="cr-yt">' + esc(L("YouTube लिंक", "YouTube link")) + '<span class="hint2">' + esc(L("वैकल्पिक", "optional")) + '</span></label>'
         + '<input class="cr-in" id="cr-yt" value="' + esc(DRAFT.yt) + '" placeholder="https://youtu.be/…" autocomplete="off" inputmode="url"><div class="cr-err" id="e-yt"></div></div>'
-        + '<div class="cr-note">' + esc(L("पब्लिश करते ही नोट्स मार्केटप्लेस पर सबको दिखेगा।", "Publishing puts it on the marketplace for everyone.")) + '</div>';
+        + '<div class="cr-note">' + esc(L("पब्लिश करते ही नोट्स मार्केटप्लेस पर सबको दिखेगा।", "Publishing puts it on the marketplace for everyone.")) + '</div>'
+        + '<div class="cr-note">' + esc(L("तुम्हारी कमाई का 15% ऐप का होता है, 85% तुम्हारा।", "15% of your earnings goes to the app, 85% is yours.")) + '</div>';
     }
     var nav = '<div class="cr-nav">'
       + (DRAFT.step > 1 ? '<button class="btn btn-soft" id="cr-back">' + esc(L("पीछे", "Back")) + '</button>' : '')
@@ -709,6 +721,7 @@
       window.__CRME = p;
       var head = '<h1 class="ptitle">' + esc(L("सेट बनाओ", "Make a set")) + '</h1>'
         + '<div class="cr-note">' + esc(L("अपने लाइव नोट्स में से चुनो — एक सेट में जितने चाहो नोट डाल सकते हो। खरीदने वाले को एक ही unlock code मिलेगा।", "Pick from your live notes — a set can hold as many as you like. The buyer gets one unlock code for all of them.")) + '</div>'
+        + '<div class="cr-note">' + esc(L("तुम्हारी कमाई का 15% ऐप का होता है, 85% तुम्हारा।", "15% of your earnings goes to the app, 85% is yours.")) + '</div>'
         + (hasPayout(p) ? '' : '<div class="cr-note" style="border-color:var(--accent)">' + esc(L("सेट पब्लिश करने से पहले UPI ID / QR डालना होगा।", "You will need a UPI ID / QR before publishing a set.")) + '</div>');
       SB().select("products", "select=id,title_hi,title_en,price,is_free,pages&teacher_id=eq." + encodeURIComponent(p.id) + "&status=eq.live&order=created_at.desc&limit=100").then(function(rows){
         rows = rows || [];
@@ -817,9 +830,40 @@
   }
 
   document.addEventListener("click", function(e){
-    var b = e.target.closest ? e.target.closest("[data-cr-out]") : null;
-    if (!b) return;
-    SB().signOut().then(function(){ ME = null; if (window.SHOP) window.SHOP.reset(); route(); });
+    var out = e.target.closest ? e.target.closest("[data-cr-out]") : null;
+    if (out){
+      SB().signOut().then(function(){ ME = null; if (window.SHOP) window.SHOP.reset(); route(); });
+      return;
+    }
+    var wb = e.target.closest ? e.target.closest("#cr-wd") : null;
+    if (wb){
+      var box = document.getElementById("cr-wd-box");
+      if (!box || box.getAttribute("data-open") === "1") return;
+      box.setAttribute("data-open", "1");
+      me(true).then(function(p){
+        box.innerHTML = '<div class="sh-f"><label>' + esc(L("कितना निकालना है (₹)", "How much (₹)")) + '</label>'
+          + '<input class="sh-in" id="cr-wd-amt" type="number" min="500" step="1" placeholder="500"></div>'
+          + '<div class="sh-f"><label>' + esc(L("UPI ID (यहाँ पैसे भेजे जाएंगे)", "UPI ID (money is sent here)")) + '</label>'
+          + '<input class="sh-in" id="cr-wd-upi" value="' + esc((p && p.upi_id) || "") + '" placeholder="tumhara@upi"></div>'
+          + '<button class="btn btn-accent" id="cr-wd-go">' + esc(L("रिक्वेस्ट भेजो", "Send request")) + '</button>';
+        box.querySelector("#cr-wd-go").addEventListener("click", function(){
+          var amt = Number((box.querySelector("#cr-wd-amt").value || "").trim());
+          var upi = (box.querySelector("#cr-wd-upi").value || "").trim();
+          var er = document.getElementById("cr-wd-e");
+          if (!amt || amt < 500){ if (er) er.textContent = L("कम से कम ₹500", "Minimum ₹500"); return; }
+          if (!upi || upi.indexOf("@") < 0){ if (er) er.textContent = L("UPI ID ठीक से डालो", "Enter a proper UPI ID"); return; }
+          this.disabled = true;
+          SB().rpc("request_withdraw", { p_amount: amt, p_upi: upi }).then(function(){
+            box.removeAttribute("data-open");
+            routeAgain();
+          }).catch(function(err){
+            this.disabled = false;
+            if (er) er.textContent = etext(err);
+          });
+        });
+      });
+      return;
+    }
   });
 
   window.CREATOR = { handle: handle };

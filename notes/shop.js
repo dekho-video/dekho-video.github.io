@@ -7,7 +7,7 @@
 (function(){
   var CFG = window.MARKET_CONFIG || {};
   var S = { items: null, loading: false, err: "", ctx: null, prof: null, busy: false };
-  var COMMISSION = 0;   /* koi commission nahi */
+  var COMMISSION = 15;  /* 15% app ka, 85% teacher ka */
 
   function SB(){ return window.SB; }
   function ready(){ return !!(SB() && SB().ready()); }
@@ -48,6 +48,9 @@
       ".sh-err{font-size:11.5px;color:var(--bad);margin:6px 0 0;line-height:1.5}",
       ".sh-ok{font-size:11.5px;color:var(--accent);margin:6px 0 0;line-height:1.5}",
       ".sh-note{background:var(--soft);border:1px solid var(--soft-line);color:var(--muted);border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.55;margin:0 0 14px}",
+      ".sh-warn{background:#fff4e5;border:1px solid #f0c48a;color:#7a4a00;border-radius:12px;padding:11px 13px;font-size:12.5px;font-weight:800;line-height:1.55;margin:0 0 8px}",
+      ".sh-warn2{font-size:11.5px;color:var(--muted);margin:0 0 14px;padding:0 2px}",
+      ".sh-warn2 a{color:var(--accent);font-weight:800;text-decoration:none}",
       ".sh-tabs{display:flex;gap:7px;margin:0 0 14px}",
       ".sh-tab{flex:1;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:11px;padding:10px;font:inherit;font-size:12.5px;font-weight:800;min-height:44px}",
       ".sh-tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}",
@@ -241,21 +244,21 @@
   }
 
   /* ---------- UPI QR ---------- */
-  function upiLink(amount, note){
+  function upiLink(amount, note, vpa){
     var d = D();
-    return "upi://pay?pa=" + encodeURIComponent(d.upiVpa || "")
+    return "upi://pay?pa=" + encodeURIComponent(vpa || d.upiVpa || "")
       + "&pn=" + encodeURIComponent(d.payee || "Topper Notes")
       + "&am=" + amount + "&cu=INR&tn=" + encodeURIComponent(note);
   }
-  function qrHtml(amount, note){
+  function qrHtml(amount, note, vpa){
     var d = D();
-    if (!(d.upiVpa || "").trim()) return "";
+    if (!((vpa || d.upiVpa || "")).trim()) return "";
     try {
       if (window.qrcode && qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs["UTF-8"]) {
         qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
       }
       var q = qrcode(0, "M");
-      q.addData(upiLink(amount, note));
+      q.addData(upiLink(amount, note, vpa));
       q.make();
       return '<div class="qrbox">' + q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }) + '</div>';
     } catch(e){ return ""; }
@@ -322,6 +325,17 @@
       + sumRow(p), [L("मार्केटप्लेस", "Marketplace"), "#/explore"]);
   }
 
+  function platformUpi(){
+    return SB().select("settings", "select=value&key=eq.platform_upi").then(function(r){
+      return ((r && r[0] && r[0].value) || "").trim();
+    }).catch(function(){ return ""; });
+  }
+
+  function buyWarn(){
+    return '<div class="sh-warn">' + esc(L("खरीदने से पहले ठीक से देख लो — रिफंड नहीं होता।", "Look properly before you buy — there are no refunds.")) + '</div>'
+      + '<div class="sh-warn2"><a href="#/help">' + esc(L("फाइल न खुले तो Help से मदद लो।", "If the file does not open, get help from Help.")) + '</a></div>';
+  }
+
   function payUI(ctx, p, pr){
     var d = D();
     var vpa = (d.upiVpa || "").trim();
@@ -333,17 +347,11 @@
         + '<button class="btn btn-accent" id="sh-free">' + esc(L("लाइब्रेरी में जोड़ो", "Add to library")) + '</button>'
         + '<div class="sh-err" id="sh-e"></div></div>';
     } else {
-      body = '<div class="card">'
-        + (qr
-            ? '<div class="amount">' + money(p.price) + '</div><div class="amountNote">' + esc(L("QR स्कैन करके पैसे भेजो", "Scan the QR and pay")) + '</div>'
-              + '<div id="sh-qr">' + qr + '</div>'
-              + '<div class="sh-row"><button class="btn btn-soft" id="sh-copy">' + esc(L("UPI ID कॉपी", "Copy UPI ID")) + '</button>'
-              + '<button class="btn btn-soft" id="sh-open">' + esc(L("UPI ऐप खोलो", "Open UPI app")) + '</button></div>'
-            : '<div class="nopa"><b>' + esc(L("UPI ID सेट नहीं है", "UPI ID is not set")) + '</b><span>' + esc(L("नीचे दिए बटन से मदद लो।", "Use the help page below.")) + '</span></div>')
-        + '</div>'
-        + '<div class="card"><h3>' + esc(L("पैसे भेजने के बाद", "After you pay")) + '</h3>'
+      body = buyWarn()
+        + '<div class="card"><div id="sh-paybox"><p style="margin:0;font-size:13px;color:var(--muted)">' + esc(L("UPI देख रहे हैं…", "Checking UPI…")) + '</p></div></div>'
+        + '<div class="card"><h3>' + esc(L("कोड मिल गया?", "Got the code?")) + '</h3>'
         + '<p style="margin:0 0 11px;font-size:12.5px;color:var(--muted);line-height:1.6">'
-        + esc(L("जो unlock code तुम्हें मिला है वो नीचे डालो — PDF तुरंत खुल जाएगी।", "Enter the unlock code you were given — the PDF opens right away.")) + '</p>'
+        + esc(L("पैसे भेजने के बाद ऐप से जो unlock code मिलेगा, वो नीचे डालो — PDF तुरंत खुल जाएगी।", "After you pay you get an unlock code — enter it below and the PDF opens right away.")) + '</p>'
         + '<input class="sh-code" id="sh-code" placeholder="UNLOCK CODE" autocomplete="off" autocapitalize="characters">'
         + '<div class="sh-err" id="sh-e"></div>'
         + '<button class="btn btn-accent" id="sh-claim" style="margin-top:12px">' + esc(L("खोलो", "Unlock")) + '</button>'
@@ -365,13 +373,52 @@
       });
     });
 
-    var copy = document.getElementById("sh-copy");
-    if (copy) copy.addEventListener("click", function(){
-      try { navigator.clipboard.writeText(vpa); } catch(e){}
-      copy.textContent = L("कॉपी हो गया: ", "Copied: ") + vpa;
+    var paybox = document.getElementById("sh-paybox");
+    if (paybox) platformUpi().then(function(pvpa){
+      var title = (p.t && (p.t.hi || p.t.en)) || p.id;
+      if (!pvpa){
+        paybox.innerHTML = '<div class="nopa"><b>' + esc(L("UPI सेट नहीं हुआ", "UPI is not set up")) + '</b>'
+          + '<span>' + esc(L("टीचर से पूछो — अभी पैसे भेजने की जगह नहीं है।", "Ask the teacher — there is nowhere to send money right now.")) + '</span></div>';
+        return;
+      }
+      paybox.innerHTML = '<div class="amount">' + money(p.price) + '</div>'
+        + '<div class="amountNote">' + esc(L("QR स्कैन करके पैसे भेजो", "Scan the QR and pay")) + '</div>'
+        + qrHtml(p.price, title, pvpa)
+        + '<div class="sh-row"><button class="btn btn-soft" id="sh-copy">' + esc(L("UPI ID कॉपी", "Copy UPI ID")) + '</button>'
+        + '<button class="btn btn-soft" id="sh-open">' + esc(L("UPI ऐप खोलो", "Open UPI app")) + '</button></div>'
+        + '<button class="btn btn-accent" id="sh-sent" style="margin-top:12px">' + esc(L("मैंने पैसे भेज दिए", "I have paid")) + '</button>'
+        + '<div class="sh-err" id="sh-e2"></div>';
+      var copy = document.getElementById("sh-copy");
+      if (copy) copy.addEventListener("click", function(){
+        try { navigator.clipboard.writeText(pvpa); } catch(e){}
+        copy.textContent = L("कॉपी हो गया: ", "Copied: ") + pvpa;
+      });
+      var open = document.getElementById("sh-open");
+      if (open) open.addEventListener("click", function(){ location.href = upiLink(p.price, title, pvpa); });
+      var sent = document.getElementById("sh-sent");
+      if (sent) sent.addEventListener("click", function(){
+        var u = SB().user() || {};
+        sent.disabled = true;
+        SB().insert("orders", {
+          student_id: u.id,
+          teacher_id: p.teacher_id,
+          product_id: p.id,
+          bundle_id: "",
+          title: title,
+          amount: p.price,
+          student_name: (pr && pr.naam) || "",
+          student_email: u.email || "",
+          item_type: "note"
+        }).then(function(){
+          paybox.innerHTML = '<div class="nopa" style="border-color:var(--accent)"><b>' + esc(L("ऑर्डर दर्ज हो गया", "Order placed")) + '</b>'
+            + '<span>' + esc(L("पैसे पहुँचने पर ऐप तुम्हें unlock code देगा — वो नीचे डालना।", "Once the money reaches us you will get an unlock code — enter it below.")) + '</span></div>';
+        }).catch(function(e){
+          sent.disabled = false;
+          var e2 = document.getElementById("sh-e2");
+          if (e2) e2.textContent = etext(e);
+        });
+      });
     });
-    var open = document.getElementById("sh-open");
-    if (open) open.addEventListener("click", function(){ location.href = upiLink(p.price, (p.t.hi || p.t.en)); });
 
     var claim = document.getElementById("sh-claim");
     if (claim) claim.addEventListener("click", function(){
@@ -604,13 +651,94 @@
           + '<div class="sh-sec"><div class="sh-secT">' + esc(L("यूज़र", "Users")) + '</div><div class="card">' + ulist + '</div></div>'
           + '<div class="sh-sec"><div class="sh-secT">' + esc(L("पेआउट बाकी", "Payouts pending")) + '</div><div class="card">' + payout + '</div></div>'
           + '<div class="sh-sec"><div class="sh-secT">' + esc(L("पेआउट हो गए", "Payouts done")) + '</div><div class="card">' + past + '</div></div>'
+          + '<div class="sh-sec"><div class="sh-secT">' + esc(L("प्लेटफ़ॉर्म UPI (यहाँ खरीदार के पैसे आते हैं)", "Platform UPI (buyers pay here)")) + '</div><div class="card" id="adm-upi-card"><div class="sh-empty">…</div></div></div>'
+          + '<div class="sh-sec"><div class="sh-secT">' + esc(L("नए ऑर्डर — पैसा आने का इंतज़ार", "New orders — waiting for money")) + '</div><div class="card" id="adm-orders"><div class="sh-empty">…</div></div></div>'
+          + '<div class="sh-sec"><div class="sh-secT">' + esc(L("निकालने की रिक्वेस्ट", "Withdraw requests")) + '</div><div class="card" id="adm-wd"><div class="sh-empty">…</div></div></div>'
           + '<div class="sh-err" id="sh-e"></div>');
+        adminUpi(); adminOrders(); adminWithdraws();
       }).catch(function(e){
         wrap('<h1 class="ptitle">' + esc(L("एडमिन", "Admin")) + '</h1>'
           + '<div class="sh-note">' + esc(etext(e)) + '</div>');
       });
       });
     });
+  }
+
+  function adminUpi(){
+    var card = document.getElementById("adm-upi-card");
+    if (!card) return;
+    platformUpi().then(function(v){
+      card.innerHTML = '<div class="sh-f"><label>' + esc(L("UPI ID जिस पर खरीदार के पैसे आएँ", "The UPI ID that receives buyers' money")) + '</label>'
+        + '<input class="sh-in" id="adm-vpa" placeholder="jaise karan@upi" value="' + esc(v) + '"></div>'
+        + '<div class="sh-note">' + esc(L("यही UPI और इसका QR हर खरीदार को checkout पर दिखेगा। खाली हो तो खरीदार को साफ़ लिखा दिखेगा कि UPI सेट नहीं हुआ।", "Buyers see this UPI and its QR at checkout. While it is empty, buyers are told clearly that UPI is not set up.")) + '</div>'
+        + '<button class="btn btn-accent" id="adm-vpa-save">' + esc(L("सेव करो", "Save")) + '</button>'
+        + '<div class="sh-err" id="adm-vpa-e"></div>';
+      card.querySelector("#adm-vpa-save").addEventListener("click", function(){
+        var btn = this;
+        var val = (card.querySelector("#adm-vpa").value || "").trim();
+        var er = card.querySelector("#adm-vpa-e");
+        if (val && val.indexOf("@") < 0){ er.textContent = L("UPI ID में @ होना चाहिए", "A UPI ID needs an @"); return; }
+        btn.disabled = true; er.textContent = "";
+        SB().del("settings", "key=eq.platform_upi")
+          .then(function(){ return SB().insert("settings", { key: "platform_upi", value: val }); })
+          .then(function(){ btn.disabled = false; er.style.color = "var(--good)"; er.textContent = L("सेव हो गया", "Saved"); })
+          .catch(function(e){ btn.disabled = false; er.textContent = etext(e); });
+      });
+    });
+  }
+
+  function adminOrders(){
+    var box = document.getElementById("adm-orders");
+    if (!box) return;
+    SB().select("orders", "select=*&status=eq.pending&order=created_at.desc&limit=50").then(function(rows){
+      if (!rows || !rows.length){ box.innerHTML = '<div class="sh-empty">' + esc(L("कोई नया ऑर्डर नहीं।", "No new orders.")) + '</div>'; return; }
+      box.innerHTML = rows.map(function(o){
+        return '<div class="sh-li"><div class="m"><div class="l1">' + esc(o.title || o.product_id || "") + '</div>'
+          + '<div class="l2">' + esc([o.student_name, o.student_email, new Date(o.created_at).toLocaleDateString()].filter(Boolean).join(" · ")) + '</div></div>'
+          + '<div style="font-weight:800;font-size:13px;margin-right:6px">' + money(o.amount || 0) + '</div>'
+          + '<button class="sh-mini on" data-sh-confirm="' + esc(o.id) + '">' + esc(L("पैसा आ गया", "Money came")) + '</button></div>';
+      }).join("");
+      Array.prototype.forEach.call(box.querySelectorAll("[data-sh-confirm]"), function(b){
+        b.addEventListener("click", function(){
+          if (!window.confirm(L("पैसा आ गया? कोड बनेगा और 85% टीचर की कमाई में जुड़ेगा।", "Money received? A code is made and 85% goes to the teacher."))) return;
+          b.disabled = true;
+          SB().rpc("confirm_order", { p_order: b.getAttribute("data-sh-confirm") }).then(function(code){
+            var row = b.parentNode;
+            row.innerHTML = '<div class="m"><div class="l1">✓ ' + esc(L("पैसा मिल गया", "Money received")) + '</div>'
+              + '<div class="l2">' + esc(L("बच्चे को भेजने वाला कोड: ", "Code to send the student: ")) + '<b>' + esc(code || "") + '</b></div></div>';
+          }).catch(function(e){ b.disabled = false; alert(etext(e)); });
+        });
+      });
+    }).catch(function(e){ box.innerHTML = '<div class="sh-empty">' + esc(etext(e)) + '</div>'; });
+  }
+
+  function adminWithdraws(){
+    var box = document.getElementById("adm-wd");
+    if (!box) return;
+    Promise.all([
+      SB().select("withdraws", "select=*&status=eq.pending&order=created_at.desc&limit=50"),
+      SB().select("profiles", "select=id,naam,upi_id&limit=200").catch(function(){ return []; })
+    ]).then(function(res){
+      var rows = res[0] || [], users = res[1] || [];
+      var byId = {}; users.forEach(function(u){ byId[u.id] = u; });
+      if (!rows.length){ box.innerHTML = '<div class="sh-empty">' + esc(L("कोई रिक्वेस्ट नहीं।", "No requests.")) + '</div>'; return; }
+      box.innerHTML = rows.map(function(w){
+        var nm = (byId[w.teacher_id] || {}).naam || L("टीचर", "Teacher");
+        return '<div class="sh-li"><div class="m"><div class="l1">' + esc(nm) + '</div>'
+          + '<div class="l2">' + esc([(w.upi_id || L("UPI नहीं दिया", "no UPI")), new Date(w.created_at).toLocaleDateString()].join(" · ")) + '</div></div>'
+          + '<div style="font-weight:800;font-size:13px;margin-right:6px">' + money(w.amount || 0) + '</div>'
+          + '<button class="sh-mini on" data-sh-wsent="' + esc(w.id) + '">' + esc(L("भेज दिया", "Sent")) + '</button></div>';
+      }).join("");
+      Array.prototype.forEach.call(box.querySelectorAll("[data-sh-wsent]"), function(b){
+        b.addEventListener("click", function(){
+          if (!window.confirm(L("UPI से पैसे भेज दिए? यह बैलेंस से कट जाएगा।", "Money sent by UPI? This will come off the balance."))) return;
+          b.disabled = true;
+          SB().update("withdraws", "id=eq." + encodeURIComponent(b.getAttribute("data-sh-wsent")), { status: "sent", sent_at: new Date().toISOString() })
+            .then(function(){ var row = b.parentNode; row.innerHTML = '<div class="m"><div class="l1">✓ ' + esc(L("भेज दिया", "Sent")) + '</div></div>'; })
+            .catch(function(e){ b.disabled = false; alert(etext(e)); });
+        });
+      });
+    }).catch(function(e){ box.innerHTML = '<div class="sh-empty">' + esc(etext(e)) + '</div>'; });
   }
 
   function sheet(inner){
