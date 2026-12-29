@@ -491,7 +491,11 @@
 
         var meter = "";
         if (stats){
-          var mb = function(b){ return (Math.round((b || 0) / 1048576 * 10) / 10) + " MB"; };
+          var mb = function(b){
+            b = b || 0;
+            if (b < 1048576) return Math.max(1, Math.round(b / 1024)) + " KB";
+            return (Math.round(b / 1048576 * 10) / 10) + " MB";
+          };
           var dbUsed = stats.db_bytes || 0, fileUsed = (stats.pdf_bytes || 0) + (stats.cover_bytes || 0);
           var dbPct = Math.min(100, Math.round(dbUsed / (500 * 1048576) * 100));
           var filePct = Math.min(100, Math.round(fileUsed / (1024 * 1048576) * 100));
