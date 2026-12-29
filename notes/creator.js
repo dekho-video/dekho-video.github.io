@@ -175,14 +175,10 @@
       var uid = p.id;
       SB().select("products", "select=*&teacher_id=eq." + encodeURIComponent(uid) + "&order=created_at.desc")
         .then(function(prods){
-          var ids = (prods || []).map(function(x){ return x.id; });
-          var q = ids.length
-            ? "select=amount,created_at,product_id,payout_id&status=eq.paid&product_id=in.(" + ids.map(encodeURIComponent).join(",") + ")&order=paid_at.desc&limit=100"
-            : null;
-          var pr = q ? SB().select("purchases", q) : Promise.resolve([]);
+          var pr = SB().rpc("seller_sales", {}).catch(function(){ return []; });
           var po = SB().select("payouts", "select=amount,created_at&teacher_id=eq." + encodeURIComponent(uid) + "&order=created_at.desc&limit=10").catch(function(){ return []; });
           Promise.all([pr, po]).then(function(res){
-            var buys = res[0], outs = res[1] || [];
+            var buys = res[0] || [], outs = res[1] || [];
             buys = buys || [];
             var gross = 0, mine = 0, pend = 0;
             buys.forEach(function(b){
@@ -198,12 +194,12 @@
               + '</div>'
               + '<div class="cr-hintline">' + esc(L("तुम्हारे नोट्स पर " + (100 - COMMISSION) + "% तुम्हारा, " + COMMISSION + "% ऐप का।", "You keep " + (100 - COMMISSION) + "% of your notes, " + COMMISSION + "% goes to the app.")) + '</div>';
 
-            var sales = buys.length ? buys.slice(0, 12).map(function(b){
-              var prod = (prods || []).filter(function(x){ return x.id === b.product_id; })[0] || {};
-              var t = (ctx.medium === "en") ? (prod.title_en || prod.title_hi) : (prod.title_hi || prod.title_en);
+            var sales = buys.length ? buys.slice(0, 20).map(function(b){
+              var t = (ctx.medium === "en") ? (b.title_en || b.title_hi) : (b.title_hi || b.title_en);
+              var when = b.paid_at ? new Date(b.paid_at).toLocaleDateString() : "";
               return '<div class="cr-sale"><i class="dot"></i><div class="body">'
                 + '<div class="l1">' + esc(t || b.product_id) + '</div>'
-                + '<div class="l2">' + esc(money(b.amount) + " · " + new Date(b.created_at).toLocaleDateString())
+                + '<div class="l2">' + esc((b.buyer_name || L("खरीदार", "Buyer")) + " · " + (b.buyer_email || "") + " · " + when)
                 + '<span class="cr-pill' + (b.payout_id ? " paid" : "") + '">' + esc(b.payout_id ? L("पैसा मिल गया", "paid out") : L("बाकी", "pending")) + '</span></div></div>'
                 + '<div class="amt">' + money(b.amount) + '</div></div>';
             }).join("")
@@ -236,6 +232,20 @@
             shell(ctx, whoBar(p)
               + '<p class="cr-lead">' + esc(L("तुम्हारे नोट्स और उनकी बिक्री का हिसाब।", "Your notes and their sales.")) + '</p>'
               + nums
+              + (buys.length ? (function(){
+                  var byProd = {}, order = [];
+                  buys.forEach(function(b){
+                    if (!byProd[b.product_id]){ byProd[b.product_id] = { n: 0, amt: 0, t: (ctx.medium === "en" ? (b.title_en || b.title_hi) : (b.title_hi || b.title_en)) || b.product_id }; order.push(b.product_id); }
+                    byProd[b.product_id].n++; byProd[b.product_id].amt += (b.amount || 0);
+                  });
+                  return '<div class="card"><h3>' + esc(L("कौन-सा नोट कितना बिका", "Sales by note")) + '</h3>'
+                    + order.map(function(id){
+                        var x = byProd[id];
+                        return '<div class="cr-sale"><i class="dot"></i><div class="body"><div class="l1">' + esc(x.t) + '</div>'
+                          + '<div class="l2">' + esc(x.n + " " + L("बिक्री", "sales")) + '</div></div>'
+                          + '<div class="amt">' + money(x.amt) + '</div></div>';
+                      }).join("") + '</div>';
+                })() : '')
               + payCard
               + (outs.length ? '<div class="card"><h3>' + esc(L("पैसे मिल गए", "Paid to you")) + '</h3>'
                   + outs.map(function(o){
