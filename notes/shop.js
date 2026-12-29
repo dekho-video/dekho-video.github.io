@@ -271,7 +271,7 @@
   }
 
   function sumRow(p){
-    var title = (S.ctx && S.ctx.medium === "en") ? p.t.en : p.t.hi;
+    var title = E() ? (p.t.en || p.t.hi) : (p.t.hi || p.t.en);
     return '<div class="sh-sum"><div class="ic">' + (S.ctx.I.doc || "") + '</div>'
       + '<div><div class="t">' + esc(title) + '</div>'
       + '<div class="s">' + esc([placeText(p), p.pages ? p.pages + " " + L("पन्ने", "pages") : ""].filter(Boolean).join(" · ")) + '</div></div>'
@@ -434,7 +434,7 @@
           if (le) le.remove();   /* cloud me kharida hua hai to "kuch nahi kharida" na dikhe */
           slot.innerHTML = rows.map(function(r){
             var p = r.products || {};
-            var t = (ctx.medium === "en") ? (p.title_en || p.title_hi) : (p.title_hi || p.title_en);
+            var t = E() ? (p.title_en || p.title_hi) : (p.title_hi || p.title_en);
             return '<div class="sh-li"><div class="m"><div class="l1">' + esc(t || "") + '</div>'
               + '<div class="l2">' + esc([p.subject, p.price ? money(p.price) : L("फ्री", "Free")].filter(Boolean).join(" · ")) + '</div></div>'
               + '<button class="sh-mini on" data-sh-open="' + esc(p.id) + '">' + esc(L("PDF", "PDF")) + '</button></div>';
@@ -484,7 +484,7 @@
 
         var sales = buys.length ? buys.slice(0, 20).map(function(b){
           var p = b.teacher || {};
-          var t = (ctx.medium === "en") ? (p.title_en || p.title_hi) : (p.title_hi || p.title_en);
+          var t = E() ? (p.title_en || p.title_hi) : (p.title_hi || p.title_en);
           return '<div class="sh-li"><div class="m"><div class="l1">' + esc(t || b.product_id) + '</div>'
             + '<div class="l2">' + esc((p.teacher_name || "") + " · " + new Date(b.created_at).toLocaleDateString()) + '</div></div>'
             + '<div style="font-weight:800;font-size:13px">' + money(b.amount || 0) + '</div></div>';
