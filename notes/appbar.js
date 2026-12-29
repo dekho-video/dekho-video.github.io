@@ -81,6 +81,14 @@
     if (el) el.remove();
   });
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bar);
-  else bar();
+  /* Topper Notes apni PWA se install hota hai — APK/download patti nahi.
+     Purane installs par jo patti bachi ho use hata do. */
+  try { localStorage.removeItem(KEY); } catch(e){}
+  function cleanup(){
+    var el = document.getElementById("apkbar");
+    if (el) el.remove();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", cleanup);
+  else cleanup();
+  setInterval(cleanup, 1200);
 })();

@@ -190,7 +190,7 @@
       ? rows.map(function(p){ return productCard(p, esc); }).join("")
       : '<div class="mk-empty">' + L("इस फ़िल्टर पर कुछ नहीं मिला।<br>दूसरा नाम या फ़िल्टर आज़माओ।",
           "Nothing matched this filter.<br>Try another word or filter.") + '</div>';
-    if (cnt) cnt.textContent = rows.length + " " + L("नोट्स", "notes");
+    if (cnt) cnt.textContent = rows.length + " " + (rows.length === 1 ? L("नोट", "note") : L("नोट्स", "notes"));
   }
 
   function chipRow(){

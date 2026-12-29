@@ -216,7 +216,7 @@
               var t = (ctx.medium === "en") ? (x.title_en || x.title_hi) : (x.title_hi || x.title_en);
               return '<div class="cr-sale"><i class="dot"></i><div class="body">'
                 + '<div class="l1">' + esc(t || x.id) + '</div>'
-                + '<div class="l2">' + esc([x.subject, x.status === "live" ? L("लाइव", "live") : L("छिपा", "hidden"), x.unlock_code ? L("code: ", "code: ") + x.unlock_code : ""].filter(Boolean).join(" · ")) + '</div></div>'
+                + '<div class="l2">' + esc([(ED() && ED().place ? ED().place(x, E() ? "en" : "hi") : x.subject), x.status === "live" ? L("लाइव", "live") : L("छिपा", "hidden"), x.unlock_code ? L("कोड: ", "code: ") + x.unlock_code : ""].filter(Boolean).join(" · ")) + '</div></div>'
                 + '<div class="amt">' + (x.is_free ? esc(L("फ्री", "Free")) : money(x.price)) + '</div></div>';
             }).join("")
               : '<p style="margin:0;font-size:12.5px;color:var(--muted)">' + esc(L("अभी कोई नोट्स अपलोड नहीं किया।", "No notes uploaded yet.")) + '</p>';
