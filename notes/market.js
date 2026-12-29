@@ -109,7 +109,7 @@
       course: r.course || "",
       semester: r.semester || "",
       paper: r.paper || "",
-      t: { hi: r.title || "", en: r.title_en || r.title || "" },
+      t: { hi: r.title_hi || r.title_en || "", en: r.title_en || r.title_hi || "" },
       teacher: r.creator_name || r.teacher || "",
       price: r.is_free ? 0 : pr,
       pages: r.pages || 0
