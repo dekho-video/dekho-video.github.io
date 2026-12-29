@@ -648,8 +648,12 @@
       var sp = (p && (p.samplePath || (p.raw && p.raw.sample_path))) || "";
       if (isSmp && sp){
         var purl = SB().publicUrl("samples", sp);
-        var bufP = fetch(purl).then(function(r){ return r.arrayBuffer(); });
-        return Promise.all([loadPdfJs(), bufP]).then(function(r){ openWith([r[0], { data: r[1] }]); }).catch(function(){ fail(); });
+        var bb = bodyEl();
+        if (bb){
+          bb.innerHTML = '<iframe src="' + purl + '" title="sample" style="width:100%;height:calc(100vh - 62px);border:0;background:#fff;border-radius:8px"></iframe>';
+          var pg = ov.querySelector("#rd-pg"); if (pg) pg.textContent = L("सैंपल · फ्री", "Sample · free");
+        }
+        return;
       }
       if (!p || !p.raw.pdf_path){ fail(L("इस नोट की PDF अभी अपलोड नहीं हुई।", "This note has no PDF uploaded yet.")); return; }
       var t = (p.t && (p.t.hi || p.t.en)) || "";
