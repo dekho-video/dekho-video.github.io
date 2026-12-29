@@ -135,6 +135,7 @@
       pages: r.pages || 0,
       unit: Number(r.unit_no) || 0,
       unitName: r.unit_name || "",
+      isSample: !!r.is_sample,
       raw: r
     };
   }
@@ -210,7 +211,8 @@
   }
   function subjectCard(g, esc){
     var n = g.items.length;
-    var meta = (g.units ? g.units + " " + L("unit", "units") + " · " : "") + n + " " + (n === 1 ? L("नोट", "note") : L("नोट्स", "notes"));
+    var smpN = g.items.filter(function(x){ return x.isSample; }).length;
+    var meta = (g.units ? g.units + " " + L("unit", "units") + " · " : "") + n + " " + (n === 1 ? L("नोट", "note") : L("नोट्स", "notes")) + (smpN ? " · " + smpN + " " + L("सैंपल", "sample") : "");
     var price = g.min === 0
       ? '<div class="mk-price mk-free">' + L("फ्री", "Free") + '</div>'
       : '<div class="mk-price">₹' + g.min + '<small>' + L("से शुरू", "onwards") + '</small></div>';
@@ -464,10 +466,11 @@
         var uNo = unitOf(p);
         var ttl = uNo ? ("Unit " + uNo) : L("पूरा सब्जेक्ट", "Whole subject");
         var sub = unitNameOf(p) || (p.t && (en() ? (p.t.en || p.t.hi) : (p.t.hi || p.t.en))) || "";
-        var price = p.price === 0 ? L("फ्री", "Free") : '₹' + p.price;
+        var price = (p.price === 0 || p.isSample) ? L("फ्री", "Free") : '₹' + p.price;
+        var smp = p.isSample ? '<span class="mk-tag" style="background:var(--accent);color:var(--bg);border-color:var(--accent);margin-left:6px">' + esc(L("सैंपल", "Sample")) + '</span>' : '';
         return '<div class="mk-unit' + (isOwn ? '' : ' lock') + '">'
           + '<div class="mk-un">' + (uNo ? esc(uNo) : '★') + '</div>'
-          + '<div class="mk-um"><div class="mk-ut">' + esc(ttl) + (sub ? ' · ' + esc(sub) : '') + '</div>'
+          + '<div class="mk-um"><div class="mk-ut">' + esc(ttl) + (sub ? ' · ' + esc(sub) : '') + smp + '</div>'
           + '<div class="mk-us">' + esc(price) + (isOwn ? ' · ' + esc(L("तुम्हारा", "yours")) : '') + '</div></div>'
           + '<a class="mk-ub' + (isOwn ? ' own' : '') + '" href="#/buy/' + esc(p.id) + '">'
           + esc(isOwn ? L("पढ़ो", "Read") : L("खरीदो", "Buy")) + '</a></div>';
