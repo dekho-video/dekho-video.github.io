@@ -81,8 +81,8 @@
     if (S.sent){
       body = '<div class="rs-ok"><div class="ic">✉</div>'
         + '<b>' + esc(L("मेल भेज दिया", "Email sent")) + '</b>'
-        + '<span>' + esc(L("अगर यह ईमेल हमारे पास है, तो रीसेट का लिंक उस पर पहुँच जाएगा। मेल न दिखे तो spam/spam folder भी देखो — लिंक 1 घंटे तक चलता है।",
-            "If this email is with us, a reset link is on its way. If you do not see it, check spam too — the link works for one hour.")) + '</span>'
+        + '<span>' + esc(L("अगर यह ईमेल हमारे पास है, तो रीसेट का लिंक उस पर पहुँच जाएगा। मेल न दिखे तो spam folder भी देखो — लिंक 1 घंटे तक चलता है।",
+            "If this email is with us, a reset link is on its way. If you do not see it, check the spam folder — the link works for one hour.")) + '</span>'
         + '<button class="rs-btn2" id="rs-again"' + (S.wait > 0 ? " disabled" : "") + '>' + esc(S.wait > 0 ? L("फिर भेजो (" + S.wait + "s)", "Send again (" + S.wait + "s)") : L("लिंक फिर भेजो", "Send the link again")) + '</button>'
         + '<a class="rs-link" href="#/mine">' + esc(L("लॉगिन पर वापस", "Back to log in")) + '</a></div>'
         + '<div class="rs-err" id="rs-err"></div>';
@@ -168,6 +168,7 @@
     } else {
       inner = '<div class="card">'
         + '<p class="rs-lead">' + esc(L("नया पासवर्ड डालो — कम से कम 6 अक्षर।", "Set a new password — at least 6 characters.")) + '</p>'
+        + '<div class="rs-note">' + esc(L("तुम इस वक्त लॉगिन हो — यहाँ से सीधे पासवर्ड बदल सकते हो।", "You are logged in — you can change the password right here.")) + '</div>'
         + '<div class="rs-f"><label for="rs-p1">' + esc(L("नया पासवर्ड", "New password")) + '</label>'
         + '<div class="rs-wrap"><input class="rs-in" id="rs-p1" type="password" autocomplete="new-password" placeholder="••••••••" style="padding-right:74px">'
         + '<button class="rs-eye" id="rs-eye1" type="button">' + esc(L("दिखाओ", "Show")) + '</button></div></div>'
