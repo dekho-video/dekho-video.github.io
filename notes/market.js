@@ -474,7 +474,8 @@
           + '<div class="mk-um"><div class="mk-ut">' + esc(ttl) + (sub ? ' · ' + esc(sub) : '') + smp + '</div>'
           + '<div class="mk-us">' + esc(price) + (isOwn ? ' · ' + esc(L("तुम्हारा", "yours")) : '') + '</div></div>'
           + '<a class="mk-ub' + (isOwn ? ' own' : '') + '" href="#/buy/' + esc(p.id) + '">'
-          + esc(isOwn ? L("पढ़ो", "Read") : L("खरीदो", "Buy")) + '</a></div>';
+          + esc(isOwn ? L("पढ़ो", "Read") : L("खरीदो", "Buy")) + '</a>'
+          + '<span style="flex:0 0 auto;color:var(--muted);font-size:18px;font-weight:800;margin-left:2px">›</span></div>';
       }).join("");
       var meta = (units ? units + " " + L("unit", "units") + " · " : "") + rows2.length + " " + L("नोट्स", "notes");
       ctx.app.innerHTML = ctx.head()
