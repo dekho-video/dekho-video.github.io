@@ -111,6 +111,9 @@
   function update(table, query, patch){
     return call("/rest/v1/" + table + (query ? "?" + query : ""), { method: "PATCH", headers: { Prefer: "return=representation" }, body: patch });
   }
+  function del(table, query){
+    return call("/rest/v1/" + table + (query ? "?" + query : ""), { method: "DELETE" });
+  }
   function rpc(fn, args){
     return call("/rest/v1/rpc/" + fn, { method: "POST", body: args || {} });
   }
@@ -132,6 +135,11 @@
         return u ? URL_ + u : "";
       });
   }
+  function remove(bucket, paths){
+    var list = (paths || []).filter(Boolean);
+    if (!list.length) return Promise.resolve(true);
+    return call("/storage/v1/object/" + bucket, { method: "DELETE", body: { prefixes: list } });
+  }
   function publicUrl(bucket, path){
     return URL_ + "/storage/v1/object/public/" + bucket + "/" + path;
   }
@@ -142,7 +150,7 @@
     ready: ready, url: URL_, key: KEY,
     signUp: signUp, signIn: signIn, signOut: signOut, refresh: refresh,
     session: session, user: user, signedIn: signedIn, me: me, profile: profile,
-    select: select, insert: insert, update: update, rpc: rpc,
-    upload: upload, sign: sign, publicUrl: publicUrl
+    select: select, insert: insert, update: update, del: del, rpc: rpc,
+    upload: upload, sign: sign, remove: remove, publicUrl: publicUrl
   };
 })();
