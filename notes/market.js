@@ -433,11 +433,11 @@
 
 
   /* ---------- subject page: units + whole subject ---------- */
-  function sbOk(){ return !!(window.SB && SB().ready && SB().ready()); }
+  function sbOk(){ return !!(window.SB && window.SB.ready && window.SB.ready()); }
   function ownedMap(){
-    if (!sbOk() || !SB().signedIn()) return Promise.resolve({});
-    var uid = (SB().user() || {}).id;
-    return SB().select("purchases", "select=product_id&user_id=eq." + encodeURIComponent(uid) + "&status=eq.paid")
+    if (!sbOk() || !window.SB.signedIn()) return Promise.resolve({});
+    var uid = (window.SB.user() || {}).id;
+    return window.SB.select("purchases", "select=product_id&user_id=eq." + encodeURIComponent(uid) + "&status=eq.paid")
       .then(function(rows){ var m = {}; (rows || []).forEach(function(r){ m[r.product_id] = 1; }); return m; })
       .catch(function(){ return {}; });
   }
@@ -489,7 +489,7 @@
       });
       var ownP = ownedMap();
       var bundleP = sbOk()
-        ? SB().rpc("sync_subject_bundle", { p_category: cat, p_subject: name }).catch(function(){ return null; })
+        ? window.SB.rpc("sync_subject_bundle", { p_category: cat, p_subject: name }).catch(function(){ return null; })
         : Promise.resolve(null);
       Promise.all([ownP, bundleP]).then(function(a){ draw(rows, a[0] || {}, a[1] || null); })
         .catch(function(){ draw(rows, {}, null); });
