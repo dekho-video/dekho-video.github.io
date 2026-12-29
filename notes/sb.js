@@ -121,7 +121,7 @@
       method: "POST",
       raw: true,
       body: file,
-      headers: { "Content-Type": file.type || "application/octet-stream", "x-upsert": "true" }
+      headers: { "Content-Type": file.type || "application/octet-stream" }
     });
   }
   function sign(bucket, path, secs){
