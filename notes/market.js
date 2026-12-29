@@ -569,8 +569,9 @@
           + '<div class="sh-warn2"><a href="#/help">' + L("फाइल न खुले तो Help से मदद लो।", "If the file does not open, get help from Help.") + '</a></div>'
           + '<div class="card"><div style="font-weight:800;margin-bottom:6px">₹' + set.price + '</div><div id="set-pay">'
           + L("UPI देख रहे हैं…", "Checking UPI…") + '</div></div>'
-          + '<div class="card"><div style="font-weight:800;margin-bottom:6px">' + L("कोड मिल गया?", "Got the code?") + '</div>'
-          + '<div class="codebox"><input id="set-code" placeholder="AB12CD" autocomplete="off" autocapitalize="characters"><button id="set-open" data-set-code="' + esc(set.id) + '">' + L("खोलो", "Open") + '</button></div>'
+          + '<div class="card"><div style="font-weight:800;margin-bottom:6px">' + L("पैसा भेज दिया?", "Sent the money?") + '</div>'
+          + '<div class="sh-note" style="margin:0">' + L("पैसा जाँचा जा रहा है — 10 मिनट में यह सेट तुम्हारी लाइब्रेरी (मेरे नोट्स) में खुल जाएगा। कुछ टाइप करने की ज़रूरत नहीं।", "We are checking the payment — this set opens in My Notes within 10 minutes. Nothing to type.") + '</div>'
+          + '<a class="btn btn-soft" href="#/help" style="margin-top:10px">' + L("मदद चाहिए?", "Need help?") + '</a>'
           + '<div class="sh-err" id="set-e"></div></div>';
       }
       body += '</div>' + ctx.foot() + ctx.tabs("market");
@@ -623,7 +624,7 @@
             student_email: u.email || "",
             item_type: "set"
           }).then(function(){
-            box.innerHTML = '<div class="sh-note" style="margin:0;border-color:var(--accent)"><b>' + L("ऑर्डर दर्ज हो गया", "Order placed") + '</b><br>' + L("पैसे पहुँचने पर ऐप तुम्हें unlock code देगा — वो नीचे डालना।", "Once the money reaches us you will get an unlock code — enter it below.") + '</div>';
+            box.innerHTML = '<div class="sh-note" style="margin:0;border-color:var(--accent)"><b>' + L("ऑर्डर दर्ज हो गया", "Order placed") + '</b><br>' + L("पैसा जाँचा जा रहा है — 10 मिनट में यह सेट तुम्हारी लाइब्रेरी में खुल जाएगा। कुछ टाइप करने की ज़रूरत नहीं।", "We are checking the payment — this set opens in My Notes within 10 minutes. Nothing to type.") + '</div>';
           }).catch(function(e){
             sn.disabled = false;
             var e2 = document.getElementById("set-e2");
