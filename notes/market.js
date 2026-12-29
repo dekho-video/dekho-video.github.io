@@ -452,13 +452,13 @@
     function draw(rows, own, bundleId){
       var rows2 = rows.slice();
       rows2.sort(function(a, b){ return (unitOf(a) || 99) - (unitOf(b) || 99); });
-      var total = 0;
-      rows2.forEach(function(x){ total += (x.price || 0); });
+      var total = 0, anyNull = false;
+      rows2.forEach(function(x){ if (x.price === null || x.price === undefined || x.price === "") { anyNull = true; } else { total += (x.price || 0); } });
       var units = rows2.filter(function(x){ return unitOf(x) > 0; }).length;
       var big = "";
       if (bundleId && rows2.length > 0){
         big = '<a class="mk-cta" href="#/set/' + esc(bundleId) + '">'
-          + esc(L("पूरा सब्जेक्ट लो", "Get the whole subject")) + (total ? ' ₹' + total : ' ' + L("फ्री", "Free")) + '</a>'
+          + esc(L("पूरा सब्जेक्ट लो", "Get the whole subject")) + (anyNull ? ' — ' + L("दाम बाद में", "price soon") : (total ? ' ₹' + total : ' ' + L("फ्री", "Free"))) + '</a>'
           + '<div class="mk-ctaNote">' + esc(L("एक ही unlock code से सारे units खुलेंगे।", "One unlock code opens every unit.")) + '</div>';
       }
       var list = rows2.map(function(p){
@@ -466,7 +466,7 @@
         var uNo = unitOf(p);
         var ttl = uNo ? ("Unit " + uNo) : L("पूरा सब्जेक्ट", "Whole subject");
         var sub = unitNameOf(p) || (p.t && (en() ? (p.t.en || p.t.hi) : (p.t.hi || p.t.en))) || "";
-        var price = (p.price === 0 || isSmp) ? L("फ्री", "Free") : '₹' + p.price;
+        var price = (p.price === 0 || isSmp) ? L("फ्री", "Free") : ((p.price === null || p.price === undefined || p.price === "") ? L("दाम बाद में", "price soon") : '₹' + p.price);
         var isSmp = !!(p.isSample || (p.raw && p.raw.is_sample));
         var smp = isSmp ? '<span class="mk-tag" style="background:var(--accent);color:var(--bg);border-color:var(--accent);margin-left:6px">' + esc(L("सैंपल", "Sample")) + '</span>' : '';
         return '<div class="mk-unit' + (isOwn ? '' : ' lock') + '">'
