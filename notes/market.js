@@ -250,9 +250,9 @@
       + '<div class="mk-top">'
       +   '<a class="crumb" href="#/">' + ctx.I.back + ' ' + esc(L("होम", "Home")) + '</a>'
       +   '<h1 class="mk-h">' + esc(L("मार्केटप्लेस", "Marketplace")) + '</h1>'
-      +   '<p class="mk-sub">' + esc(L("सब teachers के नोट्स — subject और exam से चुनो", "Notes from every teacher — pick by subject and exam")) + '</p>'
-      +   '<a class="mk-creator" href="#/creator">' + esc(L("टीचर हो? अपने नोट्स बेचो →", "Teacher? Sell your notes →")) + '</a>'
-      +   '<div class="mk-search">' + ctx.I.search + '<input id="mk-q" placeholder="' + esc(L("subject, exam या teacher खोजो", "Search subject, exam or teacher")) + '" value="' + esc(S.q) + '" autocomplete="off"></div>'
+      +   '<p class="mk-sub">' + esc(L("सब टीचर्स के नोट्स — विषय और पेपर से चुनो", "Notes from every teacher — pick by subject and exam")) + '</p>'
+      +   '<a class="mk-creator" href="#/creator">' + esc(L("टीचर हैं? अपने नोट्स बेचिए →", "Teacher? Sell your notes →")) + '</a>'
+      +   '<div class="mk-search">' + ctx.I.search + '<input id="mk-q" placeholder="' + esc(L("विषय, पेपर या टीचर खोजो", "Search subject, exam or teacher")) + '" value="' + esc(S.q) + '" autocomplete="off"></div>'
       + '</div>'
       + chipRow()
       + ''

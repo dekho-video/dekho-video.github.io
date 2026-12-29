@@ -273,14 +273,14 @@
     return '<div class="cr-step"><span>' + n + '/3</span>'
       + '<i class="' + (n >= 1 ? "on" : "") + '"></i><i class="' + (n >= 2 ? "on" : "") + '"></i><i class="' + (n >= 3 ? "on" : "") + '"></i></div>';
   }
-  function opt(list, val){
-    return '<option value="">' + esc(L("चुनो", "Select")) + '</option>' + list.map(function(x){
+  function opt(list, val, ph){
+    return '<option value="">' + esc(ph || L("चुनो", "Select")) + '</option>' + list.map(function(x){
       return '<option value="' + esc(x) + '"' + (x === val ? " selected" : "") + '>' + esc(x) + '</option>';
     }).join("");
   }
   /* [{v, label}] wali list ke liye */
-  function opt2(list, val){
-    return '<option value="">' + esc(L("चुनो", "Select")) + '</option>' + list.map(function(x){
+  function opt2(list, val, ph){
+    return '<option value="">' + esc(ph || L("चुनो", "Select")) + '</option>' + list.map(function(x){
       return '<option value="' + esc(x.v) + '"' + (x.v === val ? " selected" : "") + '>' + esc(x.label) + '</option>';
     }).join("");
   }
@@ -297,25 +297,25 @@
     if (!ed) return "";
     var h = "";
     if (DRAFT.category === "school"){
-      h += field(L("बोर्ड", "Board"), "cr-board", opt2(ed.boards().map(function(b){ return { v: b.id, label: lbl(b.name) }; }), DRAFT.board));
+      h += field(L("बोर्ड", "Board"), "cr-board", opt2(ed.boards().map(function(b){ return { v: b.id, label: lbl(b.name) }; }), DRAFT.board, L("बोर्ड चुनो", "Pick a board")));
       if (DRAFT.board){
-        h += field(L("क्लास", "Class"), "cr-class", opt2(ed.classes(DRAFT.board).map(function(c){ return { v: c.id, label: lbl(c.label) }; }), DRAFT.klass));
+        h += field(L("क्लास", "Class"), "cr-class", opt2(ed.classes(DRAFT.board).map(function(c){ return { v: c.id, label: lbl(c.label) }; }), DRAFT.klass, L("क्लास चुनो", "Pick a class")));
         if (DRAFT.klass){
-          h += field(L("विषय", "Subject"), "cr-subject", opt(ed.subjects(DRAFT.board, DRAFT.klass), DRAFT.subject));
+          h += field(L("विषय", "Subject"), "cr-subject", opt(ed.subjects(DRAFT.board, DRAFT.klass), DRAFT.subject, L("विषय चुनो", "Pick a subject")));
         }
       }
     } else if (DRAFT.category === "grad"){
-      h += field(L("university", "University"), "cr-uni", opt2(ed.unis().map(function(u){ return { v: u.id, label: lbl(u.name) }; }), DRAFT.uni));
+      h += field(L("university", "University"), "cr-uni", opt2(ed.unis().map(function(u){ return { v: u.id, label: lbl(u.name) }; }), DRAFT.uni, L("university चुनो", "Pick a university")));
       if (DRAFT.uni){
-        h += field(L("कोर्स", "Course"), "cr-course", opt2(ed.courses(DRAFT.uni).map(function(c){ return { v: c.id, label: lbl(c.label) }; }), DRAFT.course));
+        h += field(L("कोर्स", "Course"), "cr-course", opt2(ed.courses(DRAFT.uni).map(function(c){ return { v: c.id, label: lbl(c.label) }; }), DRAFT.course, L("कोर्स चुनो", "Pick a course")));
         if (DRAFT.course){
           h += field(L("सेमेस्टर", "Semester"), "cr-sem", opt2(ed.sems(DRAFT.uni, DRAFT.course).map(function(n){
             return { v: String(n), label: ed.semName(n, E() ? "en" : "hi") };
-          }), String(DRAFT.semester)));
+          }), String(DRAFT.semester), L("सेमेस्टर चुनो", "Pick a semester")));
           if (DRAFT.semester){
             var plist = ed.papersFor(DRAFT.uni, DRAFT.course, DRAFT.semester);
             if (plist.length){
-              h += field(L("पेपर", "Paper"), "cr-paper", opt2(plist.map(function(pp){ return { v: (pp.label && pp.label.en) || "", label: lbl(pp.label) }; }), DRAFT.paper));
+              h += field(L("पेपर", "Paper"), "cr-paper", opt2(plist.map(function(pp){ return { v: (pp.label && pp.label.en) || "", label: lbl(pp.label) }; }), DRAFT.paper, L("पेपर चुनो", "Pick a paper")));
             } else {
               h += '<div class="cr-f"><label for="cr-paper">' + esc(L("पेपर / विषय", "Paper / subject")) + '<span class="hint2">' + esc(L("नाम लिखो", "write the name")) + '</span></label>'
                 + '<input class="cr-in" id="cr-paper" value="' + esc(DRAFT.paper) + '" placeholder="' + esc(L("जैसे: Business Laws", "e.g. Business Laws")) + '" autocomplete="off"></div>';
@@ -324,7 +324,7 @@
         }
       }
     } else {
-      h += field(L("विषय", "Subject"), "cr-subject", opt(ed.fallbackSubjects(), DRAFT.subject));
+      h += field(L("विषय", "Subject"), "cr-subject", opt(ed.fallbackSubjects(), DRAFT.subject, L("विषय चुनो", "Pick a subject")));
     }
     return h;
   }
