@@ -178,6 +178,8 @@
   }
 
   /* ---------- subject grouping (subject cards) ---------- */
+  function unitOf(p){ return Number(p.unit || (p.raw && p.raw.unit_no) || 0) || 0; }
+  function unitNameOf(p){ return p.unitName || (p.raw && p.raw.unit_name) || ""; }
   function subjName(p){
     return String((p.subject || p.paper || "")).trim();
   }
@@ -196,11 +198,11 @@
       map[k].items.push(p);
     });
     out.forEach(function(g){
-      g.items.sort(function(a, b){ return (a.unit || 99) - (b.unit || 99); });
+      g.items.sort(function(a, b){ return (unitOf(a) || 99) - (unitOf(b) || 99); });
       var mn = null;
       g.items.forEach(function(x){ if (mn === null || x.price < mn) mn = x.price; });
       g.min = mn === null ? 0 : mn;
-      g.units = g.items.filter(function(x){ return x.unit > 0; }).length;
+      g.units = g.items.filter(function(x){ return unitOf(x) > 0; }).length;
     });
     out.sort(function(a, b){ return b.items.length - a.items.length; });
     return out;
@@ -446,10 +448,10 @@
     var name = parts.slice(1).join("~");
     function draw(rows, own, bundleId){
       var rows2 = rows.slice();
-      rows2.sort(function(a, b){ return (a.unit || 99) - (b.unit || 99); });
+      rows2.sort(function(a, b){ return (unitOf(a) || 99) - (unitOf(b) || 99); });
       var total = 0;
       rows2.forEach(function(x){ total += (x.price || 0); });
-      var units = rows2.filter(function(x){ return x.unit > 0; }).length;
+      var units = rows2.filter(function(x){ return unitOf(x) > 0; }).length;
       var big = "";
       if (bundleId && rows2.length > 1){
         big = '<a class="mk-cta" href="#/set/' + esc(bundleId) + '">'
@@ -458,11 +460,12 @@
       }
       var list = rows2.map(function(p){
         var isOwn = !!own[p.id];
-        var ttl = p.unit ? ("Unit " + p.unit) : L("पूरा सब्जेक्ट", "Whole subject");
-        var sub = p.unitName || (p.t && (en() ? (p.t.en || p.t.hi) : (p.t.hi || p.t.en))) || "";
+        var uNo = unitOf(p);
+        var ttl = uNo ? ("Unit " + uNo) : L("पूरा सब्जेक्ट", "Whole subject");
+        var sub = unitNameOf(p) || (p.t && (en() ? (p.t.en || p.t.hi) : (p.t.hi || p.t.en))) || "";
         var price = p.price === 0 ? L("फ्री", "Free") : '₹' + p.price;
         return '<div class="mk-unit' + (isOwn ? '' : ' lock') + '">'
-          + '<div class="mk-un">' + (p.unit ? esc(p.unit) : '★') + '</div>'
+          + '<div class="mk-un">' + (uNo ? esc(uNo) : '★') + '</div>'
           + '<div class="mk-um"><div class="mk-ut">' + esc(ttl) + (sub ? ' · ' + esc(sub) : '') + '</div>'
           + '<div class="mk-us">' + esc(price) + (isOwn ? ' · ' + esc(L("तुम्हारा", "yours")) : '') + '</div></div>'
           + '<a class="mk-ub' + (isOwn ? ' own' : '') + '" href="#/buy/' + esc(p.id) + '">'
