@@ -5,7 +5,7 @@
    ===================================================================== */
 (function(){
   var CFG = window.MARKET_CONFIG || {};
-  var REC_KEY = "topperNotes.recovery.v1";   /* "1" = link se aaya, "expired" = link purana */
+  var REC_KEY = "tn_recovery_v1";   /* "1" = link se aaya, "expired" = link purana */
   var S = { ctx: null, busy: false, sent: false, wait: 0, timer: null };
 
   function SB(){ return window.SB; }

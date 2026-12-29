@@ -5,8 +5,8 @@
    Koi demo/dummy file nahi — sirf asli items. Khaali ho to saaf empty state.
    ===================================================================== */
 (function(){
-  var LIB_KEY   = "topperNotes.library.v1";      /* marketplace se save kiye */
-  var PURCH_KEY = "topperNotes.purchases.v1";    /* unlock code wale papers */
+  var LIB_KEY   = "tn_library_v1";      /* marketplace se save kiye */
+  var PURCH_KEY = "tn_purchases_v1";    /* unlock code wale papers */
   var C = null;
 
   function en(){ return !!(C && C.lang === "en"); }
