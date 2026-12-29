@@ -417,6 +417,7 @@
           + '<div class="sh-note">' + esc(L("यह हिस्सा सिर्फ़ एडमिन के लिए है।", "This part is for the admin only.")) + '</div>');
         return;
       }
+      SB().rpc("admin_stats", {}).catch(function(){ return null; }).then(function(stats){
       Promise.all([
         SB().select("purchases", "select=amount,status,created_at,product_id,teacher:products(teacher_id,teacher_name,title_hi,title_en,price),payout_id&status=eq.paid&order=paid_at.desc&limit=200"),
         SB().select("products", "select=id,title_hi,title_en,price,is_free,status,teacher_name,created_at&order=created_at.desc&limit=100"),
@@ -488,9 +489,33 @@
             + '<div style="font-weight:800;font-size:13px">' + money(o.amount || 0) + '</div></div>';
         }).join("") : '<div class="sh-empty">' + esc(L("अभी कोई पेआउट नहीं।", "No payouts yet.")) + '</div>';
 
+        var meter = "";
+        if (stats){
+          var mb = function(b){ return (Math.round((b || 0) / 1048576 * 10) / 10) + " MB"; };
+          var dbUsed = stats.db_bytes || 0, fileUsed = (stats.pdf_bytes || 0) + (stats.cover_bytes || 0);
+          var dbPct = Math.min(100, Math.round(dbUsed / (500 * 1048576) * 100));
+          var filePct = Math.min(100, Math.round(fileUsed / (1024 * 1048576) * 100));
+          var warn = (dbPct >= 80 || filePct >= 80);
+          var top = (stats.top || []).map(function(t){
+            return '<div class="sh-li"><div class="m"><div class="l1">' + esc(t.name.split("/").pop()) + '</div>'
+              + '<div class="l2">' + esc(t.name.split("/")[0]) + '</div></div>'
+              + '<div style="font-size:12px;font-weight:800">' + mb(t.size) + '</div></div>';
+          }).join("");
+          meter = '<div class="sh-sec"><div class="sh-secT">' + esc(L("जगह (Supabase free)", "Space (Supabase free)")) + '</div>'
+            + '<div class="card">'
+            + (warn ? '<div class="sh-err" style="margin:0 0 10px;font-weight:800">' + esc(L("जगह 80% भर गई है — बड़ी PDF हटाओ या प्लान बदलो।", "Space is 80% full — remove big PDFs or upgrade.")) + '</div>' : '')
+            + '<div class="sh-li"><div class="m"><div class="l1">' + esc(L("डेटाबेस", "Database")) + '</div>'
+            + '<div class="l2">' + esc(mb(dbUsed) + " / 500 MB") + '</div></div><div style="font-weight:800;font-size:12px">' + dbPct + '%</div></div>'
+            + '<div class="sh-li"><div class="m"><div class="l1">' + esc(L("PDF + कवर फाइलें", "PDF + covers")) + '</div>'
+            + '<div class="l2">' + esc(mb(fileUsed) + " / 1 GB · " + (stats.pdf_count || 0) + " PDF, " + (stats.cover_count || 0) + " cover") + '</div></div>'
+            + '<div style="font-weight:800;font-size:12px">' + filePct + '%</div></div>'
+            + (top ? '<div class="sh-secT" style="margin:12px 0 4px">' + esc(L("सबसे भारी 5 PDF", "5 biggest PDFs")) + '</div>' + top : '')
+            + '</div></div>';
+        }
         wrap('<h1 class="ptitle">' + esc(L("एडमिन", "Admin")) + '</h1>'
           + '<p class="sh-lead">' + esc(L("पूरा हिसाब — बिक्री, नोट्स, यूज़र और पेआउट।", "The whole picture — sales, notes, users and payouts.")) + '</p>'
           + kpi
+          + meter
           + '<div class="sh-sec"><div class="sh-secT">' + esc(L("बिक्री", "Sales")) + '</div><div class="card">' + sales + '</div></div>'
           + '<div class="sh-sec"><div class="sh-secT">' + esc(L("नोट्स", "Notes")) + '</div><div class="card">' + plist + '</div></div>'
           + '<div class="sh-sec"><div class="sh-secT">' + esc(L("यूज़र", "Users")) + '</div><div class="card">' + ulist + '</div></div>'
@@ -500,6 +525,7 @@
       }).catch(function(e){
         wrap('<h1 class="ptitle">' + esc(L("एडमिन", "Admin")) + '</h1>'
           + '<div class="sh-note">' + esc((e && e.message) || L("लोड नहीं हो पाया", "Could not load")) + '</div>');
+      });
       });
     });
   }
