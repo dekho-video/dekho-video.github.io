@@ -488,7 +488,7 @@
         return String(p.cat || "") === cat && subjName(p).toLowerCase() === name.toLowerCase();
       });
       var ownP = ownedMap();
-      var bundleP = sbOk()
+      var bundleP = (window.SB && window.SB.rpc)
         ? window.SB.rpc("sync_subject_bundle", { p_category: cat, p_subject: name }).catch(function(){ return null; })
         : Promise.resolve(null);
       Promise.all([ownP, bundleP]).then(function(a){ draw(rows, a[0] || {}, a[1] || null); })
