@@ -67,6 +67,8 @@
       ".sh-who .e{font-size:11px;color:var(--muted);margin-top:1px}",
       ".sh-out{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:11px;padding:8px 11px;font:inherit;font-size:11.5px;font-weight:800}",
       ".sh-cover{width:100%;border-radius:14px;border:1px solid var(--line);margin:0 0 12px;display:block;max-height:220px;object-fit:cover}",
+      "#sh-sheet{position:fixed;inset:0;z-index:220;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px}",
+      "#sh-sheet .sh-sheet-in{width:100%;max-width:420px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:18px}",
       ".sh-pill{display:inline-block;font-size:9.5px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px;background:var(--soft);color:var(--accent);border:1px solid var(--soft-line)}"
     ].join("");
     document.head.appendChild(st);
@@ -420,7 +422,7 @@
       SB().rpc("admin_stats", {}).catch(function(){ return null; }).then(function(stats){
       Promise.all([
         SB().select("purchases", "select=amount,status,created_at,product_id,teacher:products(teacher_id,teacher_name,title_hi,title_en,price),payout_id&status=eq.paid&order=paid_at.desc&limit=200"),
-        SB().select("products", "select=id,title_hi,title_en,price,is_free,status,teacher_name,created_at&order=created_at.desc&limit=100"),
+        SB().select("products", "select=id,title_hi,title_en,price,is_free,status,teacher_name,created_at,subject,pdf_path,cover_path&order=created_at.desc&limit=100"),
         SB().select("profiles", "select=id,naam,role,blocked,upi_id,payout_qr,created_at&order=created_at.desc&limit=100"),
         SB().select("payouts", "select=*,profiles(naam)&order=created_at.desc&limit=50")
       ]).then(function(res){
@@ -450,8 +452,11 @@
           var live = p.status === "live";
           return '<div class="sh-li"><div class="m"><div class="l1">' + esc(t) + '</div>'
             + '<div class="l2">' + esc([p.teacher_name, p.price ? money(p.price) : L("फ्री", "Free"), p.status].filter(Boolean).join(" · ")) + '</div></div>'
+            + '<button class="sh-mini" data-sh-edit="' + esc(p.id) + '">' + esc(L("बदलो", "Edit")) + '</button>'
             + '<button class="sh-mini' + (live ? " on" : "") + '" data-sh-hide="' + esc(p.id) + '" data-sh-status="' + esc(p.status) + '">'
-            + esc(live ? L("छिपाओ", "Hide") : L("दिखाओ", "Show")) + '</button></div>';
+            + esc(live ? L("छिपाओ", "Hide") : L("दिखाओ", "Show")) + '</button>'
+            + '<button class="sh-mini" data-sh-del="' + esc(p.id) + '" data-sh-pdf="' + esc(p.pdf_path || "") + '" data-sh-cover="' + esc(p.cover_path || "") + '" data-sh-title="' + esc(t) + '">'
+            + esc(L("हटाओ", "Delete")) + '</button></div>';
         }).join("") : '<div class="sh-empty">' + esc(L("कोई नोट्स नहीं।", "No notes.")) + '</div>';
 
         var ulist = users.length ? users.map(function(u){
@@ -530,6 +535,7 @@
         }
         wrap('<h1 class="ptitle">' + esc(L("एडमिन", "Admin")) + '</h1>'
           + '<p class="sh-lead">' + esc(L("पूरा हिसाब — बिक्री, नोट्स, यूज़र और पेआउट।", "The whole picture — sales, notes, users and payouts.")) + '</p>'
+          + '<a class="btn btn-accent" href="#/creator/new" style="margin:0 0 12px">+ ' + esc(L("नया नोट अपलोड करो", "Upload a note")) + '</a>'
           + kpi
           + meter
           + '<div class="sh-sec"><div class="sh-secT">' + esc(L("बिक्री", "Sales")) + '</div><div class="card">' + sales + '</div></div>'
@@ -544,6 +550,60 @@
       });
       });
     });
+  }
+
+  function sheet(inner){
+    var el = document.createElement("div");
+    el.id = "sh-sheet";
+    el.innerHTML = '<div class="sh-sheet-in">' + inner + '</div>';
+    document.body.appendChild(el);
+    el.addEventListener("click", function(e){ if (e.target === el) el.remove(); });
+    return el;
+  }
+
+  function editProduct(id){
+    SB().select("products", "select=id,title_hi,title_en,subject,price,is_free&id=eq." + encodeURIComponent(id)).then(function(rows){
+      var p = rows && rows[0];
+      if (!p) return;
+      var el = sheet('<b style="display:block;font-size:15px;margin:0 0 12px">' + esc(L("नोट बदलो", "Edit note")) + '</b>'
+        + '<div class="sh-f"><label>' + esc(L("नाम (हिंदी)", "Name (Hindi)")) + '</label><input class="sh-in" id="ed-hi" value="' + esc(p.title_hi || "") + '"></div>'
+        + '<div class="sh-f"><label>' + esc(L("नाम (English)", "Name (English)")) + '</label><input class="sh-in" id="ed-en" value="' + esc(p.title_en || "") + '"></div>'
+        + '<div class="sh-f"><label>' + esc(L("विषय", "Subject")) + '</label><input class="sh-in" id="ed-sub" value="' + esc(p.subject || "") + '"></div>'
+        + '<div class="sh-f"><label>' + esc(L("दाम (₹)", "Price (₹)")) + '</label><input class="sh-in" id="ed-price" type="number" min="0" max="2999" value="' + (p.price || 0) + '"></div>'
+        + '<div class="sh-err" id="ed-err"></div>'
+        + '<div class="sh-row"><button class="btn btn-soft" id="ed-cancel">' + esc(L("रद्द", "Cancel")) + '</button>'
+        + '<button class="btn btn-accent" id="ed-save">' + esc(L("सेव", "Save")) + '</button></div>');
+      el.querySelector("#ed-cancel").addEventListener("click", function(){ el.remove(); });
+      el.querySelector("#ed-save").addEventListener("click", function(){
+        var hi = (el.querySelector("#ed-hi").value || "").trim();
+        var en = (el.querySelector("#ed-en").value || "").trim();
+        var sub = (el.querySelector("#ed-sub").value || "").trim();
+        var pr = Number(el.querySelector("#ed-price").value || 0);
+        var err = el.querySelector("#ed-err");
+        if (!hi && !en){ err.textContent = L("नाम खाली नहीं हो सकता", "Name cannot be empty"); return; }
+        if (isNaN(pr) || pr < 0 || pr > 2999){ err.textContent = L("दाम 0 से 2999 के बीच", "Price between 0 and 2999"); return; }
+        this.disabled = true;
+        SB().update("products", "id=eq." + encodeURIComponent(id), {
+          title_hi: hi, title_en: en, subject: sub, price: pr, is_free: pr === 0
+        }).then(function(){ el.remove(); S.items = null; routeAgain(); })
+          .catch(function(e){ el.querySelector("#ed-save").disabled = false; err.textContent = (e && e.message) || L("सेव नहीं हुआ", "Could not save"); });
+      });
+    });
+  }
+
+  function deleteProduct(btn){
+    var id = btn.getAttribute("data-sh-del");
+    var pdf = btn.getAttribute("data-sh-pdf") || "";
+    var cover = btn.getAttribute("data-sh-cover") || "";
+    var title = btn.getAttribute("data-sh-title") || "";
+    var ok = window.confirm(L("यह नोट और इसकी PDF हमेशा के लिए delete हो जाएगी — " + title + ". पक्का?", "This note and its PDF will be deleted for ever — " + title + ". Sure?"));
+    if (!ok) return;
+    btn.disabled = true;
+    SB().remove("notes-pdf", [pdf]).catch(function(){})
+      .then(function(){ return SB().remove("covers", [cover]).catch(function(){}); })
+      .then(function(){ return SB().del("products", "id=eq." + encodeURIComponent(id)); })
+      .then(function(){ S.items = null; routeAgain(); })
+      .catch(function(e){ btn.disabled = false; alert((e && e.message) || L("delete नहीं हुआ", "Could not delete")); });
   }
 
   function routeAgain(){ if (window.__route) window.__route(); }
@@ -571,6 +631,10 @@
       });
       return;
     }
+    var ed = t.closest("[data-sh-edit]");
+    if (ed){ editProduct(ed.getAttribute("data-sh-edit")); return; }
+    var dl = t.closest("[data-sh-del]");
+    if (dl){ deleteProduct(dl); return; }
     var blk = t.closest("[data-sh-block]");
     if (blk){
       var uid = blk.getAttribute("data-sh-block");
