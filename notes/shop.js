@@ -124,7 +124,7 @@
     if (!ready()) return Promise.resolve([]);
     if (S.items && !force) return Promise.resolve(S.items);
     if (S.loading) return S.loading;
-    S.loading = SB().select("products", "select=*&status=eq.live&order=created_at.desc&limit=100")
+    S.loading = SB().select("products_pub", "select=*&order=created_at.desc&limit=100")
       .then(function(rows){ S.items = (rows || []).map(mapProduct); S.loading = false; return S.items; })
       .catch(function(e){ S.loading = false; S.err = e.message || ""; return S.items || []; });
     return S.loading;
