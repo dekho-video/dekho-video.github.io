@@ -83,6 +83,18 @@
     var p = s ? call("/auth/v1/logout", { method: "POST" }).catch(function(){}) : Promise.resolve();
     return p.then(function(){ S = null; del(SKEY); return true; });
   }
+  /* recovery link se aaye tokens ko seedha session me daalo */
+  function setSession(t){ return save(t); }
+  /* "password bhool gaye" — Supabase mail bhejta hai (account ho ya na ho, jawab ek jaisa) */
+  function recover(email, redirect){
+    var body = { email: email };
+    if (redirect) body.redirect_to = redirect;
+    return call("/auth/v1/recover", { method: "POST", body: body });
+  }
+  /* recovery session ke saath naya password */
+  function updatePassword(pass){
+    return call("/auth/v1/user", { method: "PUT", body: { password: pass } });
+  }
   function refresh(){
     var s = session();
     if (!s || !s.refresh_token) return Promise.resolve(null);
@@ -149,6 +161,7 @@
   window.SB = {
     ready: ready, url: URL_, key: KEY,
     signUp: signUp, signIn: signIn, signOut: signOut, refresh: refresh,
+    setSession: setSession, recover: recover, updatePassword: updatePassword,
     session: session, user: user, signedIn: signedIn, me: me, profile: profile,
     select: select, insert: insert, update: update, del: del, rpc: rpc,
     upload: upload, sign: sign, remove: remove, publicUrl: publicUrl

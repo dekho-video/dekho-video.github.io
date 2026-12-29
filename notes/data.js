@@ -2250,3 +2250,96 @@ window.TOPPER.universities = [
   ]
  }
 ];
+
+/* =====================================================================
+   Edu helpers — board / class / subject / university / course / paper
+   Sab kuch upar wale hi data se (koi doosri list nahi).
+   lang: "hi" ya "en".
+   ===================================================================== */
+(function(){
+  var T = window.TOPPER;
+  /* school ke liye aam vishay — sirf tab jab board ne khud list na di ho (class 11/12) */
+  var FB = ["Maths", "Physics", "Chemistry", "Biology", "English", "Hindi", "GK/GS", "Computer", "Accountancy", "Economics", "Business Studies", "Other"];
+
+  function tx(v, lang){
+    if (v == null) return "";
+    if (typeof v === "string") return v;
+    return v[lang] || v.en || v.hi || "";
+  }
+  function byId(list, id){
+    for (var i = 0; i < (list || []).length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  var edu = {
+    fallbackSubjects: function(){ return FB.slice(); },
+
+    boards: function(){ return T.schoolBoards || []; },
+    board: function(id){ return byId(T.schoolBoards, id); },
+    classes: function(boardId){ var b = edu.board(boardId); return (b && b.classes) || []; },
+    subjects: function(boardId, classId){
+      var c = byId(edu.classes(boardId), classId);
+      var s = (c && c.subjects) || [];
+      return s.length ? s.slice() : FB.slice();
+    },
+    boardName: function(id, lang){ var b = edu.board(id); return b ? tx(b.name, lang) : (id || ""); },
+    className: function(boardId, classId, lang){
+      var c = byId(edu.classes(boardId), classId);
+      return c ? tx(c.label, lang) : (classId || "");
+    },
+
+    unis: function(){ return T.universities || []; },
+    uni: function(id){ return byId(T.universities, id); },
+    courses: function(uniId){ var u = edu.uni(uniId); return (u && u.courses) || []; },
+    course: function(uniId, courseId){ return byId(edu.courses(uniId), courseId); },
+    papers: function(uniId, courseId){
+      var c = edu.course(uniId, courseId);
+      return (c && c.papers) || [];
+    },
+    uniName: function(id, lang){ var u = edu.uni(id); return u ? tx(u.name, lang) : (id || ""); },
+    courseName: function(uniId, courseId, lang){
+      var c = edu.course(uniId, courseId);
+      return c ? tx(c.label, lang) : (courseId || "");
+    },
+    /* paper ka en naam de kar uska label — jo mila wahi, warna waisa hi */
+    paperName: function(uniId, courseId, en, lang){
+      var list = edu.papers(uniId, courseId);
+      for (var i = 0; i < list.length; i++){
+        var l = list[i].label || {};
+        if (l.en === en || l.hi === en) return tx(l, lang);
+      }
+      return en || "";
+    },
+    /* product row se tag list: ["बिहार बोर्ड (BSEB)", "क्लास 10", "Maths"] */
+    tags: function(p, lang){
+      if (!p) return [];
+      var out = [];
+      if (p.board) out.push(edu.boardName(p.board, lang));
+      if (p.class_level) out.push(edu.className(p.board, p.class_level, lang));
+      if (p.university) out.push(edu.uniName(p.university, lang));
+      if (p.course) out.push(edu.courseName(p.university, p.course, lang));
+      if (p.paper) out.push(edu.paperName(p.university, p.course, p.paper, lang));
+      else if (p.subject) out.push(p.subject);
+      return out.filter(Boolean);
+    },
+    /* product row se ek line: "Bihar Board · क्लास 10 · Maths" */
+    place: function(p, lang){
+      if (!p) return "";
+      var out = [];
+      if ((p.category || "") === "school" || p.board || p.class_level){
+        if (p.board) out.push(edu.boardName(p.board, lang));
+        if (p.class_level) out.push(edu.className(p.board, p.class_level, lang));
+        if (p.subject) out.push(p.subject);
+      } else if ((p.category || "") === "grad" || p.university){
+        if (p.university) out.push(edu.uniName(p.university, lang));
+        if (p.course) out.push(edu.courseName(p.university, p.course, lang));
+        if (p.paper) out.push(edu.paperName(p.university, p.course, p.paper, lang));
+        else if (p.subject) out.push(p.subject);
+      } else if (p.subject){
+        out.push(p.subject);
+      }
+      return out.filter(Boolean).join(" · ");
+    }
+  };
+  T.edu = edu;
+})();

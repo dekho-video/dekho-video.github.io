@@ -6,7 +6,7 @@
    ===================================================================== */
 (function(){
   var CFG = window.MARKET_CONFIG || {};
-  var S = { q: "", cat: "all", pay: "all", items: null, medium: "hi", lang: "en", ctx: null, loading: false };
+  var S = { q: "", cat: "all", board: "", uni: "", pay: "all", items: null, medium: "hi", lang: "en", ctx: null, loading: false };
 
   /* ---------- demo products (jab tak Supabase nahi) ---------- */
   var DEMO = [];   /* koi demo product nahi — sirf asli */
@@ -21,7 +21,8 @@
     return base;
   }
 
-  var CATS = [["all","सब","All"],["ssc","SSC","SSC"],["jee","JEE","JEE"],["coding","Coding","Coding"],["skills","Skills","Skills"]];
+  var CATS = [["all","सब","All"],["school","स्कूल","School"],["grad","ग्रेजुएशन","Graduation"],["ssc","SSC","SSC"],["jee","JEE","JEE"],["coding","Coding","Coding"],["skills","Skills","Skills"]];
+  function edu(){ return (window.TOPPER && window.TOPPER.edu) || null; }
 
   function en(){ return S.lang === "en"; }          /* UI text */
   function cEn(){ return S.medium === "en"; }        /* notes ka content */
@@ -100,6 +101,11 @@
       cat: (r.category || r.exam || "all").toString().toLowerCase(),
       subject: r.subject || "",
       exam: r.exam || "",
+      board: r.board || "",
+      class_level: r.class_level || "",
+      university: r.university || "",
+      course: r.course || "",
+      paper: r.paper || "",
       t: { hi: r.title || "", en: r.title_en || r.title || "" },
       teacher: r.creator_name || r.teacher || "",
       price: r.is_free ? 0 : pr,
@@ -120,12 +126,18 @@
   }
 
   /* ---------- view ---------- */
+  function tagList(p, esc){
+    var ed = edu();
+    var tags = [];
+    var names = ed ? ed.tags(p, en() ? "en" : "hi") : [p.subject].filter(Boolean);
+    names.forEach(function(n){ tags.push('<span class="mk-tag">' + esc(n) + '</span>'); });
+    if (p.pages) tags.push('<span class="mk-tag">' + p.pages + " " + L("पन्ने", "pages") + '</span>');
+    return tags;
+  }
+
   function productCard(p, esc){
     var title = (p.t && (cEn() ? p.t.en : p.t.hi)) || "";
-    var tags = [];
-    if (p.exam) tags.push('<span class="mk-tag">' + esc(p.exam) + '</span>');
-    if (p.subject) tags.push('<span class="mk-tag">' + esc(p.subject) + '</span>');
-    if (p.pages) tags.push('<span class="mk-tag">' + p.pages + " " + L("पन्ने", "pages") + '</span>');
+    var tags = tagList(p, esc);
     var price = p.price === 0
       ? '<div class="mk-price mk-free">' + L("फ्री", "Free") + '</div>'
       : '<div class="mk-price">₹' + p.price + '<small>' + L("एक बार", "one time") + '</small></div>';
@@ -143,10 +155,14 @@
     var q = S.q.trim().toLowerCase();
     return items.filter(function(p){
       if (S.cat !== "all" && p.cat !== S.cat) return false;
+      if (S.cat === "school" && S.board && p.board !== S.board) return false;
+      if (S.cat === "grad" && S.uni && p.university !== S.uni) return false;
       if (S.pay === "free" && p.price !== 0) return false;
       if (S.pay === "paid" && p.price === 0) return false;
       if (!q) return true;
-      var hay = [p.t.hi, p.t.en, p.subject, p.exam, p.teacher].join(" ").toLowerCase();
+      var ed = edu();
+      var extra = ed ? ed.tags(p, "en").join(" ") + " " + ed.tags(p, "hi").join(" ") : "";
+      var hay = [p.t.hi, p.t.en, p.subject, p.exam, p.teacher, extra].join(" ").toLowerCase();
       return hay.indexOf(q) > -1;
     });
   }
@@ -177,11 +193,34 @@
     var out = CATS.map(function(c){
       return '<button class="mk-chip' + (S.cat === c[0] ? " on" : "") + '" data-mk-cat="' + c[0] + '">' + (en() ? c[2] : c[1]) + '</button>';
     });
-    var pay = [["all", L("सब", "All")], ["free", L("फ्री", "Free")], ["paid", L("पैसे वाले", "Paid")]].filter(function(x){ return x[0] !== "all"; }).map(function(x){
+    var pay = [["free", L("फ्री", "Free")], ["paid", L("पैसे वाले", "Paid")]].map(function(x){
       return '<button class="mk-chip' + (S.pay === x[0] ? " on" : "") + '" data-mk-pay="' + x[0] + '">' + x[1] + '</button>';
     });
-    return '<div class="mk-chips">' + out.join("") + '</div>'
-      + '<div class="mk-pays">' + pay.join("") + '</div>';
+    /* school me board, graduation me university */
+    var sub = "";
+    var ed = edu();
+    if (ed && S.cat === "school"){
+      sub = '<div class="mk-chips mk-sub-chips">'
+        + '<button class="mk-chip' + (S.board === "" ? " on" : "") + '" data-mk-board="">' + L("सब बोर्ड", "All boards") + '</button>'
+        + ed.boards().map(function(b){
+            var nm = (b.name && (en() ? (b.name.en || b.name.hi) : (b.name.hi || b.name.en))) || b.id;
+            return '<button class="mk-chip' + (S.board === b.id ? " on" : "") + '" data-mk-board="' + b.id + '">' + (S.ctx ? S.ctx.esc(nm) : nm) + '</button>';
+          }).join("")
+        + '</div>';
+    } else if (ed && S.cat === "grad"){
+      sub = '<div class="mk-chips mk-sub-chips">'
+        + '<button class="mk-chip' + (S.uni === "" ? " on" : "") + '" data-mk-uni="">' + L("सब university", "All universities") + '</button>'
+        + ed.unis().map(function(u){
+            var nm = (u.name && (en() ? (u.name.en || u.name.hi) : (u.name.hi || u.name.en))) || u.id;
+            return '<button class="mk-chip' + (S.uni === u.id ? " on" : "") + '" data-mk-uni="' + u.id + '">' + (S.ctx ? S.ctx.esc(nm) : nm) + '</button>';
+          }).join("")
+        + '</div>';
+    }
+    return '<div id="mk-filters">'
+      + '<div class="mk-chips">' + out.join("") + '</div>'
+      + sub
+      + '<div class="mk-pays">' + pay.join("") + '</div>'
+      + '</div>';
   }
 
   function explore(ctx){
@@ -221,7 +260,7 @@
   function homeCard(med){
     var e = (curMedium(med) === "en");
     var t = e ? "Marketplace — notes from every teacher" : "मार्केटप्लेस — सब teachers के नोट्स";
-    var s = e ? "SSC, JEE, Coding, Skills — one place" : "SSC, JEE, Coding, Skills — एक जगह";
+    var s = e ? "School, Graduation, SSC, JEE — one place" : "स्कूल, ग्रेजुएशन, SSC, JEE — एक जगह";
     return '<a class="scard" href="#/explore"><div class="si">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
       + '<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>'
@@ -256,10 +295,7 @@
     var d = detail(p.id);
     var title = (p.t && (cEn() ? p.t.en : p.t.hi)) || "";
     var free = (p.price === 0);
-    var tags = [];
-    if (p.exam) tags.push('<span class="mk-tag">' + esc(p.exam) + '</span>');
-    if (p.subject) tags.push('<span class="mk-tag">' + esc(p.subject) + '</span>');
-    if (p.pages) tags.push('<span class="mk-tag">' + p.pages + " " + L("पन्ने", "pages") + '</span>');
+    var tags = tagList(p, esc);
 
     var cta = free
       ? '<a class="mk-cta" href="#/buy/' + esc(p.id) + '">' + esc(L("फ्री में लो", "Get it free")) + '</a>'
@@ -349,20 +385,18 @@
       v.parentNode.replaceChild(f, v);
       return;
     }
-    var c = e.target.closest ? e.target.closest("[data-mk-cat],[data-mk-pay]") : null;
+    var c = e.target.closest ? e.target.closest("[data-mk-cat],[data-mk-pay],[data-mk-board],[data-mk-uni]") : null;
     if (!c) return;
     var cat = c.getAttribute("data-mk-cat");
     var pay = c.getAttribute("data-mk-pay");
-    if (cat !== null){ S.cat = cat; }
+    var brd = c.getAttribute("data-mk-board");
+    var uni = c.getAttribute("data-mk-uni");
+    if (cat !== null){ S.cat = cat; S.board = ""; S.uni = ""; }
     if (pay !== null){ S.pay = pay; }
-    var wrap = document.querySelector(".mk-pays");
-    if (wrap && S.ctx){
-      var host = wrap.previousElementSibling; /* .mk-chips */
-      var tmp = document.createElement("div");
-      tmp.innerHTML = chipRow();
-      host.outerHTML = tmp.children[0].outerHTML;
-      wrap.outerHTML = tmp.children[1].outerHTML;
-    }
+    if (brd !== null){ S.board = brd; }
+    if (uni !== null){ S.uni = uni; }
+    var host = document.getElementById("mk-filters");
+    if (host) host.innerHTML = chipRow();
     renderList();
   });
 

@@ -750,6 +750,7 @@ function route(){
     app: app, head: head, tabs: tabs, foot: foot, I: I, esc: esc, t: t, pick: pick,
     medium: medium, lang: lang, isDark: isDark, D: D, wa: wa, pline: pline, money: money, has: has
   };
+  if (window.RESET && window.RESET.handle(p, ctx)) return;
   if (window.SHOP && window.SHOP.handle(p, ctx)) return;
   if (window.MARKET && window.MARKET.handle(p, ctx)) return;
   if (window.LIB && window.LIB.handle(p, ctx)) return;

@@ -16,6 +16,11 @@
   function esc(s){ return (S.ctx ? S.ctx.esc : function(x){ return String(x); })(String(s == null ? "" : s)); }
   function money(n){ return "₹" + n; }
   function D(){ return (S.ctx && S.ctx.D) || window.TOPPER || {}; }
+  function placeText(p){
+    var ed = window.TOPPER && window.TOPPER.edu;
+    if (ed && ed.place) return ed.place(p, E() ? "en" : "hi");
+    return (p && p.subject) || "";
+  }
 
   function css(){
     if (document.getElementById("sh-css")) return;
@@ -69,7 +74,8 @@
       ".sh-cover{width:100%;border-radius:14px;border:1px solid var(--line);margin:0 0 12px;display:block;max-height:220px;object-fit:cover}",
       "#sh-sheet{position:fixed;inset:0;z-index:220;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px}",
       "#sh-sheet .sh-sheet-in{width:100%;max-width:420px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:18px}",
-      ".sh-pill{display:inline-block;font-size:9.5px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px;background:var(--soft);color:var(--accent);border:1px solid var(--soft-line)}"
+      ".sh-pill{display:inline-block;font-size:9.5px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px;background:var(--soft);color:var(--accent);border:1px solid var(--soft-line)}",
+      ".sh-forgot{display:inline-block;font-size:12px;font-weight:800;color:var(--accent);text-decoration:none;margin:12px 0 0}"
     ].join("");
     document.head.appendChild(st);
   }
@@ -82,6 +88,11 @@
       category: r.category || "",
       subject: r.subject || "",
       exam: r.subject || "",
+      board: r.board || "",
+      class_level: r.class_level || "",
+      university: r.university || "",
+      course: r.course || "",
+      paper: r.paper || "",
       t: { hi: r.title_hi || r.title_en || "", en: r.title_en || r.title_hi || "" },
       teacher: r.teacher_name || "",
       price: r.is_free ? 0 : (r.price || 0),
@@ -148,6 +159,9 @@
       + '<button class="btn btn-accent" id="sh-go" style="margin-top:12px">'
       +   esc(MODE === "up" ? L("अकाउंट बनाओ", "Create account") : L("लॉगिन करो", "Log in"))
       + '</button>'
+      + (MODE === "in"
+          ? '<a class="sh-forgot" href="#/forgot">' + esc(L("पासवर्ड भूल गए?", "Forgot password?")) + '</a>'
+          : '')
       + '<div class="sh-note" style="margin:14px 0 0">'
       +   esc(L("अकाउंट सिर्फ़ इसलिए चाहिए ताकि खरीदारी का रिकॉर्ड रहे और खरीदी PDF तुम्हारे नाम पर खुले। बाकी सब कुछ बिना लॉगिन दिखता है।",
               "The account is only so your purchase is recorded and the PDF opens for you. Everything else works without login."))
@@ -240,7 +254,7 @@
     var title = (S.ctx && S.ctx.medium === "en") ? p.t.en : p.t.hi;
     return '<div class="sh-sum"><div class="ic">' + (S.ctx.I.doc || "") + '</div>'
       + '<div><div class="t">' + esc(title) + '</div>'
-      + '<div class="s">' + esc([p.subject, p.pages ? p.pages + " " + L("पन्ने", "pages") : ""].filter(Boolean).join(" · ")) + '</div></div>'
+      + '<div class="s">' + esc([placeText(p), p.pages ? p.pages + " " + L("पन्ने", "pages") : ""].filter(Boolean).join(" · ")) + '</div></div>'
       + '<div class="p">' + (p.free ? esc(L("फ्री", "Free")) : money(p.price)) + '</div></div>';
   }
 
@@ -562,13 +576,14 @@
   }
 
   function editProduct(id){
-    SB().select("products", "select=id,title_hi,title_en,subject,price,is_free&id=eq." + encodeURIComponent(id)).then(function(rows){
+    SB().select("products", "select=id,title_hi,title_en,subject,price,is_free,category,board,class_level,university,course,paper&id=eq." + encodeURIComponent(id)).then(function(rows){
       var p = rows && rows[0];
       if (!p) return;
       var el = sheet('<b style="display:block;font-size:15px;margin:0 0 12px">' + esc(L("नोट बदलो", "Edit note")) + '</b>'
         + '<div class="sh-f"><label>' + esc(L("नाम (हिंदी)", "Name (Hindi)")) + '</label><input class="sh-in" id="ed-hi" value="' + esc(p.title_hi || "") + '"></div>'
         + '<div class="sh-f"><label>' + esc(L("नाम (English)", "Name (English)")) + '</label><input class="sh-in" id="ed-en" value="' + esc(p.title_en || "") + '"></div>'
         + '<div class="sh-f"><label>' + esc(L("विषय", "Subject")) + '</label><input class="sh-in" id="ed-sub" value="' + esc(p.subject || "") + '"></div>'
+        + (placeText(p) ? '<div class="sh-note">' + esc(L("जगह: ", "Placed in: ")) + esc(placeText(p)) + '</div>' : '')
         + '<div class="sh-f"><label>' + esc(L("दाम (₹)", "Price (₹)")) + '</label><input class="sh-in" id="ed-price" type="number" min="0" max="2999" value="' + (p.price || 0) + '"></div>'
         + '<div class="sh-err" id="ed-err"></div>'
         + '<div class="sh-row"><button class="btn btn-soft" id="ed-cancel">' + esc(L("रद्द", "Cancel")) + '</button>'

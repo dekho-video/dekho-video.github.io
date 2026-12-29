@@ -8,8 +8,8 @@
   var CFG = window.MARKET_CONFIG || {};
   var C = null, DRAFT = null, ME = null, MODE = "in";
   var COMMISSION = 15;
-  var CATS = [["school", "स्कूल", "School"], ["ssc", "SSC", "SSC"], ["jee", "JEE", "JEE"], ["coding", "Coding", "Coding"], ["skills", "Skills", "Skills"]];
-  var SUBS = ["Maths", "Physics", "Chemistry", "Biology", "English", "Hindi", "GK/GS", "Computer", "Accountancy", "Economics", "Business Studies", "Other"];
+  /* jahan note jayega — wahi app ka structure (data.js se) */
+  var CATS = [["school", "स्कूल", "School"], ["grad", "ग्रेजुएशन", "Graduation"], ["ssc", "SSC", "SSC"], ["jee", "JEE", "JEE"], ["coding", "Coding", "Coding"], ["skills", "Skills", "Skills"]];
 
   function SB(){ return window.SB; }
   function ok(){ return !!(SB() && SB().ready()); }
@@ -20,7 +20,8 @@
   function cEn(){ return !!(C && C.medium === "en"); }
 
   function fresh(){
-    return { step: 1, title_hi: "", title_en: "", subject: "", category: "school", pages: "", price: "0", desc: "", yt: "", pdf: null, cover: null };
+    return { step: 1, title_hi: "", title_en: "", category: "school", board: "", klass: "", subject: "",
+             uni: "", course: "", paper: "", pages: "", price: "0", desc: "", yt: "", pdf: null, cover: null };
   }
   DRAFT = fresh();
 
@@ -117,7 +118,8 @@
       + '<input class="cr-in" id="cr-pass" type="password" autocomplete="' + (MODE === "up" ? "new-password" : "current-password") + '" placeholder="••••••••"></div>'
       + '<div class="cr-err" id="cr-err"></div>'
       + '<button class="btn btn-accent" id="cr-go" style="margin-top:10px">'
-      + esc(MODE === "up" ? L("अकाउंट बनाओ", "Create account") : L("लॉगिन करो", "Log in")) + '</button>';
+      + esc(MODE === "up" ? L("अकाउंट बनाओ", "Create account") : L("लॉगिन करो", "Log in")) + '</button>'
+      + (MODE === "in" ? '<a href="#/forgot" style="display:block;text-align:center;font-size:12px;font-weight:800;color:var(--accent);text-decoration:none;margin:12px 0 0">' + esc(L("पासवर्ड भूल गए?", "Forgot password?")) + '</a>' : '');
 
     shell(ctx, '<h1 class="ptitle">' + esc(L("टीचर", "Teacher")) + '</h1>'
       + '<p class="cr-lead">' + esc(L("अपने नोट्स बेचो — यहाँ से अपलोड करो और बिक्री का हिसाब देखो।", "Sell your notes — upload here and see your sales.")) + '</p>'
@@ -273,6 +275,65 @@
       return '<option value="' + esc(x) + '"' + (x === val ? " selected" : "") + '>' + esc(x) + '</option>';
     }).join("");
   }
+  /* [{v, label}] wali list ke liye */
+  function opt2(list, val){
+    return '<option value="">' + esc(L("चुनो", "Select")) + '</option>' + list.map(function(x){
+      return '<option value="' + esc(x.v) + '"' + (x.v === val ? " selected" : "") + '>' + esc(x.label) + '</option>';
+    }).join("");
+  }
+  function ED(){ return (window.TOPPER && window.TOPPER.edu) || null; }
+  function lbl(v){ return (v && typeof v === "object") ? (E() ? (v.en || v.hi) : (v.hi || v.en)) : String(v == null ? "" : v); }
+  function field(label, id, options, hint){
+    return '<div class="cr-f"><label for="' + id + '">' + esc(label) + (hint ? '<span class="hint2">' + esc(hint) + '</span>' : '') + '</label>'
+      + '<select class="cr-in" id="' + id + '">' + options + '</select></div>';
+  }
+
+  /* step 1 ka "kahan jayega" hissa — ek ke baad ek dropdown */
+  function placeHtml(){
+    var ed = ED();
+    if (!ed) return "";
+    var h = "";
+    if (DRAFT.category === "school"){
+      h += field(L("बोर्ड", "Board"), "cr-board", opt2(ed.boards().map(function(b){ return { v: b.id, label: lbl(b.name) }; }), DRAFT.board));
+      if (DRAFT.board){
+        h += field(L("क्लास", "Class"), "cr-class", opt2(ed.classes(DRAFT.board).map(function(c){ return { v: c.id, label: lbl(c.label) }; }), DRAFT.klass));
+        if (DRAFT.klass){
+          h += field(L("विषय", "Subject"), "cr-subject", opt(ed.subjects(DRAFT.board, DRAFT.klass), DRAFT.subject));
+        }
+      }
+    } else if (DRAFT.category === "grad"){
+      h += field(L("university", "University"), "cr-uni", opt2(ed.unis().map(function(u){ return { v: u.id, label: lbl(u.name) }; }), DRAFT.uni));
+      if (DRAFT.uni){
+        h += field(L("कोर्स", "Course"), "cr-course", opt2(ed.courses(DRAFT.uni).map(function(c){ return { v: c.id, label: lbl(c.label) }; }), DRAFT.course));
+        if (DRAFT.course){
+          h += field(L("पेपर", "Paper"), "cr-paper", opt2(ed.papers(DRAFT.uni, DRAFT.course).map(function(pp){ return { v: (pp.label && pp.label.en) || "", label: lbl(pp.label) }; }), DRAFT.paper));
+        }
+      }
+    } else {
+      h += field(L("विषय", "Subject"), "cr-subject", opt(ed.fallbackSubjects(), DRAFT.subject));
+    }
+    return h;
+  }
+  function bindPlace(){
+    var on = function(id, fn){
+      var el = document.getElementById(id);
+      if (el) el.addEventListener("change", function(){ fn(el.value); repaintPlace(); });
+    };
+    on("cr-board", function(v){ DRAFT.board = v; DRAFT.klass = ""; DRAFT.subject = ""; });
+    on("cr-class", function(v){ DRAFT.klass = v; DRAFT.subject = ""; });
+    on("cr-subject", function(v){ DRAFT.subject = v; });
+    on("cr-uni", function(v){ DRAFT.uni = v; DRAFT.course = ""; DRAFT.paper = ""; DRAFT.subject = ""; });
+    on("cr-course", function(v){ DRAFT.course = v; DRAFT.paper = ""; DRAFT.subject = ""; });
+    on("cr-paper", function(v){ DRAFT.paper = v; DRAFT.subject = v; });
+  }
+  function repaintPlace(){
+    var host = document.getElementById("cr-place");
+    if (!host) return;
+    host.innerHTML = placeHtml();
+    bindPlace();
+    var er = document.getElementById("e-place");
+    if (er) er.textContent = "";
+  }
 
   function form(ctx, step){
     C = ctx; css();
@@ -283,10 +344,11 @@
         + '<input class="cr-in" id="cr-title" value="' + esc(DRAFT.title_hi) + '" placeholder="' + esc(L("जैसे: SSC CGL गणित — पूरा कोर्स", "e.g. SSC CGL Maths — full course")) + '" autocomplete="off"><div class="cr-err" id="e-title"></div></div>'
         + '<div class="cr-f"><label for="cr-titleen">' + esc(L("नाम (English)", "Name (English)")) + '<span class="hint2">' + esc(L("वैकल्पिक", "optional")) + '</span></label>'
         + '<input class="cr-in" id="cr-titleen" value="' + esc(DRAFT.title_en) + '" placeholder="SSC CGL Maths — full course" autocomplete="off"></div>'
-        + '<div class="cr-f"><label for="cr-subject">' + esc(L("विषय", "Subject")) + ' *</label><select class="cr-in" id="cr-subject">' + opt(SUBS, DRAFT.subject) + '</select><div class="cr-err" id="e-subject"></div></div>'
-        + '<div class="cr-f"><label for="cr-cat">' + esc(L("किस तरफ़", "Where it goes")) + '</label><select class="cr-in" id="cr-cat">'
+        + '<div class="cr-f"><label for="cr-cat">' + esc(L("किस तरफ़", "Where it goes")) + ' *</label><select class="cr-in" id="cr-cat">'
         + CATS.map(function(x){ return '<option value="' + x[0] + '"' + (DRAFT.category === x[0] ? " selected" : "") + '>' + esc(E() ? x[2] : x[1]) + '</option>'; }).join("")
         + '</select></div>'
+        + '<div id="cr-place">' + placeHtml() + '</div>'
+        + '<div class="cr-err" id="e-place"></div>'
         + '<div class="cr-f"><label for="cr-pages">' + esc(L("कितने पन्ने", "Pages")) + '<span class="hint2">' + esc(L("वैकल्पिक", "optional")) + '</span></label>'
         + '<input class="cr-in" id="cr-pages" type="number" inputmode="numeric" min="0" max="2000" value="' + esc(DRAFT.pages) + '"></div>'
         + '<div class="cr-f"><label for="cr-price">' + esc(L("दाम (₹)", "Price (₹)")) + '<span class="hint2">' + esc(L("0 = फ्री", "0 = free")) + '</span></label>'
@@ -315,12 +377,28 @@
       + '<div class="card">' + body + nav + '<div class="cr-err" id="e-main"></div></div>',
       [L("टीचर", "Teacher"), "#/creator"]);
 
+    if (DRAFT.step === 1){
+      bindPlace();
+      var catEl = document.getElementById("cr-cat");
+      if (catEl) catEl.addEventListener("change", function(){
+        keep();
+        DRAFT.category = catEl.value;
+        DRAFT.board = ""; DRAFT.klass = ""; DRAFT.subject = ""; DRAFT.uni = ""; DRAFT.course = ""; DRAFT.paper = "";
+        repaintPlace();
+      });
+    }
+
     function keep(){
       var g = function(id){ var el = document.getElementById(id); return el ? el.value : undefined; };
       if (g("cr-title") !== undefined) DRAFT.title_hi = g("cr-title");
       if (g("cr-titleen") !== undefined) DRAFT.title_en = g("cr-titleen");
-      if (g("cr-subject") !== undefined) DRAFT.subject = g("cr-subject");
       if (g("cr-cat") !== undefined) DRAFT.category = g("cr-cat");
+      if (g("cr-board") !== undefined) DRAFT.board = g("cr-board");
+      if (g("cr-class") !== undefined) DRAFT.klass = g("cr-class");
+      if (g("cr-subject") !== undefined) DRAFT.subject = g("cr-subject");
+      if (g("cr-uni") !== undefined) DRAFT.uni = g("cr-uni");
+      if (g("cr-course") !== undefined) DRAFT.course = g("cr-course");
+      if (g("cr-paper") !== undefined){ DRAFT.paper = g("cr-paper"); if (g("cr-paper")) DRAFT.subject = g("cr-paper"); }
       if (g("cr-pages") !== undefined) DRAFT.pages = g("cr-pages");
       if (g("cr-price") !== undefined) DRAFT.price = g("cr-price");
       if (g("cr-desc") !== undefined) DRAFT.desc = g("cr-desc");
@@ -336,7 +414,19 @@
       if (DRAFT.step === 1){
         var okk = true;
         if ((DRAFT.title_hi || "").trim().length < 3){ document.getElementById("e-title").textContent = L("नाम लिखो (कम से कम 3 अक्षर)", "Write a name (at least 3 letters)"); okk = false; }
-        if (!DRAFT.subject){ document.getElementById("e-subject").textContent = L("विषय चुनो", "Pick a subject"); okk = false; }
+        var ep = document.getElementById("e-place");
+        var need = function(cond, msg){ if (!cond){ if (ep) ep.textContent = msg; okk = false; return false; } return true; };
+        if (DRAFT.category === "school"){
+          need(DRAFT.board, L("बोर्ड चुनो (जैसे बिहार बोर्ड)", "Pick a board (e.g. Bihar Board)"))
+            && need(DRAFT.klass, L("क्लास चुनो", "Pick a class"))
+            && need(DRAFT.subject, L("विषय चुनो", "Pick a subject"));
+        } else if (DRAFT.category === "grad"){
+          need(DRAFT.uni, L("university चुनो", "Pick a university"))
+            && need(DRAFT.course, L("कोर्स चुनो", "Pick a course"))
+            && need(DRAFT.paper, L("पेपर चुनो", "Pick a paper"));
+        } else {
+          need(DRAFT.subject, L("विषय चुनो", "Pick a subject"));
+        }
         var pv = String(DRAFT.price || "").trim(), price = Number(pv);
         if (pv === "" || isNaN(price) || price < 0 || price > 2999){ document.getElementById("e-price").textContent = L("दाम 0 से 2999 के बीच", "Price between 0 and 2999"); okk = false; }
         if (!okk) return;
@@ -497,6 +587,11 @@
         title_en: (DRAFT.title_en || "").trim(),
         subject: DRAFT.subject,
         category: DRAFT.category,
+        board: DRAFT.category === "school" ? DRAFT.board : "",
+        class_level: DRAFT.category === "school" ? DRAFT.klass : "",
+        university: DRAFT.category === "grad" ? DRAFT.uni : "",
+        course: DRAFT.category === "grad" ? DRAFT.course : "",
+        paper: DRAFT.category === "grad" ? DRAFT.paper : "",
         pages: Number(DRAFT.pages) || 0,
         price: isFree ? 0 : Number(DRAFT.price),
         is_free: isFree,
