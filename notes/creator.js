@@ -413,7 +413,8 @@
         + '<input class="cr-in" id="cr-price" type="number" inputmode="numeric" min="0" max="2999" value="' + esc(DRAFT.price) + '"' + (DRAFT.is_sample ? ' disabled style="opacity:.5"' : '') + '><div class="cr-err" id="e-price"></div></div>'
         + ((ME && ME.role === "admin")
             ? '<div class="cr-f"><label style="display:flex;align-items:center;gap:10px;font-weight:700"><input type="checkbox" id="cr-sample" style="width:22px;height:22px;flex:0 0 22px"' + (DRAFT.is_sample ? ' checked' : '') + '> ' + esc(L("इसे सैंपल बनाओ (सब देख सकेंगे, फ्री)", "Make this a sample (everyone can see it, free)")) + '</label>'
-              + '<div class="cr-note" style="margin:8px 0 0">' + esc(L("सैंपल हमेशा फ्री रहेगा और मार्केटप्लेस पर \"सैंपल\" लिखा दिखेगा।", "A sample is always free and shows a Sample tag on the marketplace.")) + '</div></div>'
+              + '<div class="cr-note" style="margin:8px 0 0">' + esc(L("सैंपल हमेशा फ्री रहेगा और मार्केटप्लेस पर \"सैंपल\" लिखा दिखेगा।", "A sample is always free and shows a Sample tag on the marketplace.")) + '</div>'
+              + '<div id="cr-smpnote" style="display:' + (DRAFT.is_sample ? 'block' : 'none') + ';margin:8px 0 0;font-weight:800;color:var(--accent)">' + esc(L("सैंपल — फ्री", "Sample — free")) + '</div></div>'
             : '');
       body += '<div class="cr-note" style="margin:14px 0 0">' + esc(L("नोट्स पब्लिश करने से पहले UPI ID / QR डालना होगा।", "You will need a UPI ID / QR before your notes can be published.")) + '</div>';
     } else if (DRAFT.step === 2){
@@ -451,10 +452,16 @@
       if (smpEl) smpEl.addEventListener("change", function(){
         DRAFT.is_sample = !!smpEl.checked;
         var pe = document.getElementById("cr-price");
+        var note = document.getElementById("cr-smpnote");
         if (DRAFT.is_sample){
+          if (pe && !pe.disabled) DRAFT._price = pe.value;
           DRAFT.price = "0";
           if (pe){ pe.value = "0"; pe.disabled = true; pe.style.opacity = ".5"; }
-        } else if (pe){ pe.disabled = false; pe.style.opacity = "1"; }
+          if (note) note.style.display = "block";
+        } else {
+          if (pe){ pe.disabled = false; pe.style.opacity = "1"; pe.value = (DRAFT._price !== undefined ? DRAFT._price : "0"); DRAFT.price = pe.value; }
+          if (note) note.style.display = "none";
+        }
       });
       var catEl = document.getElementById("cr-cat");
       if (catEl) catEl.addEventListener("change", function(){
