@@ -18,6 +18,19 @@
   function ready(){ return !!(URL_ && KEY); }
   function rd(k, d){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }
   function wr(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function errCode(e){
+    var m = ((e && (e.message || e.error_description || e.msg || e.error)) || "") + "";
+    var s = m.toLowerCase();
+    if (!s) return "generic";
+    if (s.indexOf("row-level security") >= 0 || s.indexOf("policy") >= 0 || s.indexOf("permission") >= 0 || s.indexOf("not authorized") >= 0) return "perm";
+    if (s.indexOf("jwt") >= 0 || s.indexOf("token") >= 0 || s.indexOf("expired") >= 0 || s.indexOf("session") >= 0) return "login";
+    if (s.indexOf("duplicate") >= 0 || s.indexOf("already") >= 0) return "exists";
+    if (s.indexOf("too large") >= 0 || s.indexOf("exceeded") >= 0 || s.indexOf("payload") >= 0 || s.indexOf("maximum") >= 0) return "big";
+    if (s.indexOf("failed to fetch") >= 0 || s.indexOf("network") >= 0) return "net";
+    if (s.indexOf("not found") >= 0) return "notfound";
+    return "generic";
+  }
+
   function del(k){ try { localStorage.removeItem(k); } catch(e){} }
 
   function load(){
@@ -168,6 +181,7 @@
     setSession: setSession, recover: recover, updatePassword: updatePassword,
     session: session, user: user, signedIn: signedIn, me: me, profile: profile,
     select: select, insert: insert, update: update, del: del, rpc: rpc,
-    upload: upload, sign: sign, remove: remove, publicUrl: publicUrl
+    upload: upload, sign: sign, remove: remove, publicUrl: publicUrl,
+    errCode: errCode
   };
 })();
