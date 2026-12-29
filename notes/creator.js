@@ -1,31 +1,28 @@
 /* =====================================================================
-   Topper Notes — Teacher section (route #/creator)
-   Login (Supabase auth ka structure) + 3-step upload + saaf dashboard.
-   Supabase key khaali ho to demo mode: ek demo teacher, demo bikri.
-   Koi asli payment / Razorpay code nahi — payout sirf hisaab (dikhawa).
+   Topper Notes — Teacher section (#/creator)
+   Asli account (Supabase): login/signup, 3-step upload, cloud dashboard.
+   PDF + cover Storage me jaate hain, product row products table me.
+   Bina login: sirf login card. Demo/dummy kuch nahi.
    ===================================================================== */
 (function(){
-  var SESS_KEY = "topperNotes.creator.v1";
-  var PROD_KEY = "topperNotes.creatorProducts.v1";
   var CFG = window.MARKET_CONFIG || {};
-  var C = null;
-
-  function en(){ return !!(C && C.lang === "en"); }
-  function L(hi, e){ return en() ? e : hi; }
-  function esc(s){ return C.esc(String(s == null ? "" : s)); }
-  function rd(k, d){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }
-  function wr(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
-  function cloud(){ return !!(CFG.supabaseUrl && CFG.supabaseAnonKey); }
-  function sess(){ return rd(SESS_KEY, null); }
-  function products(){ return rd(PROD_KEY, []); }
-  function money(n){ return "₹" + n; }
-
+  var C = null, DRAFT = null, ME = null, MODE = "in";
   var COMMISSION = 15;
+  var CATS = [["school", "स्कूल", "School"], ["ssc", "SSC", "SSC"], ["jee", "JEE", "JEE"], ["coding", "Coding", "Coding"], ["skills", "Skills", "Skills"]];
+  var SUBS = ["Maths", "Physics", "Chemistry", "Biology", "English", "Hindi", "GK/GS", "Computer", "Accountancy", "Economics", "Business Studies", "Other"];
 
-  /* own: true = Topper Notes (Karan) ka apna notes — uspar koi commission nahi.
-     own: false = doosre teacher ka notes — 15% platform, 85% teacher. */
-  var SALES = [];   /* asli bikri yahan aayegi (Supabase) */
-  function cut(a, own){ return own ? 0 : Math.round(a * COMMISSION / 100); }
+  function SB(){ return window.SB; }
+  function ok(){ return !!(SB() && SB().ready()); }
+  function E(){ return !!(C && C.lang === "en"); }
+  function L(hi, en){ return E() ? en : hi; }
+  function esc(s){ return (C ? C.esc : function(x){ return String(x); })(String(s == null ? "" : s)); }
+  function money(n){ return "₹" + (n || 0); }
+  function cEn(){ return !!(C && C.medium === "en"); }
+
+  function fresh(){
+    return { step: 1, title_hi: "", title_en: "", subject: "", category: "school", pages: "", price: "0", desc: "", yt: "", pdf: null, cover: null };
+  }
+  DRAFT = fresh();
 
   function css(){
     if (document.getElementById("cr-css")) return;
@@ -48,7 +45,6 @@
       ".cr-sale{display:flex;gap:9px;padding:11px 0;border-bottom:1px solid var(--line);align-items:flex-start}",
       ".cr-sale:last-child{border-bottom:0}",
       ".cr-sale .dot{flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-top:7px}",
-      ".cr-sale.paid .dot{background:var(--line)}",
       ".cr-sale .body{flex:1;min-width:0}",
       ".cr-sale .l1{font-size:13px;font-weight:700;line-height:1.35}",
       ".cr-sale .l2{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}",
@@ -60,277 +56,364 @@
       ".cr-f{margin:0 0 14px}",
       ".cr-f label{display:block;font-size:12.5px;font-weight:800;margin:0 0 7px}",
       ".cr-f .hint2{font-size:10.5px;color:var(--muted);font-weight:500;margin-left:4px}",
-      ".cr-in{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:13px;padding:13px;font:inherit;font-size:14.5px;outline:none}",
+      ".cr-in{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:13px;padding:13px;font:inherit;font-size:14.5px;outline:none}",
       ".cr-in:focus{border-color:var(--accent)}",
       ".cr-in.bad{border-color:var(--bad)}",
-      ".cr-err{font-size:11.5px;color:var(--bad);margin:5px 0 0}",
-      ".cr-file{display:block;width:100%;font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:13px;padding:12px;background:var(--card)}",
+      ".cr-err{font-size:11.5px;color:var(--bad);margin:5px 0 0;line-height:1.5}",
+      ".cr-file{display:block;width:100%;box-sizing:border-box;font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:13px;padding:12px;background:var(--card)}",
       ".cr-nav{display:flex;gap:8px;margin-top:4px}",
       ".cr-nav .btn{flex:1}",
       ".cr-ok{text-align:center;padding:26px 10px 6px}",
       ".cr-ok .ic{width:56px;height:56px;border-radius:18px;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:24px}",
       ".cr-ok b{display:block;font-size:16px;margin-bottom:6px}",
       ".cr-ok span{display:block;font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:16px}",
+      ".cr-code{display:inline-block;font-size:20px;font-weight:800;letter-spacing:3px;background:var(--soft);border:1px solid var(--soft-line);color:var(--accent);border-radius:12px;padding:10px 18px;margin:0 0 14px}",
       ".cr-pill{display:inline-block;font-size:9.5px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px;background:var(--soft);color:var(--accent);border:1px solid var(--soft-line);white-space:nowrap}",
-      ".cr-pill.paid{background:var(--bg);color:var(--muted);border-color:var(--line)}",
       ".cr-empty{text-align:center;padding:22px 8px 8px}",
       ".cr-empty .cr-eic{width:52px;height:52px;margin:0 auto 10px;border-radius:16px;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center}",
-      ".cr-empty .cr-eic svg{width:24px;height:24px}",
       ".cr-empty b{display:block;font-size:14.5px;margin-bottom:5px}",
       ".cr-empty span{display:block;font-size:12px;color:var(--muted);line-height:1.6}",
-      ".cr-tag{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.2px;border-radius:999px;padding:2px 7px;background:var(--soft);color:var(--accent);border:1px solid var(--soft-line)}"
+      ".cr-tabs{display:flex;gap:7px;margin:0 0 14px}",
+      ".cr-tab{flex:1;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:11px;padding:10px;font:inherit;font-size:12.5px;font-weight:800;min-height:42px}",
+      ".cr-tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}"
     ].join("");
     document.head.appendChild(st);
   }
 
-  function who(name){
-    return '<div class="cr-who"><div class="cr-av">' + esc((name || "T").trim().slice(0, 1).toUpperCase()) + '</div>'
-      + '<div><div class="n">' + esc(name) + '</div><div class="e">' + esc(L("टीचर", "Teacher")) + '</div></div>'
-      + '<button class="cr-out">' + esc(L("लॉगआउट", "Log out")) + '</button></div>';
+  function shell(ctx, inner, crumb, active){
+    ctx.app.innerHTML = ctx.head()
+      + '<div class="wrap" style="padding-top:16px">'
+      +   '<a class="crumb" href="' + (crumb ? crumb[1] : "#/explore") + '">' + ctx.I.back + ' ' + esc(crumb ? crumb[0] : ctx.t("market")) + '</a>'
+      +   inner
+      + '</div>' + ctx.foot() + ctx.tabs(active || "market");
+  }
+
+  function whoBar(p){
+    var nm = (p && p.naam) || L("टीचर", "Teacher");
+    var em = (SB().user() || {}).email || "";
+    return '<div class="cr-who"><div class="cr-av">' + esc(nm.trim().slice(0, 1).toUpperCase() || "T") + '</div>'
+      + '<div><div class="n">' + esc(nm) + '</div><div class="e">' + esc(em) + '</div></div>'
+      + '<button class="cr-out" data-cr-out="1">' + esc(L("लॉगआउट", "Log out")) + '</button></div>';
   }
 
   /* ---------- login ---------- */
   function login(ctx){
     C = ctx; css();
-    var demo = !cloud();
-    ctx.app.innerHTML = ctx.head()
-      + '<div class="wrap" style="padding-top:16px">'
-      +   '<a class="crumb" href="#/explore">' + ctx.I.back + ' ' + esc(ctx.t("market")) + '</a>'
-      +   '<h1 class="ptitle">' + esc(L("टीचर", "Teacher")) + '</h1>'
-      +   '<p class="cr-lead">' + esc(L("अपने नोट्स बेचो — यहाँ से नोट्स अपलोड करो और बिक्री का हिसाब देखो।", "Sell your notes — upload them here and see your sales.")) + '</p>'
-      +   '<div class="card">'
-      +     (demo
-              ? '<div class="cr-f"><label>' + esc(L("तुम्हारा नाम", "Your name")) + '</label><input class="cr-in" id="cr-name" placeholder="' + esc(L("जैसे: राहुल कुमार", "e.g. Rahul Kumar")) + '" autocomplete="name"></div>'
-                + '<div class="cr-f"><label>' + esc(L("ईमेल", "Email")) + '</label><input class="cr-in" id="cr-email" type="email" placeholder="teacher@email.com" autocomplete="email"></div>'
-                + '<div class="cr-err" id="cr-logerr"></div>'
-                + '<button class="btn btn-accent" id="cr-demo">' + esc(L("लॉगिन करो", "Log in")) + '</button>'
-                + ''
-              : '<div class="cr-f"><label>' + esc(L("ईमेल", "Email")) + '</label><input class="cr-in" id="cr-email" type="email" autocomplete="email" placeholder="teacher@email.com"></div>'
-                + '<div class="cr-f"><label>' + esc(L("पासवर्ड", "Password")) + '</label><input class="cr-in" id="cr-pass" type="password" autocomplete="current-password" placeholder="••••••••"></div>'
-                + '<button class="btn btn-accent" id="cr-login">' + esc(L("लॉगिन", "Log in")) + '</button>')
-      +   '</div>'
-      +   '<div class="hint">' + esc(L("लॉगिन अभी सिर्फ़ इस फ़ोन में सेव होता है। ऑनलाइन अकाउंट (Supabase) जुड़ते ही सब जगह चलेगा।", "Login is saved on this phone only for now. Once the online account (Supabase) is connected it works everywhere.")) + '</div>'
-      + '</div>' + ctx.foot() + ctx.tabs("market");
-    var d = document.getElementById("cr-demo");
-    if (d) d.addEventListener("click", function(){
-      var nm = (document.getElementById("cr-name") || {}).value || "";
-      var em = (document.getElementById("cr-email") || {}).value || "";
-      nm = nm.trim(); em = em.trim();
-      var err = document.getElementById("cr-logerr");
-      if (nm.length < 2){ if (err){ err.textContent = L("अपना नाम लिखो", "Write your name"); } return; }
-      if (em && !/^\S+@\S+\.\S+$/.test(em)){ if (err){ err.textContent = L("ईमेल सही नहीं लग रहा", "That email does not look right"); } return; }
-      wr(SESS_KEY, { name: nm, email: em, demo: false });
-      location.hash = "#/creator"; if (window.__route) window.__route();
+    if (!ok()){
+      shell(ctx, '<h1 class="ptitle">' + esc(L("टीचर", "Teacher")) + '</h1>'
+        + '<div class="cr-note">' + esc(L("ऑनलाइन हिस्सा अभी बंद है।", "The online part is off right now.")) + '</div>');
+      return;
+    }
+    var body = '<div class="cr-tabs">'
+      + '<button class="cr-tab' + (MODE === "in" ? " on" : "") + '" data-cr-mode="in">' + esc(L("मेरा अकाउंट है", "I have an account")) + '</button>'
+      + '<button class="cr-tab' + (MODE === "up" ? " on" : "") + '" data-cr-mode="up">' + esc(L("नया अकाउंट", "New account")) + '</button>'
+      + '</div>'
+      + (MODE === "up"
+          ? '<div class="cr-f"><label for="cr-name">' + esc(L("तुम्हारा नाम", "Your name")) + '</label>'
+            + '<input class="cr-in" id="cr-name" autocomplete="name" placeholder="' + esc(L("जैसे: राहुल कुमार", "e.g. Rahul Kumar")) + '"></div>' : '')
+      + '<div class="cr-f"><label for="cr-email">' + esc(L("ईमेल", "Email")) + '</label>'
+      + '<input class="cr-in" id="cr-email" type="email" inputmode="email" autocomplete="email" placeholder="teacher@email.com"></div>'
+      + '<div class="cr-f"><label for="cr-pass">' + esc(L("पासवर्ड", "Password")) + '</label>'
+      + '<input class="cr-in" id="cr-pass" type="password" autocomplete="' + (MODE === "up" ? "new-password" : "current-password") + '" placeholder="••••••••"></div>'
+      + '<div class="cr-err" id="cr-err"></div>'
+      + '<button class="btn btn-accent" id="cr-go" style="margin-top:10px">'
+      + esc(MODE === "up" ? L("अकाउंट बनाओ", "Create account") : L("लॉगिन करो", "Log in")) + '</button>';
+
+    shell(ctx, '<h1 class="ptitle">' + esc(L("टीचर", "Teacher")) + '</h1>'
+      + '<p class="cr-lead">' + esc(L("अपने नोट्स बेचो — यहाँ से अपलोड करो और बिक्री का हिसाब देखो।", "Sell your notes — upload here and see your sales.")) + '</p>'
+      + '<div class="card">' + body + '</div>'
+      + '<div class="cr-note" style="margin-top:14px">' + esc(L("अकाउंट से तुम्हारे नोट्स और बिक्री किसी भी फ़ोन पर खुलेंगे।", "With an account your notes and sales open on any phone.")) + '</div>');
+
+    var tabs = document.querySelectorAll("[data-cr-mode]");
+    for (var i = 0; i < tabs.length; i++) tabs[i].addEventListener("click", function(e){
+      MODE = e.currentTarget.getAttribute("data-cr-mode"); login(ctx);
     });
+    var go = document.getElementById("cr-go");
+    go.addEventListener("click", function(){
+      var email = ((document.getElementById("cr-email") || {}).value || "").trim();
+      var pass = (document.getElementById("cr-pass") || {}).value || "";
+      var nameEl = document.getElementById("cr-name");
+      var name = nameEl ? (nameEl.value || "").trim() : "";
+      var err = document.getElementById("cr-err");
+      function bad(m){ if (err) err.textContent = m; }
+      if (!/^\S+@\S+\.\S+$/.test(email)) return bad(L("ईमेल सही नहीं लग रहा", "That email does not look right"));
+      if (pass.length < 6) return bad(L("पासवर्ड कम से कम 6 अक्षर", "Password needs at least 6 characters"));
+      if (MODE === "up" && name.length < 2) return bad(L("अपना नाम लिखो", "Write your name"));
+      bad(""); go.disabled = true; go.textContent = L("रुको…", "Wait…");
+      var pr = MODE === "up"
+        ? SB().signUp(email, pass, { naam: name, role: "teacher" })
+        : SB().signIn(email, pass);
+      pr.then(function(){ return ensureTeacher(); })
+        .then(function(){ ME = null; if (window.SHOP) window.SHOP.reset(); route(); })
+        .catch(function(e){
+          go.disabled = false; go.textContent = MODE === "up" ? L("अकाउंट बनाओ", "Create account") : L("लॉगिन करो", "Log in");
+          var m = (e && e.message) || "";
+          if (/already registered|already exists/i.test(m)) m = L("यह ईमेल पहले से है — लॉगिन करो", "This email is already registered — log in");
+          else if (/invalid login|Invalid login credentials/i.test(m)) m = L("ईमेल या पासवर्ड गलत है", "Email or password is wrong");
+          bad(m || L("कुछ गड़बड़ हुई — फिर कोशिश करो", "Something went wrong — try again"));
+        });
+    });
+  }
+
+  function ensureTeacher(){
+    return SB().profile().then(function(p){
+      if (!p) return null;
+      if (p.role === "student"){
+        return SB().rpc("become_teacher", {}).then(function(){ p.role = "teacher"; return p; })
+          .catch(function(){ return p; });
+      }
+      return p;
+    });
+  }
+
+  function me(force){
+    if (ME && !force) return Promise.resolve(ME);
+    return SB().profile().then(function(p){ ME = p; return p; });
   }
 
   /* ---------- dashboard ---------- */
   function dash(ctx){
     C = ctx; css();
-    var s = sess() || { name: "", demo: false };
-    var total = 0, commission = 0, pendingNet = 0, paidNet = 0;
-    SALES.forEach(function(x){
-      var c = cut(x.amt, x.own), net = x.amt - c;
-      total += x.amt; commission += c;
-      if (x.st === "paid") paidNet += net; else pendingNet += net;
+    me(true).then(function(p){
+      if (!p){ login(ctx); return; }
+      var uid = p.id;
+      SB().select("products", "select=*&teacher_id=eq." + encodeURIComponent(uid) + "&order=created_at.desc")
+        .then(function(prods){
+          var ids = (prods || []).map(function(x){ return x.id; });
+          var q = ids.length
+            ? "select=amount,created_at,product_id,payout_id&status=eq.paid&product_id=in.(" + ids.map(encodeURIComponent).join(",") + ")&order=paid_at.desc&limit=100"
+            : null;
+          var pr = q ? SB().select("purchases", q) : Promise.resolve([]);
+          pr.then(function(buys){
+            buys = buys || [];
+            var gross = 0, mine = 0, pend = 0;
+            buys.forEach(function(b){
+              var amt = b.amount || 0;
+              var cut = Math.round(amt * COMMISSION / 100);
+              gross += amt; mine += (amt - cut);
+              if (!b.payout_id) pend += (amt - cut);
+            });
+            var nums = '<div class="cr-3">'
+              + '<div class="cr-num"><div class="v">' + money(gross) + '</div><div class="k">' + esc(L("कुल बिक्री", "Total sales")) + '</div></div>'
+              + '<div class="cr-num"><div class="v">' + money(mine) + '</div><div class="k">' + esc(L("तुम्हारा हिस्सा", "Your share")) + '</div></div>'
+              + '<div class="cr-num big"><div class="v">' + money(pend) + '</div><div class="k">' + esc(L("मिलना बाकी", "Pending payout")) + '</div></div>'
+              + '</div>'
+              + '<div class="cr-hintline">' + esc(L("तुम्हारे नोट्स पर " + (100 - COMMISSION) + "% तुम्हारा, " + COMMISSION + "% ऐप का।", "You keep " + (100 - COMMISSION) + "% of your notes, " + COMMISSION + "% goes to the app.")) + '</div>';
+
+            var sales = buys.length ? buys.slice(0, 12).map(function(b){
+              var prod = (prods || []).filter(function(x){ return x.id === b.product_id; })[0] || {};
+              var t = (ctx.medium === "en") ? (prod.title_en || prod.title_hi) : (prod.title_hi || prod.title_en);
+              return '<div class="cr-sale"><i class="dot"></i><div class="body">'
+                + '<div class="l1">' + esc(t || b.product_id) + '</div>'
+                + '<div class="l2">' + esc(money(b.amount) + " · " + new Date(b.created_at).toLocaleDateString()) + '</div></div>'
+                + '<div class="amt">' + money(b.amount) + '</div></div>';
+            }).join("")
+              : '<div class="cr-empty"><div class="cr-eic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5m0 14h16"/><path d="M8 15l3-4 3 3 4-6"/></svg></div>'
+                + '<b>' + esc(L("अभी कोई बिक्री नहीं", "No sales yet")) + '</b>'
+                + '<span>' + esc(L("नोट्स अपलोड करो — बिक्री होते ही यहाँ हिसाब दिखेगा।", "Upload your notes — sales show up here.")) + '</span></div>';
+
+            var plist = (prods && prods.length) ? prods.map(function(x){
+              var t = (ctx.medium === "en") ? (x.title_en || x.title_hi) : (x.title_hi || x.title_en);
+              return '<div class="cr-sale"><i class="dot"></i><div class="body">'
+                + '<div class="l1">' + esc(t || x.id) + '</div>'
+                + '<div class="l2">' + esc([x.subject, x.status === "live" ? L("लाइव", "live") : L("छिपा", "hidden"), x.unlock_code ? L("code: ", "code: ") + x.unlock_code : ""].filter(Boolean).join(" · ")) + '</div></div>'
+                + '<div class="amt">' + (x.is_free ? esc(L("फ्री", "Free")) : money(x.price)) + '</div></div>';
+            }).join("")
+              : '<p style="margin:0;font-size:12.5px;color:var(--muted)">' + esc(L("अभी कोई नोट्स अपलोड नहीं किया।", "No notes uploaded yet.")) + '</p>';
+
+            var adminLink = (p.role === "admin")
+              ? '<a class="btn btn-soft" href="#/admin" style="margin:0 0 12px">' + esc(L("एडमिन पैनल", "Admin panel")) + '</a>' : '';
+
+            shell(ctx, whoBar(p)
+              + '<p class="cr-lead">' + esc(L("तुम्हारे नोट्स और उनकी बिक्री का हिसाब।", "Your notes and their sales.")) + '</p>'
+              + nums
+              + '<a class="btn btn-accent" href="#/creator/new" style="margin:0 0 12px">+ ' + esc(L("नया नोट्स अपलोड करो", "Upload new notes")) + '</a>'
+              + adminLink
+              + '<div class="card"><h3>' + esc(L("बिक्री", "Sales")) + '</h3>' + sales + '</div>'
+              + '<div class="card"><h3>' + esc(L("मेरे नोट्स", "My notes")) + '</h3>' + plist + '</div>');
+          });
+        }).catch(function(e){
+          shell(ctx, whoBar(p) + '<div class="cr-note">' + esc((e && e.message) || L("लोड नहीं हो पाया", "Could not load")) + '</div>');
+        });
     });
-    var mine = products();
-
-    var nums = '<div class="cr-3">'
-      + '<div class="cr-num"><div class="v">' + money(total) + '</div><div class="k">' + esc(L("कुल बिक्री", "Total sales")) + '</div></div>'
-      + '<div class="cr-num"><div class="v">' + money(commission) + '</div><div class="k">' + esc(L("कमीशन कटा", "Commission")) + '</div></div>'
-      + '<div class="cr-num big"><div class="v">' + money(pendingNet) + '</div><div class="k">' + esc(L("मिलना बाकी", "Pending payout")) + '</div></div>'
-      + '</div>'
-      + '<div class="cr-hintline">' + esc(L("अपने नोट्स पर 100% तुम्हारा · दूसरे teachers के नोट्स पर " + COMMISSION + "% ऐप का। पेमेंट सिस्टम अभी बंद है — यह सिर्फ़ हिसाब है।", "Your own notes: 100% yours · other teachers' notes: " + COMMISSION + "% to the app. Payouts are off for now — this is only the calculation.")) + '</div>';
-
-    rows = SALES.map(function(x){
-      var c = cut(x.amt, x.own), net = x.amt - c;
-      var paidRow = x.st === "paid";
-      var share = x.own ? L("तुम्हारा 100%", "100% yours") : (L("तुम्हारा " + money(net) + " (" + money(c) + " कमीशन)", "your " + money(net) + " (" + money(c) + " commission)"));
-      var line2 = (en()
-        ? (x.d.en + " · sold for " + money(x.amt) + " · " + share + " · ")
-        : (x.d.hi + " · " + money(x.amt) + " में बिका · " + share + " · "))
-        + (paidRow ? L("मिल गया", "paid") : L("बाकी", "pending"));
-      return '<div class="cr-sale' + (paidRow ? " paid" : "") + '">'
-        + '<i class="dot"></i>'
-        + '<div class="body"><div class="l1">' + esc((C && C.medium === "en") ? x.p.en : x.p.hi) + '</div>'
-        + '<div class="l2">' + esc(line2.replace(/ · (pending|paid)$/, "")) + '<span class="cr-pill' + (paidRow ? " paid" : "") + '">' + esc(paidRow ? L("मिल गया", "paid") : L("बाकी", "pending")) + '</span></div></div>'
-        + '<div class="amt">' + money(net) + '</div></div>';
-    }).join("");
-
-    if (!SALES.length){
-      rows = '<div class="cr-empty">'
-        + '<div class="cr-eic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5m0 14h16"/><path d="M8 15l3-4 3 3 4-6"/></svg></div>'
-        + '<b>' + esc(L("अभी कोई बिक्री नहीं", "No sales yet")) + '</b>'
-        + '<span>' + esc(L("नोट्स अपलोड करो — बिक्री होते ही यहाँ हिसाब दिखेगा।", "Upload your notes — sales will show up here.")) + '</span>'
-        + '</div>';
-    }
-    var plist = mine.length
-      ? mine.map(function(p){
-          return '<div class="cr-sale"><i class="dot"></i><div class="body"><div class="l1">' + esc(p.title) + '</div>'
-            + '<div class="l2">' + esc([p.subject, p.exam, p.cls].filter(Boolean).join(" · ")) + '</div></div>'
-            + '<div class="amt">' + (p.price ? money(p.price) : esc(L("फ्री", "Free"))) + '</div></div>';
-        }).join("")
-      : '<p style="margin:0;font-size:12.5px;color:var(--muted)">' + esc(L("अभी कोई नोट्स अपलोड नहीं किया।", "No notes uploaded yet.")) + '</p>';
-
-    ctx.app.innerHTML = ctx.head()
-      + '<div class="wrap" style="padding-top:16px">'
-      +   '<a class="crumb" href="#/explore">' + ctx.I.back + ' ' + esc(ctx.t("market")) + '</a>'
-      +   who(s.name)
-      +   '<p class="cr-lead">' + esc(L("यहाँ तुम्हारे नोट्स और उनकी बिक्री का हिसाब है।", "Your notes and their sales, all in one place.")) + '</p>'
-      +   ''
-      +   nums
-      +   '<a class="btn btn-accent" href="#/creator/new" style="margin:0 0 18px">+ ' + esc(L("नया नोट्स अपलोड करो", "Upload new notes")) + '</a>'
-      +   '<div class="card"><h3>' + esc(L("कौन-कौन बिका", "Sales")) + '</h3>' + rows + '</div>'
-      +   '<div class="card"><h3>' + esc(L("मेरे नोट्स", "My notes")) + '</h3>' + plist + '</div>'
-      + '</div>' + ctx.foot() + ctx.tabs("market");
   }
 
-  /* ---------- 3-step upload ---------- */
-  var SUBJECTS = ["Maths", "Physics", "Chemistry", "English", "Hindi", "GK/GS", "Computer", "Other"];
-  var EXAMS = ["SSC CGL", "SSC GD", "JEE Main", "JEE Advanced", "NEET", "Board 10", "Board 12", "B.Com", "Other"];
-  var CLASSES = ["Class 9", "Class 10", "Class 11", "Class 12", "Graduation", "Other"];
-
-  function opts(arr){
-    return '<option value="">' + esc(L("चुनो", "Select")) + '</option>' + arr.map(function(x){
-      return '<option value="' + esc(x) + '">' + esc(x) + '</option>';
-    }).join("");
-  }
-
-  var DRAFT = { step: 1, title: "", subject: "", exam: "", cls: "", price: "0", pdf: "", yt: "" };
-
+  /* ---------- upload ---------- */
   function stepsBar(n){
     return '<div class="cr-step"><span>' + n + '/3</span>'
       + '<i class="' + (n >= 1 ? "on" : "") + '"></i><i class="' + (n >= 2 ? "on" : "") + '"></i><i class="' + (n >= 3 ? "on" : "") + '"></i></div>';
+  }
+  function opt(list, val){
+    return '<option value="">' + esc(L("चुनो", "Select")) + '</option>' + list.map(function(x){
+      return '<option value="' + esc(x) + '"' + (x === val ? " selected" : "") + '>' + esc(x) + '</option>';
+    }).join("");
   }
 
   function form(ctx, step){
     C = ctx; css();
     DRAFT.step = step || 1;
     var body = "";
-
     if (DRAFT.step === 1){
-      body = '<div class="cr-f"><label for="cr-title">' + esc(L("नोट्स का नाम", "Notes name")) + ' *</label>'
-        + '<input class="cr-in" id="cr-title" value="' + esc(DRAFT.title) + '" placeholder="' + esc(L("जैसे: SSC CGL Maths — पूरा कोर्स", "e.g. SSC CGL Maths — full course")) + '" autocomplete="off">'
-        + '<div class="cr-err" id="e-title"></div></div>'
-        + '<div class="cr-f"><label for="cr-subject">' + esc(L("विषय", "Subject")) + ' *</label><select class="cr-in" id="cr-subject">' + opts(SUBJECTS) + '</select><div class="cr-err" id="e-subject"></div></div>'
-        + '<div class="cr-f"><label for="cr-exam">' + esc(L("परीक्षा", "Exam")) + '</label><select class="cr-in" id="cr-exam">' + opts(EXAMS) + '</select></div>'
-        + '<div class="cr-f"><label for="cr-cls">' + esc(L("क्लास", "Class")) + '</label><select class="cr-in" id="cr-cls">' + opts(CLASSES) + '</select></div>'
-        + '<div class="cr-f"><label for="cr-price">' + esc(L("दाम (₹)", "Price (₹)")) + '<span class="hint2">' + esc(L("0 = फ्री · 0 से 2999", "0 = free · 0 to 2999")) + '</span></label>'
-        + '<input class="cr-in" id="cr-price" type="number" inputmode="numeric" min="0" max="2999" step="1" value="' + esc(DRAFT.price) + '">'
-        + '<div class="cr-err" id="e-price"></div></div>';
+      body = '<div class="cr-f"><label for="cr-title">' + esc(L("नोट्स का नाम (हिंदी)", "Notes name (Hindi)")) + ' *</label>'
+        + '<input class="cr-in" id="cr-title" value="' + esc(DRAFT.title_hi) + '" placeholder="' + esc(L("जैसे: SSC CGL गणित — पूरा कोर्स", "e.g. SSC CGL Maths — full course")) + '" autocomplete="off"><div class="cr-err" id="e-title"></div></div>'
+        + '<div class="cr-f"><label for="cr-titleen">' + esc(L("नाम (English)", "Name (English)")) + '<span class="hint2">' + esc(L("वैकल्पिक", "optional")) + '</span></label>'
+        + '<input class="cr-in" id="cr-titleen" value="' + esc(DRAFT.title_en) + '" placeholder="SSC CGL Maths — full course" autocomplete="off"></div>'
+        + '<div class="cr-f"><label for="cr-subject">' + esc(L("विषय", "Subject")) + ' *</label><select class="cr-in" id="cr-subject">' + opt(SUBS, DRAFT.subject) + '</select><div class="cr-err" id="e-subject"></div></div>'
+        + '<div class="cr-f"><label for="cr-cat">' + esc(L("किस तरफ़", "Where it goes")) + '</label><select class="cr-in" id="cr-cat">'
+        + CATS.map(function(x){ return '<option value="' + x[0] + '"' + (DRAFT.category === x[0] ? " selected" : "") + '>' + esc(E() ? x[2] : x[1]) + '</option>'; }).join("")
+        + '</select></div>'
+        + '<div class="cr-f"><label for="cr-pages">' + esc(L("कितने पन्ने", "Pages")) + '<span class="hint2">' + esc(L("वैकल्पिक", "optional")) + '</span></label>'
+        + '<input class="cr-in" id="cr-pages" type="number" inputmode="numeric" min="0" max="2000" value="' + esc(DRAFT.pages) + '"></div>'
+        + '<div class="cr-f"><label for="cr-price">' + esc(L("दाम (₹)", "Price (₹)")) + '<span class="hint2">' + esc(L("0 = फ्री", "0 = free")) + '</span></label>'
+        + '<input class="cr-in" id="cr-price" type="number" inputmode="numeric" min="0" max="2999" value="' + esc(DRAFT.price) + '"><div class="cr-err" id="e-price"></div></div>';
     } else if (DRAFT.step === 2){
-      body = '<div class="cr-f"><label for="cr-pdf">' + esc(L("PDF का लिंक", "PDF link")) + ' *</label>'
-        + '<input class="cr-in" id="cr-pdf" value="' + esc(DRAFT.pdf) + '" placeholder="https://drive.google.com/…" autocomplete="off" inputmode="url">'
-        + '<div class="cr-err" id="e-pdf"></div></div>'
-        + '<div class="cr-f"><label>' + esc(L("या फाइल चुनो", "Or pick a file")) + '</label>'
-        + '<input class="cr-file" id="cr-file" type="file" accept="application/pdf"></div>';
+      body = '<div class="cr-f"><label for="cr-file">' + esc(L("PDF फाइल", "PDF file")) + ' *</label>'
+        + '<input class="cr-file" id="cr-file" type="file" accept="application/pdf"><div class="cr-err" id="e-file"></div>'
+        + '<div class="cr-note" style="margin:10px 0 0">' + esc(L("PDF सिर्फ़ खरीदने वाले को खुलेगी — 15 मिनट की लिंक से।", "The PDF opens only for buyers — through a 15-minute link.")) + '</div></div>'
+        + '<div class="cr-f"><label for="cr-cover">' + esc(L("कवर तस्वीर", "Cover image")) + '<span class="hint2">' + esc(L("वैकल्पिक", "optional")) + '</span></label>'
+        + '<input class="cr-file" id="cr-cover" type="file" accept="image/png,image/jpeg,image/webp"></div>';
     } else {
-      body = '<div class="cr-f"><label for="cr-yt">' + esc(L("YouTube लिंक", "YouTube link")) + '<span class="hint2">' + esc(L("1, वैकल्पिक", "1, optional")) + '</span></label>'
-        + '<input class="cr-in" id="cr-yt" value="' + esc(DRAFT.yt) + '" placeholder="https://youtu.be/…" autocomplete="off" inputmode="url">'
-        + '<div class="cr-err" id="e-yt"></div></div>'
-        + '<div class="cr-note">' + esc(L("पब्लिश करने पर नोट्स सिर्फ़ इस फोन में सेव होगा।", "Publishing saves the notes on this phone only.")) + '</div>';
+      body = '<div class="cr-f"><label for="cr-desc">' + esc(L("नोट्स के बारे में", "About the notes")) + '<span class="hint2">' + esc(L("वैकल्पिक", "optional")) + '</span></label>'
+        + '<textarea class="cr-in" id="cr-desc" rows="3" placeholder="' + esc(L("किस काम के हैं, किसके लिए हैं…", "What it covers, who it is for…")) + '">' + esc(DRAFT.desc) + '</textarea></div>'
+        + '<div class="cr-f"><label for="cr-yt">' + esc(L("YouTube लिंक", "YouTube link")) + '<span class="hint2">' + esc(L("वैकल्पिक", "optional")) + '</span></label>'
+        + '<input class="cr-in" id="cr-yt" value="' + esc(DRAFT.yt) + '" placeholder="https://youtu.be/…" autocomplete="off" inputmode="url"><div class="cr-err" id="e-yt"></div></div>'
+        + '<div class="cr-note">' + esc(L("पब्लिश करते ही नोट्स मार्केटप्लेस पर सबको दिखेगा।", "Publishing puts it on the marketplace for everyone.")) + '</div>';
     }
-
     var nav = '<div class="cr-nav">'
       + (DRAFT.step > 1 ? '<button class="btn btn-soft" id="cr-back">' + esc(L("पीछे", "Back")) + '</button>' : '')
       + '<button class="btn btn-accent" id="cr-next">' + esc(DRAFT.step === 3 ? L("पब्लिश करो", "Publish") : L("आगे", "Next")) + '</button>'
       + '</div>';
 
-    ctx.app.innerHTML = ctx.head()
-      + '<div class="wrap" style="padding-top:16px">'
-      +   '<a class="crumb" href="#/creator">' + ctx.I.back + ' ' + esc(L("टीचर", "Teacher")) + '</a>'
-      +   '<h1 class="ptitle">' + esc(L("नया नोट्स", "New notes")) + '</h1>'
-      +   '<p class="cr-lead">' + esc(L("तीन छोटे कदम — नाम और दाम, फिर PDF, फिर वीडियो।", "Three short steps — name and price, then PDF, then video.")) + '</p>'
-      +   stepsBar(DRAFT.step)
-      +   '<div class="card">' + body + nav + '</div>'
-      + '</div>' + ctx.foot() + ctx.tabs("market");
+    shell(ctx, '<h1 class="ptitle">' + esc(L("नया नोट्स", "New notes")) + '</h1>'
+      + '<p class="cr-lead">' + esc(L("तीन छोटे कदम — नाम और दाम, फिर PDF, फिर पब्लिश।", "Three short steps — name and price, then PDF, then publish.")) + '</p>'
+      + stepsBar(DRAFT.step)
+      + '<div class="card">' + body + nav + '<div class="cr-err" id="e-main"></div></div>',
+      [L("टीचर", "Teacher"), "#/creator"]);
 
     function keep(){
-      if (document.getElementById("cr-title")) DRAFT.title = document.getElementById("cr-title").value;
-      if (document.getElementById("cr-subject")) DRAFT.subject = document.getElementById("cr-subject").value;
-      if (document.getElementById("cr-exam")) DRAFT.exam = document.getElementById("cr-exam").value;
-      if (document.getElementById("cr-cls")) DRAFT.cls = document.getElementById("cr-cls").value;
-      if (document.getElementById("cr-price")) DRAFT.price = document.getElementById("cr-price").value;
-      if (document.getElementById("cr-pdf")) DRAFT.pdf = document.getElementById("cr-pdf").value;
-      if (document.getElementById("cr-yt")) DRAFT.yt = document.getElementById("cr-yt").value;
+      var g = function(id){ var el = document.getElementById(id); return el ? el.value : undefined; };
+      if (g("cr-title") !== undefined) DRAFT.title_hi = g("cr-title");
+      if (g("cr-titleen") !== undefined) DRAFT.title_en = g("cr-titleen");
+      if (g("cr-subject") !== undefined) DRAFT.subject = g("cr-subject");
+      if (g("cr-cat") !== undefined) DRAFT.category = g("cr-cat");
+      if (g("cr-pages") !== undefined) DRAFT.pages = g("cr-pages");
+      if (g("cr-price") !== undefined) DRAFT.price = g("cr-price");
+      if (g("cr-desc") !== undefined) DRAFT.desc = g("cr-desc");
+      if (g("cr-yt") !== undefined) DRAFT.yt = g("cr-yt");
+      var f = document.getElementById("cr-file"); if (f && f.files && f.files[0]) DRAFT.pdf = f.files[0];
+      var cv = document.getElementById("cr-cover"); if (cv && cv.files && cv.files[0]) DRAFT.cover = cv.files[0];
     }
     var back = document.getElementById("cr-back");
     if (back) back.addEventListener("click", function(){ keep(); form(ctx, DRAFT.step - 1); });
-    /* step ka apna URL — phone ka back button bhi kaam karta hai */
 
     document.getElementById("cr-next").addEventListener("click", function(){
       keep();
       if (DRAFT.step === 1){
-        var ok = true;
-        var t = (DRAFT.title || "").trim();
-        var pe = document.getElementById("e-title");
-        if (t.length < 3){ pe.textContent = L("नाम लिखो (कम से कम 3 अक्षर)", "Write a name (at least 3 letters)"); document.getElementById("cr-title").classList.add("bad"); ok = false; }
-        else pe.textContent = "";
-        var se = document.getElementById("e-subject");
-        if (!DRAFT.subject){ se.textContent = L("विषय चुनो", "Pick a subject"); document.getElementById("cr-subject").classList.add("bad"); ok = false; }
-        else se.textContent = "";
-        var pv = (DRAFT.price || "").trim(), price = Number(pv), pex = document.getElementById("e-price");
-        if (pv === "" || isNaN(price)){ pex.textContent = L("दाम लिखो (0 से 2999)", "Enter a price (0 to 2999)"); ok = false; }
-        else if (price < 0 || price > 2999){ pex.textContent = L("दाम 0 से 2999 के बीच रखो", "Price must be between 0 and 2999"); ok = false; }
-        else if (Math.round(price) !== price){ pex.textContent = L("पूरे रुपये लिखो", "Use whole rupees"); ok = false; }
-        else pex.textContent = "";
-        if (!ok) return;
-        DRAFT.title = t; form(ctx, 2);
-        return;
+        var okk = true;
+        if ((DRAFT.title_hi || "").trim().length < 3){ document.getElementById("e-title").textContent = L("नाम लिखो (कम से कम 3 अक्षर)", "Write a name (at least 3 letters)"); okk = false; }
+        if (!DRAFT.subject){ document.getElementById("e-subject").textContent = L("विषय चुनो", "Pick a subject"); okk = false; }
+        var pv = String(DRAFT.price || "").trim(), price = Number(pv);
+        if (pv === "" || isNaN(price) || price < 0 || price > 2999){ document.getElementById("e-price").textContent = L("दाम 0 से 2999 के बीच", "Price between 0 and 2999"); okk = false; }
+        if (!okk) return;
+        DRAFT.price = price; form(ctx, 2); return;
       }
       if (DRAFT.step === 2){
-        var file = document.getElementById("cr-file").files[0];
-        var pdf = (DRAFT.pdf || "").trim();
-        var e = document.getElementById("e-pdf");
-        if (!pdf && !file){ e.textContent = L("PDF लिंक या फाइल डालो — इसके बिना पब्लिश नहीं होगा", "Add a PDF link or file — publishing needs one"); return; }
-        if (pdf && !/^https?:\/\/\S+$/i.test(pdf)){ e.textContent = L("लिंक https:// से शुरू होना चाहिए", "Link must start with https://"); return; }
-        e.textContent = ""; DRAFT.pdf = pdf; DRAFT.fileName = file ? file.name : ""; form(ctx, 3);
-        return;
+        if (!DRAFT.pdf){ document.getElementById("e-file").textContent = L("PDF फाइल चुनो", "Pick the PDF file"); return; }
+        if (DRAFT.pdf.size > 50 * 1024 * 1024){ document.getElementById("e-file").textContent = L("PDF 50 MB से छोटी होनी चाहिए", "PDF must be under 50 MB"); return; }
+        form(ctx, 3); return;
       }
       var yt = (DRAFT.yt || "").trim();
-      var ey = document.getElementById("e-yt");
       if (yt && !/^(https?:\/\/)?(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)[\w-]{6,}/i.test(yt)){
-        ey.textContent = L("YouTube लिंक सही नहीं लग रहा", "That does not look like a YouTube link"); return;
+        document.getElementById("e-yt").textContent = L("YouTube लिंक सही नहीं लग रहा", "That does not look like a YouTube link"); return;
       }
-      ey.textContent = "";
-      var l = products();
-      l.push({
-        id: "p" + Date.now(), title: DRAFT.title.trim(), subject: DRAFT.subject, exam: DRAFT.exam, cls: DRAFT.cls,
-        price: Number(DRAFT.price), pdf: DRAFT.pdf || DRAFT.fileName || "", yt: yt, date: new Date().toISOString().slice(0, 10)
-      });
-      wr(PROD_KEY, l);
-      DRAFT = { step: 1, title: "", subject: "", exam: "", cls: "", price: "0", pdf: "", yt: "" };
-      ctx.app.innerHTML = ctx.head()
-        + '<div class="wrap" style="padding-top:16px">'
-        +   '<div class="cr-ok"><div class="ic">✓</div>'
-        +     '<b>' + esc(L("नोट्स जुड़ गया", "Notes added")) + '</b>'
-        +     '<span>' + esc(L("यह सिर्फ़ इस फोन में सेव हुआ है। Supabase जुड़ने पर सबको दिखेगा।", "Saved on this phone only. Once Supabase is connected it goes live for everyone.")) + '</span>'
-        +     '<a class="btn btn-accent" href="#/creator">' + esc(L("डैशबोर्ड देखो", "See dashboard")) + '</a>'
-        +     '<div style="height:10px"></div>'
-        +     '<a class="btn btn-soft" href="#/creator/new">' + esc(L("एक और जोड़ो", "Add another")) + '</a>'
-        +   '</div></div>' + ctx.foot() + ctx.tabs("market");
-      window.scrollTo(0, 0);
+      publish(ctx);
     });
   }
 
+  function newId(){
+    return "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+  function newCode(){
+    var abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "";
+    for (var i = 0; i < 6; i++) out += abc.charAt(Math.floor(Math.random() * abc.length));
+    return out;
+  }
+
+  function publish(ctx){
+    var btn = document.getElementById("cr-next");
+    var em = document.getElementById("e-main");
+    btn.disabled = true; btn.textContent = L("भेज रहे हैं…", "Uploading…");
+    me().then(function(p){
+      if (!p) throw new Error(L("पहले लॉगिन करो", "Log in first"));
+      var uid = p.id, id = newId(), code = newCode();
+      var pdfPath = id + "/notes.pdf";
+      var coverPath = "";
+      var upPdf = SB().upload("notes-pdf", pdfPath, DRAFT.pdf);
+      var upCover = DRAFT.cover
+        ? SB().upload("covers", uid + "/" + id + "." + (DRAFT.cover.name.split(".").pop() || "png"), DRAFT.cover)
+          .then(function(){ coverPath = uid + "/" + id + "." + (DRAFT.cover.name.split(".").pop() || "png"); })
+          .catch(function(){ coverPath = ""; })
+        : Promise.resolve();
+      return Promise.all([upPdf, upCover]).then(function(){
+        var isFree = Number(DRAFT.price) === 0;
+        return SB().insert("products", {
+          id: id,
+          teacher_id: uid,
+          teacher_name: p.naam || "",
+          title_hi: DRAFT.title_hi.trim(),
+          title_en: (DRAFT.title_en || "").trim(),
+          subject: DRAFT.subject,
+          category: DRAFT.category,
+          pages: Number(DRAFT.pages) || 0,
+          price: isFree ? 0 : Number(DRAFT.price),
+          is_free: isFree,
+          status: "live",
+          medium: cEn() ? "en" : "hi",
+          pdf_path: pdfPath,
+          cover_path: coverPath,
+          unlock_code: code,
+          desc_hi: (DRAFT.desc || "").trim(),
+          yt: DRAFT.yt || ""
+        });
+      }).then(function(){
+        DRAFT = fresh();
+        if (window.SHOP) window.SHOP.reset();
+        shell(ctx, '<div class="cr-ok"><div class="ic">✓</div>'
+          + '<b>' + esc(L("नोट्स लाइव हो गया", "Your notes are live")) + '</b>'
+          + '<span>' + esc(L("मार्केटप्लेस पर सबको दिख रहा है। खरीदने वाले को यह unlock code दो (या यहीं से भेजो):", "It is on the marketplace now. Give the buyer this unlock code:")) + '</span>'
+          + '<div class="cr-code">' + esc(code) + '</div>'
+          + '<div style="height:6px"></div>'
+          + '<a class="btn btn-accent" href="#/creator">' + esc(L("डैशबोर्ड देखो", "See dashboard")) + '</a>'
+          + '<div style="height:10px"></div>'
+          + '<a class="btn btn-soft" href="#/creator/new">' + esc(L("एक और जोड़ो", "Add another")) + '</a></div>',
+          [L("टीचर", "Teacher"), "#/creator"]);
+        window.scrollTo(0, 0);
+      });
+    }).catch(function(e){
+      btn.disabled = false; btn.textContent = L("पब्लिश करो", "Publish");
+      if (em) em.textContent = (e && e.message) || L("अपलोड नहीं हो पाया — फिर कोशिश करो", "Could not upload — try again");
+    });
+  }
+
+  function route(){ if (window.__route) window.__route(); }
+
   function handle(p, ctx){
     if (p[0] !== "creator") return false;
+    C = ctx;
+    if (!SB() || !SB().signedIn()){ login(ctx); return true; }
     if (p[1] === "new"){
-      if (!sess()){ login(ctx); return true; }
       var st = Number(p[2]);
-      form(ctx, (st >= 1 && st <= 3) ? st : (DRAFT.step || 1));
+      form(ctx, (st >= 1 && st <= 3) ? st : 1);
       return true;
     }
-    if (sess()) dash(ctx); else login(ctx);
+    dash(ctx);
     return true;
   }
 
   document.addEventListener("click", function(e){
-    var b = e.target.closest ? e.target.closest(".cr-out") : null;
+    var b = e.target.closest ? e.target.closest("[data-cr-out]") : null;
     if (!b) return;
-    try { localStorage.removeItem(SESS_KEY); } catch(err){}
-    location.hash = "#/creator"; if (window.__route) window.__route();
+    SB().signOut().then(function(){ ME = null; if (window.SHOP) window.SHOP.reset(); route(); });
   });
 
   window.CREATOR = { handle: handle };
