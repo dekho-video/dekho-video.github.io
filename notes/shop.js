@@ -349,14 +349,9 @@
     } else {
       body = buyWarn()
         + '<div class="card"><div id="sh-paybox"><p style="margin:0;font-size:13px;color:var(--muted)">' + esc(L("UPI देख रहे हैं…", "Checking UPI…")) + '</p></div></div>'
-        + '<div class="card"><h3>' + esc(L("कोड मिल गया?", "Got the code?")) + '</h3>'
-        + '<p style="margin:0 0 11px;font-size:12.5px;color:var(--muted);line-height:1.6">'
-        + esc(L("पैसे भेजने के बाद ऐप से जो unlock code मिलेगा, वो नीचे डालो — PDF तुरंत खुल जाएगी।", "After you pay you get an unlock code — enter it below and the PDF opens right away.")) + '</p>'
-        + '<input class="sh-code" id="sh-code" placeholder="UNLOCK CODE" autocomplete="off" autocapitalize="characters">'
-        + '<div class="sh-err" id="sh-e"></div>'
-        + '<button class="btn btn-accent" id="sh-claim" style="margin-top:12px">' + esc(L("खोलो", "Unlock")) + '</button>'
-        + '<div style="height:8px"></div>'
-        + '<a class="btn btn-soft" href="#/help">' + esc(L("code नहीं मिला? मदद", "No code? Get help")) + '</a>'
+        + '<div class="card"><h3>' + esc(L("पैसा भेज दिया?", "Sent the money?")) + '</h3>'
+        + '<div class="sh-note" style="margin:0 0 12px">' + esc(L("पैसा जाँचा जा रहा है — 10 मिनट में नोट तुम्हारी लाइब्रेरी में खुल जाएगा। कुछ टाइप करने की ज़रूरत नहीं।", "We are checking the payment — your note opens in your library within 10 minutes. Nothing to type.")) + '</div>'
+        + '<a class="btn btn-soft" href="#/help">' + esc(L("मदद चाहिए?", "Need help?")) + '</a>'
         + '</div>';
     }
     page(ctx, whoBar(pr) + sumRow(p) + body, [L("मार्केटप्लेस", "Marketplace"), "#/explore"]);
@@ -411,7 +406,7 @@
           item_type: "note"
         }).then(function(){
           paybox.innerHTML = '<div class="nopa" style="border-color:var(--accent)"><b>' + esc(L("ऑर्डर दर्ज हो गया", "Order placed")) + '</b>'
-            + '<span>' + esc(L("पैसे पहुँचने पर ऐप तुम्हें unlock code देगा — वो नीचे डालना।", "Once the money reaches us you will get an unlock code — enter it below.")) + '</span></div>';
+            + '<span>' + esc(L("पैसा जाँचा जा रहा है — 10 मिनट में नोट तुम्हारी लाइब्रेरी (मेरे नोट्स) में खुल जाएगा। कुछ टाइप करने की ज़रूरत नहीं।", "We are checking the payment — the note opens in My Notes within 10 minutes. Nothing to type.")) + '</span></div>';
         }).catch(function(e){
           sent.disabled = false;
           var e2 = document.getElementById("sh-e2");
@@ -720,6 +715,15 @@
                   st: { t: L("मिल गया", "Received"), c: "var(--good)" }
                 });
               });
+              var pend = ords.filter(function(o){ return String(o.status || "").toLowerCase() !== "paid"; });
+              if (pend.length){
+                slot.insertAdjacentHTML("afterbegin", '<div class="sh-sec"><div class="sh-secT">' + esc(L("पैसा जाँचा जा रहा है", "Payment being checked")) + '</div><div class="card">'
+                  + pend.map(function(o){
+                      return '<div class="sh-li"><div class="m"><div class="l1">' + esc(o.title || "") + '</div>'
+                        + '<div class="l2">' + esc(L("10 मिनट में यह नोट यहीं खुल जाएगा", "This note opens here within 10 minutes")) + '</div></div>'
+                        + '<div style="font-weight:800;font-size:13px">' + money(o.amount || 0) + '</div></div>';
+                    }).join("") + '</div></div>');
+              }
               if (!items.length) return;
               var hist = '<div class="sh-sec"><div class="sh-secT">' + esc(L("इतिहास", "History")) + '</div><div class="card">'
                 + items.map(function(x){
