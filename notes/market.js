@@ -134,7 +134,7 @@
       + (p.teacher ? '<div class="mk-who"><span class="mk-av">' + esc(p.teacher.trim().slice(0, 1).toUpperCase()) + '</span>' + esc(p.teacher) + '</div>' : '')
       + (tags.length ? '<div class="mk-meta">' + tags.join("") + '</div>' : '')
       + '<div class="mk-row">' + price
-      + '<button class="mk-buy" disabled>' + L("खरीदो — जल्द", "Buy — soon") + '</button>'
+      + '<a class="mk-buy" href="#/buy/' + esc(p.id) + '">' + (p.price === 0 ? L("फ्री में लो", "Get free") : L("खरीदो", "Buy")) + '</a>'
       + '</div></div>';
   }
 
@@ -208,7 +208,9 @@
     if (inp){
       inp.addEventListener("input", function(){ S.q = inp.value; renderList(); });
     }
-    if (remoteReady()) fetchRemote();
+    if (window.SHOP && SHOP.ready()){
+      SHOP.load().then(function(){ S.items = SHOP.items(); renderList(); });
+    }
   }
 
   /* ---------- home card ---------- */
@@ -260,12 +262,10 @@
     if (p.pages) tags.push('<span class="mk-tag">' + p.pages + " " + L("पन्ने", "pages") + '</span>');
 
     var cta = free
-      ? (d.pdf
-          ? '<a class="mk-cta" href="' + esc(d.pdf) + '" target="_blank" rel="noopener" data-mk-save="' + esc(p.id) + '">' + esc(L("फ्री सैंपल खोलो", "Open free sample")) + '</a>'
-            + '<div class="mk-ctaNote" id="mk-saveNote">' + esc(L("नमूना · 2 पन्ने · कोई कीमत नहीं", "Sample · 2 pages · no charge")) + '</div>'
-          : '<button class="mk-cta off" disabled>' + esc(L("सैंपल जल्द", "Sample soon")) + '</button>')
-      : '<button class="mk-cta off" disabled>' + esc(L("खरीदो (UPI) — जल्द", "Buy (UPI) — soon")) + '</button>'
-        + '<div class="mk-ctaNote">' + esc(L("पेमेंट अभी बंद है। खुलते ही यहीं UPI QR आएगा।", "Payment is off for now. The UPI QR will appear here once it opens.")) + '</div>';
+      ? '<a class="mk-cta" href="#/buy/' + esc(p.id) + '">' + esc(L("फ्री में लो", "Get it free")) + '</a>'
+        + '<div class="mk-ctaNote">' + esc(L("लॉगिन करके लाइब्रेरी में जुड़ जाएगा।", "Log in once and it lands in your library.")) + '</div>'
+      : '<a class="mk-cta" href="#/buy/' + esc(p.id) + '">' + esc(L("खरीदो — UPI", "Buy — UPI")) + ' ₹' + p.price + '</a>'
+        + '<div class="mk-ctaNote">' + esc(L("पैसे सीधे टीचर के UPI पर। PDF खरीदने के बाद ही खुलेगी।", "You pay the teacher's UPI directly. The PDF opens only after you buy.")) + '</div>';
 
     var priceRow = free
       ? '<div class="mk-price mk-free">' + esc(L("फ्री", "Free")) + '</div>'
@@ -329,7 +329,7 @@
         var sd = detail(sp.id);
         window.LIB.save({
           key: "m-" + sp.id, pid: sp.id, title: sp.t, subject: sp.subject, exam: sp.exam,
-          price: sp.price, pdf: sd.pdf || "jee-physics-sample.html", demo: true, when: null
+          price: sp.price, pdf: sd.pdf || "", demo: false, when: null
         });
         var note = document.getElementById("mk-saveNote");
         if (note) note.textContent = L("लाइब्रेरी में सेव हो गया — मेरे नोट्स → मेरी लाइब्रेरी", "Saved to your library — My Notes → My Library");
