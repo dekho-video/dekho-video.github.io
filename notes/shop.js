@@ -142,12 +142,15 @@
     var p = find(id);
     if (p) return Promise.resolve(p);
     if (!ready()) return Promise.resolve(null);
-    return SB().select("products", "select=*&id=eq." + encodeURIComponent(id)).then(function(rows){
-      if (rows && rows[0]) return mapProduct(rows[0]);
+    function pubOne(){
       return SB().select("products_pub", "select=*&id=eq." + encodeURIComponent(id)).then(function(r2){
         return r2 && r2[0] ? mapProduct(r2[0]) : null;
       }).catch(function(){ return null; });
-    }).catch(function(){ return null; });
+    }
+    return SB().select("products", "select=*&id=eq." + encodeURIComponent(id)).then(function(rows){
+      if (rows && rows[0]) return mapProduct(rows[0]);
+      return pubOne();
+    }).catch(function(){ return pubOne(); });
   }
 
   /* ---------- session ---------- */
