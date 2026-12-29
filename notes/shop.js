@@ -318,7 +318,7 @@
       +   '<div class="ic">✓</div>'
       +   '<b>' + esc(L("यह नोट तुम्हारा है", "This note is yours")) + '</b>'
       +   '<span>' + esc(L("PDF कभी भी मेरे नोट्स → मेरी लाइब्रेरी से खोल सकते हो।", "Open the PDF any time from My Notes → My Library.")) + '</span>'
-      +   '<button class="btn btn-accent" data-sh-open="' + esc(p.id) + '">' + esc(L("PDF खोलो", "Open PDF")) + '</button>'
+      +   '<button class="btn btn-accent" data-sh-open="' + esc(p.id) + '">' + esc(L("पढ़ो", "Read")) + '</button>'
       +   '<div style="height:10px"></div>'
       +   '<a class="btn btn-soft" href="#/library">' + esc(L("मेरी लाइब्रेरी", "My Library")) + '</a>'
       + '</div></div>'
@@ -438,26 +438,103 @@
     });
   }
 
+  var PDFJS_VER = "3.11.174";
+  var PDFJS_BASE = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/" + PDFJS_VER + "/";
+  var pdfjsReady = null;
+  function loadPdfJs(){
+    if (pdfjsReady) return pdfjsReady;
+    pdfjsReady = new Promise(function(res, rej){
+      if (window.pdfjsLib) { res(window.pdfjsLib); return; }
+      var sc = document.createElement("script");
+      sc.src = PDFJS_BASE + "pdf.min.js";
+      sc.onload = function(){
+        if (!window.pdfjsLib) { rej(new Error("no pdfjs")); return; }
+        try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + "pdf.worker.min.js"; } catch(e){}
+        res(window.pdfjsLib);
+      };
+      sc.onerror = function(){ rej(new Error("pdfjs load")); };
+      document.head.appendChild(sc);
+    });
+    return pdfjsReady;
+  }
+
+  function readerCss(){
+    if (document.getElementById("rd-css")) return;
+    var st = document.createElement("style");
+    st.id = "rd-css";
+    st.textContent = [
+      "#tn-reader{position:fixed;inset:0;z-index:9999;background:#0b0b0f;display:flex;flex-direction:column}",
+      ".rd-top{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#12121a;color:#fff;font-size:13px;font-weight:800;position:sticky;top:0;z-index:2}",
+      ".rd-top button{margin-left:auto;background:#242433;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:800}",
+      ".rd-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 8px 40px;display:flex;flex-direction:column;align-items:center;gap:10px}",
+      ".rd-body canvas{max-width:100%;background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.4)}",
+      ".rd-msg{color:#ddd;font-size:13.5px;line-height:1.6;text-align:center;padding:40px 18px;max-width:420px}",
+      ".rd-msg a{color:#a9aaff;font-weight:800}"
+    ].join("");
+    document.head.appendChild(st);
+  }
+
   function openPdf(id){
-    /* nayi window turant kholo (tap ke saath), warna phone par blank tab khulti hai */
-    var w = null;
-    try { w = window.open("", "_blank"); } catch(e){ w = null; }
-    function fail(){
-      if (w) { try { w.close(); } catch(e){} }
-      alert(L("PDF नहीं खुली — फिर कोशिश करो", "Could not open the PDF — try again"));
+    readerCss();
+    var ov = document.createElement("div");
+    ov.id = "tn-reader";
+    ov.innerHTML = '<div class="rd-top"><span id="rd-title">' + esc(L("पढ़ रहे हो", "Reading")) + '</span>'
+      + '<span id="rd-pg"></span><button id="rd-x">' + esc(L("बंद करो", "Close")) + '</button></div>'
+      + '<div class="rd-body" id="rd-body"><div class="rd-msg">' + esc(L("PDF खुल रही है…", "Opening the PDF…")) + '</div></div>';
+    document.body.appendChild(ov);
+    document.body.style.overflow = "hidden";
+    function close(){ try { ov.remove(); } catch(e){} document.body.style.overflow = ""; }
+    ov.querySelector("#rd-x").addEventListener("click", close);
+
+    function fail(msg){
+      var b = ov.querySelector("#rd-body");
+      b.innerHTML = '<div class="rd-msg"><b>' + esc(L("PDF नहीं खुल पाई", "The PDF did not open")) + '</b><br>'
+        + esc(msg || L("फाइल नहीं मिली या नेट नहीं है।", "The file was not found or the network is down.")) + '<br><br>'
+        + '<a href="#/help">' + esc(L("Help से मदद लो", "Get help from Help")) + '</a></div>';
     }
+
     getOne(id).then(function(p){
-      if (!p || !p.raw.pdf_path){
-        if (w) { try { w.close(); } catch(e){} }
-        alert(L("इस नोट की PDF अभी अपलोड नहीं हुई।", "This note has no PDF uploaded yet."));
-        return;
-      }
-      SB().sign("notes-pdf", p.raw.pdf_path, 900).then(function(u){
-        if (!u){ fail(); return; }
-        if (w && !w.closed){ w.location.href = u; }
-        else { location.href = u; }
-      }).catch(fail);
-    }).catch(fail);
+      if (!p || !p.raw.pdf_path){ fail(L("इस नोट की PDF अभी अपलोड नहीं हुई।", "This note has no PDF uploaded yet.")); return; }
+      var t = (p.t && (p.t.hi || p.t.en)) || "";
+      var tl = ov.querySelector("#rd-title"); if (tl && t) tl.textContent = t;
+      Promise.all([loadPdfJs(), SB().sign("notes-pdf", p.raw.pdf_path, 900)]).then(function(r){
+        var pdfjsLib = r[0], url = r[1];
+        if (!url) { fail(); return; }
+        return pdfjsLib.getDocument({ url: url }).promise.then(function(pdf){
+          var body = ov.querySelector("#rd-body");
+          body.innerHTML = "";
+          var total = pdf.numPages;
+          var shown = 0;
+          function next(n){
+            if (n > total) return;
+            pdf.getPage(n).then(function(page){
+              var vw = Math.min(window.innerWidth - 26, 900);
+              var vp1 = page.getViewport({ scale: 1 });
+              var scale = vw / vp1.width;
+              var vp = page.getViewport({ scale: scale * (window.devicePixelRatio > 1 ? Math.min(2, window.devicePixelRatio) : 1) });
+              var cv = document.createElement("canvas");
+              cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+              cv.style.width = Math.floor(vp.width / (window.devicePixelRatio > 1 ? Math.min(2, window.devicePixelRatio) : 1)) + "px";
+              cv.setAttribute("data-page", n);
+              body.appendChild(cv);
+              page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise.then(function(){ next(n + 1); })
+                .catch(function(){ next(n + 1); });
+            }).catch(function(){ next(n + 1); });
+          }
+          next(1);
+          var pg = ov.querySelector("#rd-pg");
+          pg.textContent = L("पन्ना 1 / ", "Page 1 / ") + total;
+          body.addEventListener("scroll", function(){
+            var cvs = body.querySelectorAll("canvas");
+            var cur = 1;
+            for (var i = 0; i < cvs.length; i++){
+              if (cvs[i].getBoundingClientRect().top < 120) cur = i + 1;
+            }
+            if (cur !== shown){ shown = cur; pg.textContent = L("पन्ना " + cur + " / " + total, "Page " + cur + " / " + total); }
+          });
+        });
+      }).catch(function(){ fail(); });
+    }).catch(function(){ fail(); });
   }
 
   /* ---------- my library (cloud) ---------- */
