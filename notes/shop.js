@@ -512,6 +512,8 @@
     }
 
     function paintPage(cv, n){
+      if (cv.getAttribute("data-painting")) return Promise.resolve();
+      cv.setAttribute("data-painting", "1");
       var w = cssW(), s = scale();
       return pdfDoc.getPage(n).then(function(page){
         var vp1 = page.getViewport({ scale: 1 });
@@ -522,9 +524,9 @@
         cv.style.width = Math.floor(w) + "px";
         cv.style.height = Math.floor(w * ASPECT[n]) + "px";
         return page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise
-          .then(function(){ cv.setAttribute("data-painted", "1"); })
-          .catch(function(){});
-      }).catch(function(){});
+          .then(function(){ cv.setAttribute("data-painted", "1"); cv.removeAttribute("data-painting"); })
+          .catch(function(){ cv.removeAttribute("data-painting"); });
+      }).catch(function(){ cv.removeAttribute("data-painting"); });
     }
 
     function release(cv){
@@ -587,7 +589,13 @@
     function relayout(){
       Array.prototype.forEach.call(pageList(), release);
       layout();
-      paintVisible();
+      setTimeout(paintVisible, 60);
+      setTimeout(function(){
+        Array.prototype.forEach.call(pageList(), function(cv){
+          if (!cv.getAttribute("data-painting")) cv.removeAttribute("data-painted");
+        });
+        paintVisible();
+      }, 520);
     }
 
     function redrawSoon(){ clearTimeout(resizeTimer); resizeTimer = setTimeout(relayout, 220); }
