@@ -180,7 +180,9 @@
             ? "select=amount,created_at,product_id,payout_id&status=eq.paid&product_id=in.(" + ids.map(encodeURIComponent).join(",") + ")&order=paid_at.desc&limit=100"
             : null;
           var pr = q ? SB().select("purchases", q) : Promise.resolve([]);
-          pr.then(function(buys){
+          var po = SB().select("payouts", "select=amount,created_at&teacher_id=eq." + encodeURIComponent(uid) + "&order=created_at.desc&limit=10").catch(function(){ return []; });
+          Promise.all([pr, po]).then(function(res){
+            var buys = res[0], outs = res[1] || [];
             buys = buys || [];
             var gross = 0, mine = 0, pend = 0;
             buys.forEach(function(b){
@@ -201,7 +203,8 @@
               var t = (ctx.medium === "en") ? (prod.title_en || prod.title_hi) : (prod.title_hi || prod.title_en);
               return '<div class="cr-sale"><i class="dot"></i><div class="body">'
                 + '<div class="l1">' + esc(t || b.product_id) + '</div>'
-                + '<div class="l2">' + esc(money(b.amount) + " · " + new Date(b.created_at).toLocaleDateString()) + '</div></div>'
+                + '<div class="l2">' + esc(money(b.amount) + " · " + new Date(b.created_at).toLocaleDateString())
+                + '<span class="cr-pill' + (b.payout_id ? " paid" : "") + '">' + esc(b.payout_id ? L("पैसा मिल गया", "paid out") : L("बाकी", "pending")) + '</span></div></div>'
                 + '<div class="amt">' + money(b.amount) + '</div></div>';
             }).join("")
               : '<div class="cr-empty"><div class="cr-eic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5m0 14h16"/><path d="M8 15l3-4 3 3 4-6"/></svg></div>'
@@ -234,6 +237,11 @@
               + '<p class="cr-lead">' + esc(L("तुम्हारे नोट्स और उनकी बिक्री का हिसाब।", "Your notes and their sales.")) + '</p>'
               + nums
               + payCard
+              + (outs.length ? '<div class="card"><h3>' + esc(L("पैसे मिल गए", "Paid to you")) + '</h3>'
+                  + outs.map(function(o){
+                      return '<div class="cr-sale"><i class="dot"></i><div class="body"><div class="l1">' + money(o.amount) + '</div>'
+                        + '<div class="l2">' + esc(new Date(o.created_at).toLocaleDateString()) + '<span class="cr-pill paid">' + esc(L("मिल गया", "received")) + '</span></div></div></div>';
+                    }).join("") + '</div>' : '')
               + '<a class="btn btn-accent" href="#/creator/new" style="margin:0 0 12px">+ ' + esc(L("नया नोट्स अपलोड करो", "Upload new notes")) + '</a>'
               + adminLink
               + '<div class="card"><h3>' + esc(L("बिक्री", "Sales")) + '</h3>' + sales + '</div>'
