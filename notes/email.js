@@ -74,8 +74,8 @@
       state.ok = r.ok;
       state.value = r.value;
       if (errEl){
-        errEl.textContent = r.ok ? "" : (r.error + (r.suggest ? " · " + r.suggest : ""));
-        if (doBlink && !r.ok && r.error){
+        errEl.textContent = (r.ok || r.empty) ? "" : (r.error + (r.suggest ? " · " + r.suggest : ""));
+        if (doBlink && !r.ok && !r.empty && r.error){
           errEl.classList.remove("em-blink");
           void errEl.offsetWidth;
           errEl.classList.add("em-blink");

@@ -90,7 +90,7 @@
   function body(){
     var list = items();
     if (!list.length){
-      return '<div class="lib-empty">'
+      return '<div class="lib-empty" id="lib-empty-local">'
         + '<div class="lib-eic">' + C.I.doc + '</div>'
         + '<b>' + esc(L("अभी कुछ नहीं खरीदा", "Nothing bought yet")) + '</b>'
         + '<span>' + esc(L("जो नोट्स खरीदोगे या फ्री सैंपल सेव करोगे, वो यहीं दिखेंगे।", "Notes you buy or free samples you save will show up here.")) + '</span>'

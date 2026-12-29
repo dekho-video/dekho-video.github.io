@@ -380,18 +380,25 @@
   }
 
   function openPdf(id){
+    /* nayi window turant kholo (tap ke saath), warna phone par blank tab khulti hai */
+    var w = null;
+    try { w = window.open("", "_blank"); } catch(e){ w = null; }
+    function fail(){
+      if (w) { try { w.close(); } catch(e){} }
+      alert(L("PDF नहीं खुली — फिर कोशिश करो", "Could not open the PDF — try again"));
+    }
     getOne(id).then(function(p){
       if (!p || !p.raw.pdf_path){
+        if (w) { try { w.close(); } catch(e){} }
         alert(L("इस नोट की PDF अभी अपलोड नहीं हुई।", "This note has no PDF uploaded yet."));
         return;
       }
       SB().sign("notes-pdf", p.raw.pdf_path, 900).then(function(u){
-        if (u) window.open(u, "_blank");
-        else alert(L("PDF नहीं खुली — फिर कोशिश करो", "Could not open the PDF — try again"));
-      }).catch(function(){
-        alert(L("PDF नहीं खुली — फिर कोशिश करो", "Could not open the PDF — try again"));
-      });
-    });
+        if (!u){ fail(); return; }
+        if (w && !w.closed){ w.location.href = u; }
+        else { location.href = u; }
+      }).catch(fail);
+    }).catch(fail);
   }
 
   /* ---------- my library (cloud) ---------- */
@@ -411,6 +418,8 @@
             slot.innerHTML = '<div class="sh-empty">' + esc(L("अभी कुछ नहीं खरीदा। मार्केटप्लेस से नोट्स लो — वो यहीं दिखेंगे।", "Nothing bought yet. Get notes from the marketplace and they show up here.")) + '</div>';
             return;
           }
+          var le = document.getElementById("lib-empty-local");
+          if (le) le.remove();   /* cloud me kharida hua hai to "kuch nahi kharida" na dikhe */
           slot.innerHTML = rows.map(function(r){
             var p = r.products || {};
             var t = (ctx.medium === "en") ? (p.title_en || p.title_hi) : (p.title_hi || p.title_en);
