@@ -12,7 +12,7 @@
   function standalone(){
     return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
   }
-  function isEn(){ try { return localStorage.getItem("topperNotes.lang") === "en"; } catch(e){ return false; } }
+  function isEn(){ try { return localStorage.getItem("topperNotes.lang") !== "hi"; } catch(e){ return true; } }
 
   function bar(){
     if (seen() || standalone()) return;
@@ -57,6 +57,19 @@
     document.body.appendChild(box);
     box.addEventListener("click", function(e){ if (e.target === box || e.target.id === "apk-g-ok") box.remove(); });
   }
+
+  function relabel(){
+    var el = document.getElementById("apkbar");
+    if (!el) return;
+    var t = el.querySelector(".apk-t");
+    if (t) t.textContent = isEn() ? "Download app" : "ऐप डाउनलोड करो";
+    var x = el.querySelector(".apk-x");
+    if (x) x.setAttribute("aria-label", isEn() ? "Close" : "बंद करो");
+  }
+  document.addEventListener("click", function(e){
+    var lg = e.target.closest ? e.target.closest("[data-lang]") : null;
+    if (lg) setTimeout(relabel, 60);
+  });
 
   window.addEventListener("beforeinstallprompt", function(e){
     e.preventDefault();
