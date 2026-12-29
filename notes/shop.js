@@ -379,15 +379,20 @@
       paybox.innerHTML = '<div class="amount">' + money(p.price) + '</div>'
         + '<div class="amountNote">' + esc(L("QR स्कैन करके पैसे भेजो", "Scan the QR and pay")) + '</div>'
         + qrHtml(p.price, title, pvpa)
-        + '<div class="sh-row"><button class="btn btn-soft" id="sh-copy">' + esc(L("UPI ID कॉपी", "Copy UPI ID")) + '</button>'
-        + '<button class="btn btn-soft" id="sh-open">' + esc(L("UPI ऐप खोलो", "Open UPI app")) + '</button></div>'
-        + '<button class="btn btn-accent" id="sh-sent" style="margin-top:12px">' + esc(L("मैंने पैसे भेज दिए", "I have paid")) + '</button>'
+        + '<button class="btn btn-accent" id="sh-scan" style="width:100%;min-height:50px;margin:0 0 9px;font-size:14.5px">' + esc(L("QR स्कैन करो / UPI ऐप खोलो", "Scan QR / open UPI app")) + '</button>'
+        + '<button class="btn btn-soft" id="sh-copy" style="width:100%;min-height:46px;margin:0 0 9px">' + esc(L("UPI ID कॉपी करो", "Copy UPI ID")) + '</button>'
+        + '<button class="btn btn-soft" id="sh-open" style="width:100%;min-height:46px;margin:0 0 9px">' + esc(L("UPI ऐप खोलो", "Open UPI app")) + '</button>'
+        + '<button class="btn btn-accent" id="sh-sent" style="width:100%;min-height:50px;margin:0 0 10px;font-size:14.5px">' + esc(L("मैंने पैसे भेज दिए", "I have paid")) + '</button>'
+        + '<div class="sh-note" style="margin:0 0 8px">' + esc(L("पैसे भेजने के बाद हम जाँच करके 10 मिनट में नोट खोल देंगे।", "After you pay we check it and open the note within 10 minutes.")) + '</div>'
+        + '<a href="#/help" style="display:block;text-align:center;font-size:12.5px;font-weight:800;color:var(--muted);padding:10px 0">' + esc(L("दिक्कत आ रही है? मदद", "Something wrong? Get help")) + '</a>'
         + '<div class="sh-err" id="sh-e2"></div>';
       var copy = document.getElementById("sh-copy");
       if (copy) copy.addEventListener("click", function(){
         try { navigator.clipboard.writeText(pvpa); } catch(e){}
         copy.textContent = L("कॉपी हो गया: ", "Copied: ") + pvpa;
       });
+      var scan = document.getElementById("sh-scan");
+      if (scan) scan.addEventListener("click", function(){ location.href = upiLink(p.price, title, pvpa); });
       var open = document.getElementById("sh-open");
       if (open) open.addEventListener("click", function(){ location.href = upiLink(p.price, title, pvpa); });
       var sent = document.getElementById("sh-sent");
