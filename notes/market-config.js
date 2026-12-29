@@ -7,7 +7,7 @@
    Jab tak khaali hain, marketplace demo data se chalega (koi blank screen nahi).
    ===================================================================== */
 window.MARKET_CONFIG = {
-  supabaseUrl: "",      /* jaise "https://abcdxyz.supabase.co" */
-  supabaseAnonKey: "",  /* anon public key — RLS se protect hoti hai */
-  demo: true            /* true = demo products dikhao */
+  supabaseUrl: "https://uminthlafpozwskhbhup.supabase.co",      /* jaise "https://abcdxyz.supabase.co" */
+  supabaseAnonKey: "sb_publishable_sDuFoFov1w2yUHYENiy-6w_51SOlVCZ",  /* anon public key — RLS se protect hoti hai */
+  demo: false            /* true = demo products dikhao */
 };
