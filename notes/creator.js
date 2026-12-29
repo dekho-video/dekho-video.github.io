@@ -410,7 +410,9 @@
         + '<div class="cr-f"><label for="cr-pages">' + esc(L("कितने पन्ने", "Pages")) + '<span class="hint2">' + esc(L("वैकल्पिक", "optional")) + '</span></label>'
         + '<input class="cr-in" id="cr-pages" type="number" inputmode="numeric" min="0" max="2000" value="' + esc(DRAFT.pages) + '"></div>'
         + '<div class="cr-f"><label for="cr-price">' + esc(L("दाम (₹)", "Price (₹)")) + '<span class="hint2">' + esc(L("0 = फ्री", "0 = free")) + '</span></label>'
-        + '<input class="cr-in" id="cr-price" type="number" inputmode="numeric" min="0" max="2999" value="' + esc(DRAFT.price) + '"><div class="cr-err" id="e-price"></div></div>';
+        + '<input class="cr-in" id="cr-price" type="number" inputmode="numeric" min="0" max="2999" value="' + esc(DRAFT.price) + '"><div class="cr-err" id="e-price"></div></div>'
+        + '<div class="cr-f"><label style="display:flex;align-items:center;gap:10px;font-weight:700"><input type="checkbox" id="cr-sample" style="width:22px;height:22px;flex:0 0 22px"' + (DRAFT.is_sample ? ' checked' : '') + '> ' + esc(L("इसे सैंपल बनाओ (सब देख सकेंगे, फ्री)", "Make this a sample (everyone can see it, free)")) + '</label>'
+        + '<div class="cr-note" style="margin:8px 0 0">' + esc(L("सैंपल हमेशा फ्री रहेगा और मार्केटप्लेस पर \"सैंपल\" लिखा दिखेगा।", "A sample is always free and shows a Sample tag on the marketplace.")) + '</div></div>';
       body += '<div class="cr-note" style="margin:14px 0 0">' + esc(L("नोट्स पब्लिश करने से पहले UPI ID / QR डालना होगा।", "You will need a UPI ID / QR before your notes can be published.")) + '</div>';
     } else if (DRAFT.step === 2){
       body = '<div class="cr-f"><label for="cr-file">' + esc(L("PDF फाइल", "PDF file")) + ' *</label>'
@@ -466,6 +468,8 @@
       if (g("cr-paper") !== undefined){ DRAFT.paper = (g("cr-paper") || "").trim(); if (DRAFT.paper) DRAFT.subject = DRAFT.paper; }
       if (g("cr-pages") !== undefined) DRAFT.pages = g("cr-pages");
       if (g("cr-price") !== undefined) DRAFT.price = g("cr-price");
+      var smp = document.getElementById("cr-sample");
+      if (smp){ DRAFT.is_sample = !!smp.checked; if (DRAFT.is_sample){ DRAFT.price = "0"; var pe = document.getElementById("cr-price"); if (pe) pe.value = "0"; } }
       if (g("cr-unitname") !== undefined) DRAFT.unit_name = g("cr-unitname");
       if (g("cr-desc") !== undefined) DRAFT.desc = g("cr-desc");
       if (g("cr-yt") !== undefined) DRAFT.yt = g("cr-yt");
@@ -657,7 +661,7 @@
       var uid = p.id, id = newId(), code = newCode();
       var pdfPath = id + "/notes.pdf";
       var coverPath = "";
-      var isFree = Number(DRAFT.price) === 0;
+      var isFree = Number(DRAFT.price) === 0 || !!DRAFT.is_sample;
       /* pehle draft row (storage policy product row dekhti hai), phir file, phir live */
       return SB().insert("products", {
         id: id,
@@ -678,6 +682,7 @@
         pages: Number(DRAFT.pages) || 0,
         price: isFree ? 0 : Number(DRAFT.price),
         is_free: isFree,
+        is_sample: !!DRAFT.is_sample,
         status: "draft",
         medium: cEn() ? "en" : "hi",
         pdf_path: "",
