@@ -351,9 +351,13 @@
     var qr = p.free ? "" : qrHtml(p.price, (p.t.hi || p.t.en));
     var body;
     if (p.isSample){
+      var smpUrl = p.samplePath ? SB().publicUrl("samples", p.samplePath) : "";
       body = '<div class="card"><h3>' + esc(L("फ्री सैंपल", "Free sample")) + '</h3>'
         + '<p style="margin:0 0 13px;font-size:13px;color:var(--muted)">' + esc(L("पूरा सैंपल बिना लॉगिन पढ़ सकते हो।", "Read the whole sample without logging in.")) + '</p>'
-        + '<button class="btn btn-accent" id="sh-smp" style="min-height:50px">' + esc(L("सैंपल पढ़ो", "Read the sample")) + '</button></div>';
+        + (smpUrl
+            ? '<a class="btn btn-accent" id="sh-smp" href="' + esc(smpUrl) + '" target="_blank" rel="noopener" style="min-height:50px">' + esc(L("सैंपल पढ़ो", "Read the sample")) + '</a>'
+            : '<button class="btn btn-accent" id="sh-smp" style="min-height:50px">' + esc(L("सैंपल पढ़ो", "Read the sample")) + '</button>')
+        + '</div>';
     } else if (p.free){
       body = '<div class="card"><h3>' + esc(L("फ्री नोट", "Free note")) + '</h3>'
         + '<p style="margin:0 0 13px;font-size:13px;color:var(--muted)">' + esc(L("लाइब्रेरी में जोड़ लो, फिर कभी भी खोलो।", "Add it to your library and open it any time.")) + '</p>'
@@ -370,10 +374,7 @@
     page(ctx, whoBar(pr) + sumRow(p) + body, [L("मार्केटप्लेस", "Marketplace"), "#/explore"]);
 
     var smpBtn = document.getElementById("sh-smp");
-    if (smpBtn) smpBtn.addEventListener("click", function(){
-      if (p.samplePath){ var w = window.open("", "_blank"); openPdf(p.id, w, p.samplePath); return; }
-      openPdf(p.id);
-    });
+    if (smpBtn && smpBtn.tagName !== "A") smpBtn.addEventListener("click", function(){ openPdf(p.id); });
     var freeBtn = document.getElementById("sh-free");
     if (freeBtn) freeBtn.addEventListener("click", function(){
       freeBtn.disabled = true;
