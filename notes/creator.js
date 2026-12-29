@@ -320,6 +320,8 @@
       if (DRAFT.step === 2){
         if (!DRAFT.pdf){ document.getElementById("e-file").textContent = L("PDF फाइल चुनो", "Pick the PDF file"); return; }
         if (DRAFT.pdf.size > 50 * 1024 * 1024){ document.getElementById("e-file").textContent = L("PDF 50 MB से छोटी होनी चाहिए", "PDF must be under 50 MB"); return; }
+        var note = document.getElementById("e-file");
+        if (note && DRAFT.pdf.size > 10 * 1024 * 1024) note.textContent = L("PDF " + kb(DRAFT.pdf.size) + " है — पब्लिश करते वक्त हल्का करने की कोशिश होगी।", "PDF is " + kb(DRAFT.pdf.size) + " — we will try to make it lighter on publish.");
         form(ctx, 3); return;
       }
       var yt = (DRAFT.yt || "").trim();
@@ -328,6 +330,11 @@
       }
       publish(ctx);
     });
+  }
+
+  function kb(b){
+    b = b || 0;
+    return b >= 1048576 ? (Math.round(b / 1048576 * 10) / 10) + " MB" : Math.round(b / 1024) + " KB";
   }
 
   function newId(){
@@ -339,6 +346,43 @@
     return out;
   }
 
+  /* PDF ko halka karo: pdf-lib se dobara save (structure saaf hota hai).
+     Quality waisi hi rehti hai — images dobara compress nahi hoti. */
+  function shrink(file){
+    var before = file.size;
+    function fallback(){ return Promise.resolve({ blob: file, before: before, after: before, ok: false }); }
+    if (!/pdf$/i.test(file.type || "") && !/\.pdf$/i.test(file.name || "")) return fallback();
+    return new Promise(function(res){
+      var done = false;
+      function fin(v){ if (!done){ done = true; res(v); } }
+      var t = setTimeout(function(){ fin({ blob: file, before: before, after: before, ok: false }); }, 12000);
+      function go(){
+        try {
+          var PDFLib = window.PDFLib;
+          if (!PDFLib) return fin({ blob: file, before: before, after: before, ok: false });
+          file.arrayBuffer().then(function(buf){
+            return PDFLib.PDFDocument.load(buf, { ignoreEncryption: true, updateMetadata: false });
+          }).then(function(doc){
+            return doc.save({ useObjectStreams: true, addDefaultPage: false });
+          }).then(function(bytes){
+            clearTimeout(t);
+            var blob = new Blob([bytes], { type: "application/pdf" });
+            if (blob.size >= before) fin({ blob: file, before: before, after: before, ok: false });
+            else fin({ blob: new File([blob], file.name, { type: "application/pdf" }), before: before, after: blob.size, ok: true });
+          }).catch(function(){ clearTimeout(t); fin({ blob: file, before: before, after: before, ok: false }); });
+        } catch(e){ clearTimeout(t); fin({ blob: file, before: before, after: before, ok: false }); }
+      }
+      if (window.PDFLib) return go();
+      var sc = document.createElement("script");
+      sc.src = "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js";
+      sc.onload = go;
+      sc.onerror = function(){ clearTimeout(t); fin({ blob: file, before: before, after: before, ok: false }); };
+      document.head.appendChild(sc);
+    });
+  }
+
+  var SAVED = null;
+
   function publish(ctx){
     var btn = document.getElementById("cr-next");
     var em = document.getElementById("e-main");
@@ -348,7 +392,10 @@
       var uid = p.id, id = newId(), code = newCode();
       var pdfPath = id + "/notes.pdf";
       var coverPath = "";
-      var upPdf = SB().upload("notes-pdf", pdfPath, DRAFT.pdf);
+      var upPdf = shrink(DRAFT.pdf).then(function(r){
+        SAVED = r;
+        return SB().upload("notes-pdf", pdfPath, r.blob);
+      });
       var upCover = DRAFT.cover
         ? SB().upload("covers", uid + "/" + id + "." + (DRAFT.cover.name.split(".").pop() || "png"), DRAFT.cover)
           .then(function(){ coverPath = uid + "/" + id + "." + (DRAFT.cover.name.split(".").pop() || "png"); })
@@ -382,6 +429,7 @@
           + '<b>' + esc(L("नोट्स लाइव हो गया", "Your notes are live")) + '</b>'
           + '<span>' + esc(L("मार्केटप्लेस पर सबको दिख रहा है। खरीदने वाले को यह unlock code दो (या यहीं से भेजो):", "It is on the marketplace now. Give the buyer this unlock code:")) + '</span>'
           + '<div class="cr-code">' + esc(code) + '</div>'
+          + (SAVED ? '<div class="cr-hintline">' + esc(L("PDF: " + kb(SAVED.before) + " → " + kb(SAVED.after) + (SAVED.ok ? " (छोटा हो गया)" : " (जैसा था वैसा)"), "PDF: " + kb(SAVED.before) + " → " + kb(SAVED.after) + (SAVED.ok ? " (smaller)" : " (unchanged)"))) + '</div>' : '')
           + '<div style="height:6px"></div>'
           + '<a class="btn btn-accent" href="#/creator">' + esc(L("डैशबोर्ड देखो", "See dashboard")) + '</a>'
           + '<div style="height:10px"></div>'
