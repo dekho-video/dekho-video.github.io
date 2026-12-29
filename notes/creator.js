@@ -131,6 +131,9 @@
       MODE = e.currentTarget.getAttribute("data-cr-mode"); login(ctx);
     });
     var go = document.getElementById("cr-go");
+    if (go && window.EMAIL && window.EMAIL.wire){
+      window.EMAIL.wire(document.getElementById("cr-email"), { err: document.getElementById("cr-err"), btn: go });
+    }
     go.addEventListener("click", function(){
       var email = ((document.getElementById("cr-email") || {}).value || "").trim();
       var pass = (document.getElementById("cr-pass") || {}).value || "";

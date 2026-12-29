@@ -104,12 +104,19 @@
       + '</div>' + ctx.foot() + ctx.tabs("mine");
 
     var send = document.getElementById("rs-send") || document.getElementById("rs-again");
+    if (send && window.EMAIL && window.EMAIL.wire && document.getElementById("rs-email")){
+      window.EMAIL.wire(document.getElementById("rs-email"), { err: document.getElementById("rs-err"), btn: send });
+    }
     if (send) send.addEventListener("click", function(){
       if (S.busy || S.wait > 0) return;
       var em = document.getElementById("rs-email");
       var email = em ? (em.value || "").trim() : (S.lastEmail || "");
       var err = document.getElementById("rs-err");
-      if (!/^\S+@\S+\.\S+$/.test(email)){ if (err) err.textContent = L("ईमेल सही नहीं लग रहा", "That email does not look right"); return; }
+      if (window.EMAIL){
+        var em = window.EMAIL.check(email);
+        if (!em.ok){ if (err) err.textContent = em.error + (em.suggest ? " " + em.suggest : ""); return; }
+        email = em.value;
+      } else if (!/^\S+@\S+\.\S+$/.test(email)){ if (err) err.textContent = L("ईमेल सही नहीं लग रहा", "That email does not look right"); return; }
       if (!ready()){ if (err) err.textContent = L("अभी ऑनलाइन हिस्सा बंद है", "The online part is off right now"); return; }
       S.busy = true; send.disabled = true;
       S.lastEmail = email;

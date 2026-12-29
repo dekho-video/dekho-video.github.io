@@ -7,7 +7,6 @@
 (function(){
   var LIB_KEY   = "topperNotes.library.v1";      /* marketplace se save kiye */
   var PURCH_KEY = "topperNotes.purchases.v1";    /* unlock code wale papers */
-  var SAMPLE    = "jee-physics-sample.html";     /* demo file (asli PDF nahi) */
   var C = null;
 
   function en(){ return !!(C && C.lang === "en"); }

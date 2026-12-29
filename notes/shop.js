@@ -180,6 +180,9 @@
     }
     var go = document.getElementById("sh-go");
     if (!go) return;
+    if (window.EMAIL && window.EMAIL.wire){
+      window.EMAIL.wire(document.getElementById("sh-email"), { err: document.getElementById("sh-err"), btn: go });
+    }
     go.addEventListener("click", function(){
       var email = (document.getElementById("sh-email") || {}).value || "";
       var pass = (document.getElementById("sh-pass") || {}).value || "";
@@ -188,7 +191,11 @@
       var err = document.getElementById("sh-err");
       email = email.trim(); pass = pass; name = (name || "").trim();
       function bad(m){ if (err) err.textContent = m; }
-      if (!/^\S+@\S+\.\S+$/.test(email)) return bad(L("ईमेल सही नहीं लग रहा", "That email does not look right"));
+      if (window.EMAIL){
+        var em = window.EMAIL.check(email);
+        if (!em.ok){ return bad(em.error + (em.suggest ? " " + em.suggest : "")); }
+        email = em.value;
+      } else if (!/^\S+@\S+\.\S+$/.test(email)) return bad(L("ईमेल सही नहीं लग रहा", "That email does not look right"));
       if (pass.length < 6) return bad(L("पासवर्ड कम से कम 6 अक्षर", "Password needs at least 6 characters"));
       if (MODE === "up" && name.length < 2) return bad(L("अपना नाम लिखो", "Write your name"));
       if (!ready()) return bad(L("अभी ऑनलाइन हिस्सा बंद है", "The online part is off right now"));
