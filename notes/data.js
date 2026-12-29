@@ -20,9 +20,8 @@ window.TOPPER = {
   boards: ["CBSE", "UP Board"],
 
   news: [
-    { fresh: true,  text: { hi: "BOM के 72 उत्तर तैयार — पहला पेपर अब उपलब्ध है।", en: "BOM: 72 answers ready — the first paper is live." } },
-    { fresh: false, text: { hi: "English medium के नोट्स पर काम शुरू होगा।", en: "English medium notes are next in line." } },
-    { fresh: false, text: { hi: "स्कूल और IGNOU के नोट्स पर काम चल रहा है।", en: "School and IGNOU notes are being written." } }
+    { fresh: false, text: { hi: "स्कूल और ग्रेजुएशन के नोट्स जल्द आएंगे।", en: "School and Graduation notes are coming soon." } },
+    { fresh: false, text: { hi: "नया नोट आते ही यहाँ दिखेगा।", en: "New notes will show up here as soon as they are added." } }
   ],
 
   sections: [
