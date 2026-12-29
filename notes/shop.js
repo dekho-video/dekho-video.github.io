@@ -503,7 +503,9 @@
         if (stats){
           var mb = function(b){
             b = b || 0;
-            if (b < 1048576) return Math.max(1, Math.round(b / 1024)) + " KB";
+            if (b === 0) return "0 KB";
+            if (b < 1024) return b + " B";
+            if (b < 1048576) return Math.round(b / 1024) + " KB";
             return (Math.round(b / 1048576 * 10) / 10) + " MB";
           };
           var dbUsed = stats.db_bytes || 0, fileUsed = (stats.pdf_bytes || 0) + (stats.cover_bytes || 0);
