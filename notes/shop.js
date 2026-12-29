@@ -175,7 +175,7 @@
       + (MODE === "in"
           ? '<a class="sh-forgot" href="#/forgot">' + esc(L("पासवर्ड भूल गए?", "Forgot password?")) + '</a>'
           : '')
-      + '<div class="sh-note" style="margin:14px 0 0">'
+      + '<div class="sh-note" style="margin:14px 0 40px">'
       +   esc(L("अकाउंट सिर्फ़ इसलिए चाहिए ताकि खरीदारी का रिकॉर्ड रहे और खरीदी PDF तुम्हारे नाम पर खुले। बाकी सब कुछ बिना लॉगिन दिखता है।",
               "The account is only so your purchase is recorded and the PDF opens for you. Everything else works without login."))
       + '</div></div>';
