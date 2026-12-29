@@ -116,6 +116,8 @@
       free: !!r.is_free,
       medium: r.medium || "hi",
       cover: r.cover_path ? SB().publicUrl("covers", r.cover_path) : "",
+      isSample: !!(r.is_sample),
+      samplePath: r.sample_path || "",
       raw: r
     };
   }
@@ -141,7 +143,10 @@
     if (p) return Promise.resolve(p);
     if (!ready()) return Promise.resolve(null);
     return SB().select("products", "select=*&id=eq." + encodeURIComponent(id)).then(function(rows){
-      return rows && rows[0] ? mapProduct(rows[0]) : null;
+      if (rows && rows[0]) return mapProduct(rows[0]);
+      return SB().select("products_pub", "select=*&id=eq." + encodeURIComponent(id)).then(function(r2){
+        return r2 && r2[0] ? mapProduct(r2[0]) : null;
+      }).catch(function(){ return null; });
     }).catch(function(){ return null; });
   }
 
@@ -341,7 +346,11 @@
     var vpa = (d.upiVpa || "").trim();
     var qr = p.free ? "" : qrHtml(p.price, (p.t.hi || p.t.en));
     var body;
-    if (p.free){
+    if (p.isSample){
+      body = '<div class="card"><h3>' + esc(L("फ्री सैंपल", "Free sample")) + '</h3>'
+        + '<p style="margin:0 0 13px;font-size:13px;color:var(--muted)">' + esc(L("पूरा सैंपल बिना लॉगिन पढ़ सकते हो।", "Read the whole sample without logging in.")) + '</p>'
+        + '<button class="btn btn-accent" id="sh-smp" style="min-height:50px">' + esc(L("सैंपल पढ़ो", "Read the sample")) + '</button></div>';
+    } else if (p.free){
       body = '<div class="card"><h3>' + esc(L("फ्री नोट", "Free note")) + '</h3>'
         + '<p style="margin:0 0 13px;font-size:13px;color:var(--muted)">' + esc(L("लाइब्रेरी में जोड़ लो, फिर कभी भी खोलो।", "Add it to your library and open it any time.")) + '</p>'
         + '<button class="btn btn-accent" id="sh-free">' + esc(L("लाइब्रेरी में जोड़ो", "Add to library")) + '</button>'
@@ -356,6 +365,8 @@
     }
     page(ctx, whoBar(pr) + sumRow(p) + body, [L("मार्केटप्लेस", "Marketplace"), "#/explore"]);
 
+    var smpBtn = document.getElementById("sh-smp");
+    if (smpBtn) smpBtn.addEventListener("click", function(){ openPdf(p.id); });
     var freeBtn = document.getElementById("sh-free");
     if (freeBtn) freeBtn.addEventListener("click", function(){
       freeBtn.disabled = true;
@@ -632,10 +643,17 @@
     }
 
     getOne(id).then(function(p){
+      var isSmp = !!(p && p.isSample);
+      var sp = (p && (p.samplePath || (p.raw && p.raw.sample_path))) || "";
+      if (isSmp && sp){
+        var purl = SB().publicUrl("samples", sp);
+        return Promise.all([loadPdfJs(), Promise.resolve(purl)]).then(openWith).catch(function(){ fail(); });
+      }
       if (!p || !p.raw.pdf_path){ fail(L("इस नोट की PDF अभी अपलोड नहीं हुई।", "This note has no PDF uploaded yet.")); return; }
       var t = (p.t && (p.t.hi || p.t.en)) || "";
       var tl = ov.querySelector("#rd-title"); if (tl && t) tl.textContent = t;
-      Promise.all([loadPdfJs(), SB().sign("notes-pdf", p.raw.pdf_path, 900)]).then(function(r){
+      Promise.all([loadPdfJs(), SB().sign("notes-pdf", p.raw.pdf_path, 900)]).then(openWith).catch(function(){ fail(); });
+      function openWith(r){
         var pdfjsLib = r[0], url = r[1];
         if (!url) { fail(); return; }
         return pdfjsLib.getDocument({ url: url }).promise.then(function(pdf){
@@ -655,7 +673,7 @@
           });
           setTimeout(function(){ started = true; }, 600);
         });
-      }).catch(function(){ fail(); });
+      }
     }).catch(function(){ fail(); });
   }
 
