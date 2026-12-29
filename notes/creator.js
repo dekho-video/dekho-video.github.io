@@ -344,7 +344,14 @@
       }
       if (DRAFT.step === 2){
         if (!DRAFT.pdf){ document.getElementById("e-file").textContent = L("PDF फाइल चुनो", "Pick the PDF file"); return; }
+        if (!/\.pdf$/i.test(DRAFT.pdf.name || "") || (DRAFT.pdf.type && DRAFT.pdf.type !== "application/pdf")){
+          document.getElementById("e-file").textContent = L("सिर्फ़ PDF फाइल चलेगी (JPG/PNG नहीं)", "Only a PDF file works (not JPG/PNG)"); return;
+        }
+        if (!DRAFT.pdf.size){ document.getElementById("e-file").textContent = L("यह फाइल खाली है (0 byte) — दूसरी चुनो", "This file is empty (0 bytes) — pick another"); return; }
         if (DRAFT.pdf.size > 50 * 1024 * 1024){ document.getElementById("e-file").textContent = L("PDF 50 MB से छोटी होनी चाहिए", "PDF must be under 50 MB"); return; }
+        if (DRAFT.cover && DRAFT.cover.type && !/^image\/(png|jpeg|webp)$/.test(DRAFT.cover.type)){
+          document.getElementById("e-file").textContent = L("कवर के लिए PNG/JPG/WebP तस्वीर चुनो", "Pick a PNG/JPG/WebP image for the cover"); return;
+        }
         var note = document.getElementById("e-file");
         if (note && DRAFT.pdf.size > 10 * 1024 * 1024) note.textContent = L("PDF " + kb(DRAFT.pdf.size) + " है — पब्लिश करते वक्त हल्का करने की कोशिश होगी।", "PDF is " + kb(DRAFT.pdf.size) + " — we will try to make it lighter on publish.");
         form(ctx, 3); return;
