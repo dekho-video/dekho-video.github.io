@@ -1,0 +1,582 @@
+/* =====================================================================
+   Topper Notes — Shop (Supabase wala asli bazaar)
+   Yahan: login, product list cloud se, kharidna (UPI QR + unlock code),
+   meri library, aur admin panel.
+   Bina login: sab dekh sakte ho. Login sirf kharidne ke waqt.
+   ===================================================================== */
+(function(){
+  var CFG = window.MARKET_CONFIG || {};
+  var S = { items: null, loading: false, err: "", ctx: null, prof: null, busy: false };
+  var COMMISSION = 15;
+
+  function SB(){ return window.SB; }
+  function ready(){ return !!(SB() && SB().ready()); }
+  function E(){ return !!(S.ctx && S.ctx.lang === "en"); }
+  function L(hi, en){ return E() ? en : hi; }
+  function esc(s){ return (S.ctx ? S.ctx.esc : function(x){ return String(x); })(String(s == null ? "" : s)); }
+  function money(n){ return "₹" + n; }
+  function D(){ return (S.ctx && S.ctx.D) || window.TOPPER || {}; }
+
+  function css(){
+    if (document.getElementById("sh-css")) return;
+    var st = document.createElement("style");
+    st.id = "sh-css";
+    st.textContent = [
+      ".sh-lead{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 14px}",
+      ".sh-f{margin:0 0 13px}",
+      ".sh-f label{display:block;font-size:12.5px;font-weight:800;margin:0 0 7px}",
+      ".sh-in{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:13px;padding:13px;font:inherit;font-size:14.5px;outline:none}",
+      ".sh-in:focus{border-color:var(--accent)}",
+      ".sh-in.bad{border-color:var(--bad)}",
+      ".sh-err{font-size:11.5px;color:var(--bad);margin:6px 0 0;line-height:1.5}",
+      ".sh-ok{font-size:11.5px;color:var(--accent);margin:6px 0 0;line-height:1.5}",
+      ".sh-note{background:var(--soft);border:1px solid var(--soft-line);color:var(--muted);border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.55;margin:0 0 14px}",
+      ".sh-tabs{display:flex;gap:7px;margin:0 0 14px}",
+      ".sh-tab{flex:1;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:11px;padding:10px;font:inherit;font-size:12.5px;font-weight:800;min-height:42px}",
+      ".sh-tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}",
+      ".sh-sum{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line);margin:0 0 12px}",
+      ".sh-sum .ic{flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center}",
+      ".sh-sum .t{font-size:13.5px;font-weight:700;line-height:1.35}",
+      ".sh-sum .s{font-size:11.5px;color:var(--muted);margin-top:2px}",
+      ".sh-sum .p{margin-left:auto;font-size:15px;font-weight:800;white-space:nowrap}",
+      ".sh-code{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:13px;padding:13px;font:inherit;font-size:16px;font-weight:800;letter-spacing:2px;text-align:center;text-transform:uppercase;outline:none}",
+      ".sh-code:focus{border-color:var(--accent)}",
+      ".sh-row{display:flex;gap:8px;margin:10px 0 0}",
+      ".sh-row .btn{flex:1}",
+      ".sh-big{text-align:center;padding:24px 8px 6px}",
+      ".sh-big .ic{width:56px;height:56px;border-radius:18px;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:24px}",
+      ".sh-big b{display:block;font-size:16px;margin-bottom:6px}",
+      ".sh-big span{display:block;font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:16px}",
+      ".sh-adm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}",
+      ".sh-kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--sh-s)}",
+      ".sh-kpi .v{font-size:18px;font-weight:800;letter-spacing:-.3px}",
+      ".sh-kpi .k{font-size:10.5px;color:var(--muted);font-weight:700;margin-top:4px;line-height:1.3}",
+      ".sh-li{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--line)}",
+      ".sh-li:last-child{border-bottom:0}",
+      ".sh-li .m{flex:1;min-width:0}",
+      ".sh-li .l1{font-size:13px;font-weight:700;line-height:1.35;overflow:hidden;text-overflow:ellipsis}",
+      ".sh-li .l2{font-size:11px;color:var(--muted);margin-top:2px}",
+      ".sh-mini{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:9px;padding:7px 10px;font:inherit;font-size:11px;font-weight:800;white-space:nowrap}",
+      ".sh-mini.on{background:var(--soft);color:var(--accent);border-color:var(--soft-line)}",
+      ".sh-sec{margin:18px 0 0}",
+      ".sh-secT{font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin:0 0 8px}",
+      ".sh-empty{font-size:12.5px;color:var(--muted);line-height:1.6;padding:6px 0 10px}",
+      ".sh-who{display:flex;align-items:center;gap:10px;margin:0 0 14px}",
+      ".sh-av{width:38px;height:38px;border-radius:12px;background:var(--accent);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}",
+      ".sh-who .n{font-size:13.5px;font-weight:800}",
+      ".sh-who .e{font-size:11px;color:var(--muted);margin-top:1px}",
+      ".sh-out{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:11px;padding:8px 11px;font:inherit;font-size:11.5px;font-weight:800}",
+      ".sh-cover{width:100%;border-radius:14px;border:1px solid var(--line);margin:0 0 12px;display:block;max-height:220px;object-fit:cover}",
+      ".sh-pill{display:inline-block;font-size:9.5px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px;background:var(--soft);color:var(--accent);border:1px solid var(--soft-line)}"
+    ].join("");
+    document.head.appendChild(st);
+  }
+
+  /* ---------- data ---------- */
+  function mapProduct(r){
+    return {
+      id: r.id,
+      cat: String(r.category || "all").toLowerCase(),
+      category: r.category || "",
+      subject: r.subject || "",
+      exam: r.subject || "",
+      t: { hi: r.title_hi || r.title_en || "", en: r.title_en || r.title_hi || "" },
+      teacher: r.teacher_name || "",
+      price: r.is_free ? 0 : (r.price || 0),
+      pages: r.pages || 0,
+      free: !!r.is_free,
+      medium: r.medium || "hi",
+      cover: r.cover_path ? SB().publicUrl("covers", r.cover_path) : "",
+      raw: r
+    };
+  }
+
+  function load(force){
+    if (!ready()) return Promise.resolve([]);
+    if (S.items && !force) return Promise.resolve(S.items);
+    if (S.loading) return S.loading;
+    S.loading = SB().select("products", "select=*&status=eq.live&order=created_at.desc&limit=100")
+      .then(function(rows){ S.items = (rows || []).map(mapProduct); S.loading = false; return S.items; })
+      .catch(function(e){ S.loading = false; S.err = e.message || ""; return S.items || []; });
+    return S.loading;
+  }
+
+  function find(id){
+    var list = S.items || [];
+    for (var i = 0; i < list.length; i++) if (String(list[i].id) === String(id)) return list[i];
+    return null;
+  }
+
+  function getOne(id){
+    var p = find(id);
+    if (p) return Promise.resolve(p);
+    if (!ready()) return Promise.resolve(null);
+    return SB().select("products", "select=*&id=eq." + encodeURIComponent(id)).then(function(rows){
+      return rows && rows[0] ? mapProduct(rows[0]) : null;
+    }).catch(function(){ return null; });
+  }
+
+  /* ---------- session ---------- */
+  function prof(force){
+    if (!SB() || !SB().signedIn()) return Promise.resolve(null);
+    if (S.prof && !force) return Promise.resolve(S.prof);
+    return SB().profile().then(function(p){ S.prof = p; return p; }).catch(function(){ return null; });
+  }
+  function reset(){ S.prof = null; }
+
+  /* ---------- login / signup card ---------- */
+  var MODE = "in";
+
+  function authCard(ctx, after){
+    S.ctx = ctx; css();
+    var html = '<div class="card">'
+      + '<div class="sh-tabs">'
+      +   '<button class="sh-tab' + (MODE === "in" ? " on" : "") + '" data-sh-mode="in">' + esc(L("मेरा अकाउंट है", "I have an account")) + '</button>'
+      +   '<button class="sh-tab' + (MODE === "up" ? " on" : "") + '" data-sh-mode="up">' + esc(L("नया अकाउंट", "New account")) + '</button>'
+      + '</div>'
+      + (MODE === "up"
+          ? '<div class="sh-f"><label for="sh-name">' + esc(L("तुम्हारा नाम", "Your name")) + '</label>'
+            + '<input class="sh-in" id="sh-name" autocomplete="name" placeholder="' + esc(L("जैसे: राहुल कुमार", "e.g. Rahul Kumar")) + '"></div>'
+          : '')
+      + '<div class="sh-f"><label for="sh-email">' + esc(L("ईमेल", "Email")) + '</label>'
+      + '<input class="sh-in" id="sh-email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com"></div>'
+      + '<div class="sh-f"><label for="sh-pass">' + esc(L("पासवर्ड", "Password")) + '</label>'
+      + '<input class="sh-in" id="sh-pass" type="password" autocomplete="' + (MODE === "up" ? "new-password" : "current-password") + '" placeholder="••••••••"></div>'
+      + '<div class="sh-err" id="sh-err"></div>'
+      + '<button class="btn btn-accent" id="sh-go" style="margin-top:12px">'
+      +   esc(MODE === "up" ? L("अकाउंट बनाओ", "Create account") : L("लॉगिन करो", "Log in"))
+      + '</button>'
+      + '<div class="sh-note" style="margin:14px 0 0">'
+      +   esc(L("अकाउंट सिर्फ़ इसलिए चाहिए ताकि खरीदारी का रिकॉर्ड रहे और खरीदी PDF तुम्हारे नाम पर खुले। बाकी सब कुछ बिना लॉगिन दिखता है।",
+              "The account is only so your purchase is recorded and the PDF opens for you. Everything else works without login."))
+      + '</div></div>';
+    return html;
+  }
+
+  function bindAuth(ctx, after){
+    var tabs = document.querySelectorAll("[data-sh-mode]");
+    for (var i = 0; i < tabs.length; i++){
+      tabs[i].addEventListener("click", function(e){
+        MODE = e.currentTarget.getAttribute("data-sh-mode");
+        after();
+      });
+    }
+    var go = document.getElementById("sh-go");
+    if (!go) return;
+    go.addEventListener("click", function(){
+      var email = (document.getElementById("sh-email") || {}).value || "";
+      var pass = (document.getElementById("sh-pass") || {}).value || "";
+      var nameEl = document.getElementById("sh-name");
+      var name = nameEl ? nameEl.value : "";
+      var err = document.getElementById("sh-err");
+      email = email.trim(); pass = pass; name = (name || "").trim();
+      function bad(m){ if (err) err.textContent = m; }
+      if (!/^\S+@\S+\.\S+$/.test(email)) return bad(L("ईमेल सही नहीं लग रहा", "That email does not look right"));
+      if (pass.length < 6) return bad(L("पासवर्ड कम से कम 6 अक्षर", "Password needs at least 6 characters"));
+      if (MODE === "up" && name.length < 2) return bad(L("अपना नाम लिखो", "Write your name"));
+      if (!ready()) return bad(L("अभी ऑनलाइन हिस्सा बंद है", "The online part is off right now"));
+      bad(""); go.disabled = true;
+      go.textContent = L("रुको…", "Wait…");
+      var pr = MODE === "up"
+        ? SB().signUp(email, pass, { naam: name })
+        : SB().signIn(email, pass);
+      pr.then(function(){
+        reset();
+        return prof(true);
+      }).then(function(){ after(); })
+        .catch(function(e){
+          go.disabled = false;
+          go.textContent = MODE === "up" ? L("अकाउंट बनाओ", "Create account") : L("लॉगिन करो", "Log in");
+          var m = (e && e.message) || "";
+          if (/already registered|already exists/i.test(m)) m = L("यह ईमेल पहले से है — लॉगिन करो", "This email is already registered — log in");
+          else if (/invalid login|Invalid login credentials/i.test(m)) m = L("ईमेल या पासवर्ड गलत है", "Email or password is wrong");
+          else if (/Password should be/i.test(m)) m = L("पासवर्ड कम से कम 6 अक्षर", "Password needs at least 6 characters");
+          bad(m || L("कुछ गड़बड़ हुई — फिर कोशिश करो", "Something went wrong — try again"));
+        });
+    });
+  }
+
+  function whoBar(p){
+    var nm = (p && p.naam) ? p.naam : L("तुम", "You");
+    var em = (SB().user() || {}).email || "";
+    return '<div class="sh-who"><div class="sh-av">' + esc(nm.trim().slice(0, 1).toUpperCase() || "T") + '</div>'
+      + '<div><div class="n">' + esc(nm) + '</div><div class="e">' + esc(em) + '</div></div>'
+      + '<button class="sh-out" data-sh-out="1">' + esc(L("लॉगआउट", "Log out")) + '</button></div>';
+  }
+
+  /* ---------- UPI QR ---------- */
+  function upiLink(amount, note){
+    var d = D();
+    return "upi://pay?pa=" + encodeURIComponent(d.upiVpa || "")
+      + "&pn=" + encodeURIComponent(d.payee || "Topper Notes")
+      + "&am=" + amount + "&cu=INR&tn=" + encodeURIComponent(note);
+  }
+  function qrHtml(amount, note){
+    var d = D();
+    if (!(d.upiVpa || "").trim()) return "";
+    try {
+      if (window.qrcode && qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs["UTF-8"]) {
+        qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+      }
+      var q = qrcode(0, "M");
+      q.addData(upiLink(amount, note));
+      q.make();
+      return '<div class="qrbox">' + q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }) + '</div>';
+    } catch(e){ return ""; }
+  }
+
+  /* ---------- buy page ---------- */
+  function page(ctx, inner, crumb){
+    ctx.app.innerHTML = ctx.head()
+      + '<div class="wrap" style="padding-bottom:36px">'
+      +   '<a class="crumb" href="' + (crumb ? crumb[1] : "#/explore") + '">' + ctx.I.back + ' ' + esc(crumb ? crumb[0] : ctx.t("market")) + '</a>'
+      +   inner
+      + '</div>' + ctx.foot() + ctx.tabs("market");
+  }
+
+  function sumRow(p){
+    var title = (S.ctx && S.ctx.medium === "en") ? p.t.en : p.t.hi;
+    return '<div class="sh-sum"><div class="ic">' + (S.ctx.I.doc || "") + '</div>'
+      + '<div><div class="t">' + esc(title) + '</div>'
+      + '<div class="s">' + esc([p.subject, p.pages ? p.pages + " " + L("पन्ने", "pages") : ""].filter(Boolean).join(" · ")) + '</div></div>'
+      + '<div class="p">' + (p.free ? esc(L("फ्री", "Free")) : money(p.price)) + '</div></div>';
+  }
+
+  function buyPage(ctx, id){
+    S.ctx = ctx; css();
+    function render(){
+      getOne(id).then(function(p){
+        if (!p){
+          page(ctx, '<h1 class="ptitle">' + esc(L("यह नोट नहीं मिला", "Note not found")) + '</h1>'
+            + '<p class="sh-lead">' + esc(L("मार्केटप्लेस पर वापस जाओ।", "Go back to the marketplace.")) + '</p>');
+          return;
+        }
+        if (!SB() || !SB().ready() || !SB().signedIn()){
+          page(ctx, '<h1 class="ptitle">' + esc(L("लॉगिन करो", "Log in")) + '</h1>'
+            + '<p class="sh-lead">' + esc(L("खरीदने से पहले एक छोटा अकाउंट। इससे तुम्हारी खरीदी PDF तुम्हारे नाम पर रहेगी।", "A small account before you buy. It keeps your PDF tied to you.")) + '</p>'
+            + sumRow(p)
+            + authCard(ctx, function(){ render(); }), ["मार्केटप्लेस", "#/explore"]);
+          bindAuth(ctx, function(){ render(); });
+          return;
+        }
+        prof().then(function(pr){
+          var uid = (SB().user() || {}).id;
+          SB().select("purchases", "select=status,code&product_id=eq." + encodeURIComponent(p.id) + "&user_id=eq." + encodeURIComponent(uid))
+            .then(function(rows){
+              var row = rows && rows[0];
+              if (row && row.status === "paid") return paid(ctx, p);
+              return payUI(ctx, p, pr);
+            }).catch(function(){ payUI(ctx, p, pr); });
+        });
+      });
+    }
+    render();
+  }
+
+  function paid(ctx, p){
+    page(ctx, whoBar(S.prof)
+      + '<div class="card"><div class="sh-big">'
+      +   '<div class="ic">✓</div>'
+      +   '<b>' + esc(L("यह नोट तुम्हारा है", "This note is yours")) + '</b>'
+      +   '<span>' + esc(L("PDF कभी भी मेरे नोट्स → मेरी लाइब्रेरी से खोल सकते हो।", "Open the PDF any time from My Notes → My Library.")) + '</span>'
+      +   '<button class="btn btn-accent" data-sh-open="' + esc(p.id) + '">' + esc(L("PDF खोलो", "Open PDF")) + '</button>'
+      +   '<div style="height:10px"></div>'
+      +   '<a class="btn btn-soft" href="#/library">' + esc(L("मेरी लाइब्रेरी", "My Library")) + '</a>'
+      + '</div></div>'
+      + sumRow(p), ["मार्केटप्लेस", "#/explore"]);
+  }
+
+  function payUI(ctx, p, pr){
+    var d = D();
+    var vpa = (d.upiVpa || "").trim();
+    var qr = p.free ? "" : qrHtml(p.price, (p.t.hi || p.t.en));
+    var body;
+    if (p.free){
+      body = '<div class="card"><h3>' + esc(L("फ्री नोट", "Free note")) + '</h3>'
+        + '<p style="margin:0 0 13px;font-size:13px;color:var(--muted)">' + esc(L("लाइब्रेरी में जोड़ लो, फिर कभी भी खोलो।", "Add it to your library and open it any time.")) + '</p>'
+        + '<button class="btn btn-accent" id="sh-free">' + esc(L("लाइब्रेरी में जोड़ो", "Add to library")) + '</button>'
+        + '<div class="sh-err" id="sh-e"></div></div>';
+    } else {
+      body = '<div class="card">'
+        + (qr
+            ? '<div class="amount">' + money(p.price) + '</div><div class="amountNote">' + esc(L("QR स्कैन करके पैसे भेजो", "Scan the QR and pay")) + '</div>'
+              + '<div id="sh-qr">' + qr + '</div>'
+              + '<div class="sh-row"><button class="btn btn-soft" id="sh-copy">' + esc(L("UPI ID कॉपी", "Copy UPI ID")) + '</button>'
+              + '<button class="btn btn-soft" id="sh-open">' + esc(L("UPI ऐप खोलो", "Open UPI app")) + '</button></div>'
+            : '<div class="nopa"><b>' + esc(L("UPI ID सेट नहीं है", "UPI ID is not set")) + '</b><span>' + esc(L("नीचे दिए बटन से मदद लो।", "Use the help page below.")) + '</span></div>')
+        + '</div>'
+        + '<div class="card"><h3>' + esc(L("पैसे भेजने के बाद", "After you pay")) + '</h3>'
+        + '<p style="margin:0 0 11px;font-size:12.5px;color:var(--muted);line-height:1.6">'
+        + esc(L("जो unlock code तुम्हें मिला है वो नीचे डालो — PDF तुरंत खुल जाएगी।", "Enter the unlock code you were given — the PDF opens right away.")) + '</p>'
+        + '<input class="sh-code" id="sh-code" placeholder="UNLOCK CODE" autocomplete="off" autocapitalize="characters">'
+        + '<div class="sh-err" id="sh-e"></div>'
+        + '<button class="btn btn-accent" id="sh-claim" style="margin-top:12px">' + esc(L("खोलो", "Unlock")) + '</button>'
+        + '<div style="height:8px"></div>'
+        + '<a class="btn btn-soft" href="#/help">' + esc(L("code नहीं मिला? मदद", "No code? Get help")) + '</a>'
+        + '</div>';
+    }
+    page(ctx, whoBar(pr) + sumRow(p) + body, ["मार्केटप्लेस", "#/explore"]);
+
+    var freeBtn = document.getElementById("sh-free");
+    if (freeBtn) freeBtn.addEventListener("click", function(){
+      freeBtn.disabled = true;
+      SB().rpc("claim_free", { p_product: p.id }).then(function(ok){
+        if (ok) paid(ctx, p);
+        else { document.getElementById("sh-e").textContent = L("नहीं हो पाया — फिर कोशिश करो", "Could not do it — try again"); freeBtn.disabled = false; }
+      }).catch(function(e){
+        document.getElementById("sh-e").textContent = e.message || L("गड़बड़ हुई", "Something went wrong");
+        freeBtn.disabled = false;
+      });
+    });
+
+    var copy = document.getElementById("sh-copy");
+    if (copy) copy.addEventListener("click", function(){
+      try { navigator.clipboard.writeText(vpa); } catch(e){}
+      copy.textContent = L("कॉपी हो गया: ", "Copied: ") + vpa;
+    });
+    var open = document.getElementById("sh-open");
+    if (open) open.addEventListener("click", function(){ location.href = upiLink(p.price, (p.t.hi || p.t.en)); });
+
+    var claim = document.getElementById("sh-claim");
+    if (claim) claim.addEventListener("click", function(){
+      var el = document.getElementById("sh-code");
+      var code = ((el && el.value) || "").trim();
+      var e = document.getElementById("sh-e");
+      if (code.length < 3){ if (e) e.textContent = L("code डालो", "Enter the code"); return; }
+      claim.disabled = true;
+      SB().rpc("claim_code", { p_product: p.id, p_code: code }).then(function(ok){
+        claim.disabled = false;
+        if (ok) paid(ctx, p);
+        else if (e) e.textContent = L("code गलत है — फिर देखो", "That code is wrong — check again");
+      }).catch(function(err){
+        claim.disabled = false;
+        if (e) e.textContent = err.message || L("गड़बड़ हुई", "Something went wrong");
+      });
+    });
+  }
+
+  function openPdf(id){
+    getOne(id).then(function(p){
+      if (!p || !p.raw.pdf_path){
+        alert(L("इस नोट की PDF अभी अपलोड नहीं हुई।", "This note has no PDF uploaded yet."));
+        return;
+      }
+      SB().sign("notes-pdf", p.raw.pdf_path, 900).then(function(u){
+        if (u) window.open(u, "_blank");
+        else alert(L("PDF नहीं खुली — फिर कोशिश करो", "Could not open the PDF — try again"));
+      }).catch(function(){
+        alert(L("PDF नहीं खुली — फिर कोशिश करो", "Could not open the PDF — try again"));
+      });
+    });
+  }
+
+  /* ---------- my library (cloud) ---------- */
+  function library(ctx, slot){
+    S.ctx = ctx; css();
+    if (!SB() || !SB().signedIn()){
+      slot.innerHTML = '<div class="sh-empty">' + esc(L("खरीदी हुई चीज़ें देखने के लिए लॉगिन करो।", "Log in to see what you bought.")) + '</div>'
+        + authCard(ctx, function(){ routeAgain(); });
+      bindAuth(ctx, function(){ routeAgain(); });
+      return;
+    }
+    prof().then(function(pr){
+      var uid = (SB().user() || {}).id;
+      SB().select("purchases", "select=*,products(id,title_hi,title_en,subject,price,is_free,pdf_path,pages)&user_id=eq." + encodeURIComponent(uid) + "&status=eq.paid&order=paid_at.desc&limit=50")
+        .then(function(rows){
+          if (!rows || !rows.length){
+            slot.innerHTML = '<div class="sh-empty">' + esc(L("अभी कुछ नहीं खरीदा। मार्केटप्लेस से नोट्स लो — वो यहीं दिखेंगे।", "Nothing bought yet. Get notes from the marketplace and they show up here.")) + '</div>';
+            return;
+          }
+          slot.innerHTML = rows.map(function(r){
+            var p = r.products || {};
+            var t = (ctx.medium === "en") ? (p.title_en || p.title_hi) : (p.title_hi || p.title_en);
+            return '<div class="sh-li"><div class="m"><div class="l1">' + esc(t || "") + '</div>'
+              + '<div class="l2">' + esc([p.subject, p.price ? money(p.price) : L("फ्री", "Free")].filter(Boolean).join(" · ")) + '</div></div>'
+              + '<button class="sh-mini on" data-sh-open="' + esc(p.id) + '">' + esc(L("PDF", "PDF")) + '</button></div>';
+          }).join("");
+        }).catch(function(){
+          slot.innerHTML = '<div class="sh-empty">' + esc(L("लोड नहीं हो पाया — फिर कोशिश करो।", "Could not load — try again.")) + '</div>';
+        });
+    });
+  }
+
+  /* ---------- admin ---------- */
+  function admin(ctx){
+    S.ctx = ctx; css();
+    function wrap(inner){
+      page(ctx, inner, [L("मेरा खाता", "My account"), "#/mine"]);
+    }
+    if (!SB() || !SB().signedIn()){
+      wrap('<h1 class="ptitle">' + esc(L("एडमिन", "Admin")) + '</h1>' + authCard(ctx, function(){ admin(ctx); }));
+      bindAuth(ctx, function(){ admin(ctx); });
+      return;
+    }
+    prof(true).then(function(pr){
+      if (!pr || pr.role !== "admin"){
+        wrap('<h1 class="ptitle">' + esc(L("एडमिन", "Admin")) + '</h1>'
+          + '<div class="sh-note">' + esc(L("यह हिस्सा सिर्फ़ एडमिन के लिए है।", "This part is for the admin only.")) + '</div>');
+        return;
+      }
+      Promise.all([
+        SB().select("purchases", "select=amount,status,created_at,product_id,teacher:products(teacher_id,teacher_name,title_hi,title_en,price),payout_id&status=eq.paid&order=paid_at.desc&limit=200"),
+        SB().select("products", "select=id,title_hi,title_en,price,is_free,status,teacher_name,created_at&order=created_at.desc&limit=100"),
+        SB().select("profiles", "select=id,naam,role,blocked,created_at&order=created_at.desc&limit=100"),
+        SB().select("payouts", "select=*,profiles(naam)&order=created_at.desc&limit=50")
+      ]).then(function(res){
+        var buys = res[0] || [], prods = res[1] || [], users = res[2] || [], outs = res[3] || [];
+        var total = 0, today = 0, t0 = new Date(); t0.setHours(0,0,0,0);
+        buys.forEach(function(b){
+          total += b.amount || 0;
+          if (new Date(b.created_at) >= t0) today += b.amount || 0;
+        });
+        var kpi = '<div class="sh-adm">'
+          + '<div class="sh-kpi"><div class="v">' + money(total) + '</div><div class="k">' + esc(L("कुल बिक्री", "Total sales")) + '</div></div>'
+          + '<div class="sh-kpi"><div class="v">' + money(today) + '</div><div class="k">' + esc(L("आज की बिक्री", "Today")) + '</div></div>'
+          + '<div class="sh-kpi"><div class="v">' + buys.length + '</div><div class="k">' + esc(L("कुल खरीद", "Purchases")) + '</div></div>'
+          + '<div class="sh-kpi"><div class="v">' + prods.length + '</div><div class="k">' + esc(L("नोट्स", "Notes")) + '</div></div>'
+          + '</div>';
+
+        var sales = buys.length ? buys.slice(0, 20).map(function(b){
+          var p = b.teacher || {};
+          var t = (ctx.medium === "en") ? (p.title_en || p.title_hi) : (p.title_hi || p.title_en);
+          return '<div class="sh-li"><div class="m"><div class="l1">' + esc(t || b.product_id) + '</div>'
+            + '<div class="l2">' + esc((p.teacher_name || "") + " · " + new Date(b.created_at).toLocaleDateString()) + '</div></div>'
+            + '<div style="font-weight:800;font-size:13px">' + money(b.amount || 0) + '</div></div>';
+        }).join("") : '<div class="sh-empty">' + esc(L("अभी कोई बिक्री नहीं।", "No sales yet.")) + '</div>';
+
+        var plist = prods.length ? prods.map(function(p){
+          var t = p.title_hi || p.title_en || p.id;
+          var live = p.status === "live";
+          return '<div class="sh-li"><div class="m"><div class="l1">' + esc(t) + '</div>'
+            + '<div class="l2">' + esc([p.teacher_name, p.price ? money(p.price) : L("फ्री", "Free"), p.status].filter(Boolean).join(" · ")) + '</div></div>'
+            + '<button class="sh-mini' + (live ? " on" : "") + '" data-sh-hide="' + esc(p.id) + '" data-sh-status="' + esc(p.status) + '">'
+            + esc(live ? L("छिपाओ", "Hide") : L("दिखाओ", "Show")) + '</button></div>';
+        }).join("") : '<div class="sh-empty">' + esc(L("कोई नोट्स नहीं।", "No notes.")) + '</div>';
+
+        var ulist = users.length ? users.map(function(u){
+          return '<div class="sh-li"><div class="m"><div class="l1">' + esc(u.naam || L("बिना नाम", "No name")) + '</div>'
+            + '<div class="l2">' + esc(u.role + (u.blocked ? " · " + L("ब्लॉक", "blocked") : "")) + '</div></div>'
+            + '<button class="sh-mini' + (u.blocked ? "" : " on") + '" data-sh-block="' + esc(u.id) + '" data-sh-b="' + (u.blocked ? "1" : "0") + '">'
+            + esc(u.blocked ? L("खोलो", "Unblock") : L("रोको", "Block")) + '</button></div>';
+        }).join("") : '<div class="sh-empty">' + esc(L("कोई यूज़र नहीं।", "No users.")) + '</div>';
+
+        var byTeacher = {};
+        buys.forEach(function(b){
+          if (b.payout_id) return;
+          var p = b.teacher || {};
+          var tid = p.teacher_id || "?";
+          if (!byTeacher[tid]) byTeacher[tid] = { name: p.teacher_name || L("अज्ञात", "Unknown"), gross: 0, share: 0, n: 0 };
+          var amt = b.amount || 0;
+          var mine = p.teacher_name && /karan/i.test(p.teacher_name);
+          var cut = mine ? 0 : Math.round(amt * COMMISSION / 100);
+          byTeacher[tid].gross += amt; byTeacher[tid].share += (amt - cut); byTeacher[tid].n++;
+        });
+        var tids = Object.keys(byTeacher);
+        var payout = tids.length ? tids.map(function(tid){
+          var x = byTeacher[tid];
+          return '<div class="sh-li"><div class="m"><div class="l1">' + esc(x.name) + '</div>'
+            + '<div class="l2">' + esc(x.n + " " + L("बिक्री · कुल ", "sales · gross ") + money(x.gross)) + '</div></div>'
+            + '<div style="font-weight:800;font-size:13px;margin-right:6px">' + money(x.share) + '</div>'
+            + '<button class="sh-mini" data-sh-payout="' + esc(tid) + '" data-sh-amt="' + x.share + '" data-sh-nm="' + esc(x.name) + '">'
+            + esc(L("दे दिया", "Paid out")) + '</button></div>';
+        }).join("") : '<div class="sh-empty">' + esc(L("कुछ बाकी नहीं।", "Nothing pending.")) + '</div>';
+
+        var past = outs.length ? outs.map(function(o){
+          var nm = (o.profiles && o.profiles.naam) || "";
+          return '<div class="sh-li"><div class="m"><div class="l1">' + esc(nm || L("टीचर", "Teacher")) + '</div>'
+            + '<div class="l2">' + esc(new Date(o.created_at).toLocaleDateString()) + '</div></div>'
+            + '<div style="font-weight:800;font-size:13px">' + money(o.amount || 0) + '</div></div>';
+        }).join("") : '<div class="sh-empty">' + esc(L("अभी कोई पेआउट नहीं।", "No payouts yet.")) + '</div>';
+
+        wrap('<h1 class="ptitle">' + esc(L("एडमिन", "Admin")) + '</h1>'
+          + '<p class="sh-lead">' + esc(L("पूरा हिसाब — बिक्री, नोट्स, यूज़र और पेआउट।", "The whole picture — sales, notes, users and payouts.")) + '</p>'
+          + kpi
+          + '<div class="sh-sec"><div class="sh-secT">' + esc(L("बिक्री", "Sales")) + '</div><div class="card">' + sales + '</div></div>'
+          + '<div class="sh-sec"><div class="sh-secT">' + esc(L("नोट्स", "Notes")) + '</div><div class="card">' + plist + '</div></div>'
+          + '<div class="sh-sec"><div class="sh-secT">' + esc(L("यूज़र", "Users")) + '</div><div class="card">' + ulist + '</div></div>'
+          + '<div class="sh-sec"><div class="sh-secT">' + esc(L("पेआउट बाकी", "Payouts pending")) + '</div><div class="card">' + payout + '</div></div>'
+          + '<div class="sh-sec"><div class="sh-secT">' + esc(L("पेआउट हो गए", "Payouts done")) + '</div><div class="card">' + past + '</div></div>'
+          + '<div class="sh-err" id="sh-e"></div>');
+      }).catch(function(e){
+        wrap('<h1 class="ptitle">' + esc(L("एडमिन", "Admin")) + '</h1>'
+          + '<div class="sh-note">' + esc((e && e.message) || L("लोड नहीं हो पाया", "Could not load")) + '</div>');
+      });
+    });
+  }
+
+  function routeAgain(){ if (window.__route) window.__route(); }
+
+  /* ---------- clicks ---------- */
+  document.addEventListener("click", function(e){
+    var t = e.target.closest ? e.target : null;
+    if (!t) return;
+    var out = t.closest("[data-sh-out]");
+    if (out){ SB().signOut().then(function(){ reset(); routeAgain(); }); return; }
+    var open = t.closest("[data-sh-open]");
+    if (open){ openPdf(open.getAttribute("data-sh-open")); return; }
+    var hide = t.closest("[data-sh-hide]");
+    if (hide){
+      var id = hide.getAttribute("data-sh-hide");
+      var st = hide.getAttribute("data-sh-status");
+      var next = st === "live" ? "hidden" : "live";
+      hide.disabled = true;
+      SB().update("products", "id=eq." + encodeURIComponent(id), { status: next }).then(function(){
+        S.items = null; routeAgain();
+      }).catch(function(err){
+        hide.disabled = false;
+        var e2 = document.getElementById("sh-e");
+        if (e2) e2.textContent = err.message || "";
+      });
+      return;
+    }
+    var blk = t.closest("[data-sh-block]");
+    if (blk){
+      var uid = blk.getAttribute("data-sh-block");
+      var cur = blk.getAttribute("data-sh-b") === "1";
+      blk.disabled = true;
+      SB().rpc("admin_set_blocked", { p_user: uid, p_blocked: !cur }).then(function(){ routeAgain(); })
+        .catch(function(err){ blk.disabled = false; var e3 = document.getElementById("sh-e"); if (e3) e3.textContent = err.message || ""; });
+      return;
+    }
+    var pay = t.closest("[data-sh-payout]");
+    if (pay){
+      var tid = pay.getAttribute("data-sh-payout");
+      var amt = Number(pay.getAttribute("data-sh-amt") || 0);
+      var nm = pay.getAttribute("data-sh-nm") || "";
+      if (!amt) return;
+      pay.disabled = true;
+      SB().insert("payouts", { teacher_id: tid, amount: amt, note: "manual" }).then(function(row){
+        var pid = row && row.id;
+        if (!pid) return;
+        return SB().select("products", "select=id&teacher_id=eq." + encodeURIComponent(tid)).then(function(ps){
+          var ids = (ps || []).map(function(x){ return x.id; });
+          if (!ids.length) return;
+          return SB().select("purchases", "select=id&payout_id=is.null&status=eq.paid&product_id=in.(" + ids.map(encodeURIComponent).join(",") + ")")
+            .then(function(rows){
+              var bids = (rows || []).map(function(r){ return r.id; });
+              if (!bids.length) return;
+              return SB().update("purchases", "id=in.(" + bids.join(",") + ")", { payout_id: pid });
+            });
+        });
+      }).then(function(){ routeAgain(); })
+        .catch(function(err){ pay.disabled = false; var e4 = document.getElementById("sh-e"); if (e4) e4.textContent = err.message || ""; });
+      return;
+    }
+  });
+
+  /* ---------- router ---------- */
+  function handle(p, ctx){
+    if (p[0] === "buy" && p[1]){ S.ctx = ctx; buyPage(ctx, p[1]); return true; }
+    if (p[0] === "admin"){ S.ctx = ctx; admin(ctx); return true; }
+    return false;
+  }
+
+  window.SHOP = {
+    handle: handle, load: load, find: find, getOne: getOne,
+    library: library, items: function(){ return S.items || []; },
+    authCard: authCard, bindAuth: bindAuth, prof: prof, reset: reset,
+    whoBar: whoBar, css: css, ready: ready, money: money,
+    openPdf: openPdf, routeAgain: routeAgain,
+    isAdmin: function(){ return !!(S.prof && S.prof.role === "admin"); }
+  };
+})();
