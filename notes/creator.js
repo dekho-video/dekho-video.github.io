@@ -141,7 +141,7 @@
       if (MODE === "up" && name.length < 2) return bad(L("अपना नाम लिखो", "Write your name"));
       bad(""); go.disabled = true; go.textContent = L("रुको…", "Wait…");
       var pr = MODE === "up"
-        ? SB().signUp(email, pass, { naam: name, role: "teacher" })
+        ? SB().signUp(email, pass, { naam: name })
         : SB().signIn(email, pass);
       pr.then(function(){ return ensureTeacher(); })
         .then(function(){ ME = null; if (window.SHOP) window.SHOP.reset(); route(); })
@@ -158,10 +158,6 @@
   function ensureTeacher(){
     return SB().profile().then(function(p){
       if (!p) return null;
-      if (p.role === "student"){
-        return SB().rpc("become_teacher", {}).then(function(){ p.role = "teacher"; return p; })
-          .catch(function(){ return p; });
-      }
       return p;
     });
   }
@@ -221,12 +217,23 @@
             }).join("")
               : '<p style="margin:0;font-size:12.5px;color:var(--muted)">' + esc(L("अभी कोई नोट्स अपलोड नहीं किया।", "No notes uploaded yet.")) + '</p>';
 
+            var payCard = hasPayout(p)
+              ? '<div class="card"><h3>' + esc(L("पैसा कैसे मिलेगा", "How you get paid")) + '</h3>'
+                + '<div class="cr-sale"><i class="dot"></i><div class="body"><div class="l1">' + esc(p.upi_id || L("QR लगा हुआ है", "QR saved")) + '</div>'
+                + '<div class="l2">' + esc(L("बिक्री के पैसे यहाँ भेजे जाएंगे", "Your share is sent here")) + '</div></div>'
+                + '<a class="cr-pill" href="#/creator/payout">' + esc(L("बदलो", "Change")) + '</a></div></div>'
+              : '<div class="card" style="border-color:var(--accent)"><h3>' + esc(L("पैसा कैसे मिलेगा?", "How you get paid?")) + '</h3>'
+                + '<p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.6">'
+                + esc(L("UPI ID या QR डालो — इसके बिना नोट्स पब्लिश नहीं होगा और पैसा नहीं भेजा जा सकेगा।", "Add a UPI ID or QR — without it you cannot publish or get paid.")) + '</p>'
+                + '<a class="btn btn-accent" href="#/creator/payout">' + esc(L("UPI / QR डालो", "Add UPI / QR")) + '</a></div>';
+
             var adminLink = (p.role === "admin")
               ? '<a class="btn btn-soft" href="#/admin" style="margin:0 0 12px">' + esc(L("एडमिन पैनल", "Admin panel")) + '</a>' : '';
 
             shell(ctx, whoBar(p)
               + '<p class="cr-lead">' + esc(L("तुम्हारे नोट्स और उनकी बिक्री का हिसाब।", "Your notes and their sales.")) + '</p>'
               + nums
+              + payCard
               + '<a class="btn btn-accent" href="#/creator/new" style="margin:0 0 12px">+ ' + esc(L("नया नोट्स अपलोड करो", "Upload new notes")) + '</a>'
               + adminLink
               + '<div class="card"><h3>' + esc(L("बिक्री", "Sales")) + '</h3>' + sales + '</div>'
@@ -346,6 +353,62 @@
     return out;
   }
 
+  /* ---------- paisa kaise milega (UPI / QR) ---------- */
+  function hasPayout(p){ return !!(p && ((p.upi_id || "").trim() || (p.payout_qr || "").trim())); }
+
+  function payoutPage(ctx){
+    C = ctx; css();
+    me(true).then(function(p){
+      if (!p){ login(ctx); return; }
+      var upi = p.upi_id || "", qr = p.payout_qr || "";
+      shell(ctx, '<h1 class="ptitle">' + esc(L("पैसा कैसे मिलेगा", "How you get paid")) + '</h1>'
+        + '<p class="cr-lead">' + esc(L("खरीदार UPI से पैसे भेजता है। तुम्हारा हिस्सा यहाँ भेजा जाएगा — UPI ID या QR, एक देना ज़रूरी है।", "Buyers pay by UPI. Your share is sent here — give a UPI ID or a QR, one is required.")) + '</p>'
+        + '<div class="card">'
+        +   '<div class="cr-f"><label for="cr-upi">' + esc(L("UPI ID", "UPI ID")) + '<span class="hint2">' + esc(L("जैसे: naam@okaxis", "e.g. name@okaxis")) + '</span></label>'
+        +   '<input class="cr-in" id="cr-upi" value="' + esc(upi) + '" placeholder="naam@bank" autocomplete="off" inputmode="email">'
+        +   '<div class="cr-err" id="e-upi"></div></div>'
+        +   '<div class="cr-f"><label>' + esc(L("या अपने QR का स्क्रीनशॉट", "Or a screenshot of your QR")) + '</label>'
+        +   '<input class="cr-file" id="cr-qr" type="file" accept="image/png,image/jpeg,image/webp">'
+        +   (qr ? '<div class="cr-hintline" style="text-align:left;margin:8px 0 0">' + esc(L("QR लगा हुआ है", "A QR is saved")) + '</div>' : '')
+        +   '</div>'
+        +   '<div class="cr-err" id="e-pay"></div>'
+        +   '<button class="btn btn-accent" id="cr-savepay" style="margin-top:6px">' + esc(L("सेव करो", "Save")) + '</button>'
+        + '</div>',
+        [L("टीचर", "Seller"), "#/creator"]);
+      document.getElementById("cr-savepay").addEventListener("click", function(){
+        var btn = this;
+        var u = ((document.getElementById("cr-upi") || {}).value || "").trim();
+        var f = (document.getElementById("cr-qr") || {}).files || [];
+        var file = f[0];
+        var e1 = document.getElementById("e-upi"), e2 = document.getElementById("e-pay");
+        if (u && !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(u)){ if (e1) e1.textContent = L("UPI ID सही नहीं लग रही (naam@bank)", "That UPI ID does not look right (name@bank)"); return; }
+        if (!u && !file && !qr){ if (e2) e2.textContent = L("UPI ID या QR — एक देना ज़रूरी है", "Give a UPI ID or a QR — one is required"); return; }
+        btn.disabled = true; btn.textContent = L("सेव हो रहा है…", "Saving…");
+        var up = file
+          ? SB().upload("payout-qr", p.id + "/qr." + (file.name.split(".").pop() || "png"), file)
+              .then(function(){ return p.id + "/qr." + (file.name.split(".").pop() || "png"); })
+          : Promise.resolve(qr);
+        up.then(function(path){
+          var patch = {};
+          if (u !== upi) patch.upi_id = u;
+          if (path && path !== qr) patch.payout_qr = path;
+          if (!Object.keys(patch).length){ btn.disabled = false; btn.textContent = L("सेव करो", "Save"); return; }
+          return SB().update("profiles", "id=eq." + encodeURIComponent(p.id), patch).then(function(){
+            ME = null;
+            shell(ctx, '<div class="cr-ok"><div class="ic">✓</div>'
+              + '<b>' + esc(L("सेव हो गया", "Saved")) + '</b>'
+              + '<span>' + esc(L("अब जब तुम्हारे नोट्स बिकेंगे, पैसा यहाँ भेजा जाएगा।", "When your notes sell, your share is sent here.")) + '</span>'
+              + '<a class="btn btn-accent" href="#/creator">' + esc(L("डैशबोर्ड", "Dashboard")) + '</a></div>',
+              [L("टीचर", "Seller"), "#/creator"]);
+          });
+        }).catch(function(e){
+          btn.disabled = false; btn.textContent = L("सेव करो", "Save");
+          if (e2) e2.textContent = (e && e.message) || L("सेव नहीं हो पाया", "Could not save");
+        });
+      });
+    });
+  }
+
   /* PDF ko halka karo: pdf-lib se dobara save (structure saaf hota hai).
      Quality waisi hi rehti hai — images dobara compress nahi hoti. */
   function shrink(file){
@@ -389,6 +452,13 @@
     btn.disabled = true; btn.textContent = L("भेज रहे हैं…", "Uploading…");
     me().then(function(p){
       if (!p) throw new Error(L("पहले लॉगिन करो", "Log in first"));
+      if (!hasPayout(p)){
+        shell(ctx, '<h1 class="ptitle">' + esc(L("पहले पैसे का तरीका", "Payment details first")) + '</h1>'
+          + '<div class="cr-note" style="border-color:var(--accent)">' + esc(L("पैसा भेजने के लिए UPI ID या QR चाहिए। बिना इसके नोट्स पब्लिश नहीं होगा।", "We need a UPI ID or QR to pay you. Notes cannot be published without it.")) + '</div>'
+          + '<a class="btn btn-accent" href="#/creator/payout">' + esc(L("UPI / QR डालो", "Add UPI / QR")) + '</a>',
+          [L("टीचर", "Seller"), "#/creator"]);
+        throw new Error("__payout__");
+      }
       var uid = p.id, id = newId(), code = newCode();
       var pdfPath = id + "/notes.pdf";
       var coverPath = "";
@@ -443,6 +513,7 @@
         window.scrollTo(0, 0);
       });
     }).catch(function(e){
+      if (e && e.message === "__payout__") return;
       btn.disabled = false; btn.textContent = L("पब्लिश करो", "Publish");
       if (em) em.textContent = (e && e.message) || L("अपलोड नहीं हो पाया — फिर कोशिश करो", "Could not upload — try again");
     });
@@ -454,6 +525,7 @@
     if (p[0] !== "creator") return false;
     C = ctx;
     if (!SB() || !SB().signedIn()){ login(ctx); return true; }
+    if (p[1] === "payout"){ payoutPage(ctx); return true; }
     if (p[1] === "new"){
       var st = Number(p[2]);
       form(ctx, (st >= 1 && st <= 3) ? st : 1);
