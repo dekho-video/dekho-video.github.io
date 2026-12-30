@@ -69,7 +69,7 @@
     if (it.pdf){
       return '<a class="lib-act" target="_blank" rel="noopener" href="' + esc(it.pdf) + '">' + esc(L("डाउनलोड", "Download")) + '</a>';
     }
-    return '<span class="lib-act off">' + esc(L("जल्द", "Soon")) + '</span>';
+    return '<span class="lib-act off">' + esc(L("जल्द आएगा", "जल्द आएगा")) + '</span>';
   }
 
   function row(it){
