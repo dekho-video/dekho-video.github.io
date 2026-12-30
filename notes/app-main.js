@@ -41,7 +41,7 @@ var STR = {
     comboK: "पूरा सेमेस्टर", comboT: "कॉम्बो — सारे तैयार पेपर एक साथ", comboBtn: "अनलॉक करो",
     comboNote: "तैयार पेपर के हिसाब से दाम तय होगा",
     testT: "टेस्ट सीरीज़", testP: "परीक्षा से पहले पेपर-जैसा टेस्ट और उत्तर। अभी तैयार हो रहा है।", testBtn: "सहायता पेज देखो",
-    soon: "जल्द", ready: "तैयार", readyNow: "अभी तैयार", comingSoon: "जल्द आ रहा है",
+    soon: "जल्द आएगा", ready: "तैयार", readyNow: "अभी तैयार", comingSoon: "जल्द आ रहा है",
     back: "वापस", searchH: "खोज", results: "नतीजे",
     noRes: "इस नाम से कुछ नहीं मिला। सहायता पेज पर देख लो।",
     view: "देखो", ask: "पूछो",
@@ -82,7 +82,7 @@ var STR = {
     comboK: "FULL SEMESTER", comboT: "Combo — all ready papers together", comboBtn: "Unlock",
     comboNote: "Final price depends on ready papers",
     testT: "Test Series", testP: "Exam-style tests with answers before your paper. Coming soon.", testBtn: "See the Help page",
-    soon: "Soon", ready: "Ready", readyNow: "READY NOW", comingSoon: "COMING SOON",
+    soon: "जल्द आएगा", ready: "तैयार", readyNow: "अभी तैयार", comingSoon: "जल्द आ रहा है",
     back: "Back", searchH: "Search", results: "results",
     noRes: "Nothing matched that. Check the Help page.",
     view: "View", ask: "Ask",
@@ -119,7 +119,7 @@ function pick(o){ return (typeof o === "string") ? o : ((o && (o[lang] || o.hi))
 
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function money(n){ return "₹" + n; }
-function pline(p){ if (!p.units) return isEn() ? "Coming soon" : (p.line || ""); return isEn() ? (p.units + " units") : ((p.units + " यूनिट") + (p.price ? "" : "")); }
+function pline(p){ if (!p.units) return isEn() ? "जल्द आएगा" : (p.line || ""); return isEn() ? (p.units + " units") : ((p.units + " यूनिट") + (p.price ? "" : "")); }
 /* Public number nahi hai — har support request #/help par jaati hai.
    Number wapas chahiye to D.whatsapp me daal do, link wa.me ban jayega. */
 function wa(msg){ return D.whatsapp ? ("https://wa.me/" + D.whatsapp + "?text=" + encodeURIComponent(msg)) : "#/help"; }
@@ -332,7 +332,7 @@ function groupPage(id){
     var ext = isReady ? "" : ' target="_blank" rel="noopener"';
     return '<a class="tile"' + ext + ' href="' + href + '"><div class="ic">' + I.book + '</div>'
       + '<div><div class="lt">' + esc(p.name) + '</div><div class="ls">' + esc(pline(p)) + '</div></div>'
-      + '<div class="lp">' + ((isReady && p.price) ? money(p.price) + '<small>' + esc(t("perPaper")) + '</small>' : '<span class="badge soon">' + esc(t("soon")) + '</span>') + '</div></a>';
+      + '<div class="lp">' + ((isReady && p.price) ? money(p.price) + '<small>' + esc(t("perPaper")) + '</small>' : (isReady ? '<span class="badge">' + esc(t("ready")) + '</span>' : '<span class="badge soon">' + esc(t("soon")) + '</span>')) + '</div></a>';
   }
   app.innerHTML = head() + '<div class="wrap"><a class="crumb" href="#/s/grad">' + I.back + ' ' + esc(t("back")) + '</a>'
     + '<h1 class="ptitle">' + esc(gtitle) + '</h1><div class="pmeta">' + esc(gsub) + '</div>'
