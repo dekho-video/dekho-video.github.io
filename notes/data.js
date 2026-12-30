@@ -69,8 +69,8 @@ window.TOPPER = {
                en: "Short notes and practice sets for government job exams — starting with SSC and UPSSSC." },
       kind: "list",
       items: [
-        { id: "ssc",  label: { hi: "SSC · UPSSSC", en: "SSC · UPSSSC" }, note: { hi: "जल्द", en: "Soon" } },
-        { id: "rail", label: { hi: "Railway (RRB)", en: "Railway (RRB)" }, note: { hi: "जल्द", en: "Soon" } }
+        { id: "ssc",  label: { hi: "SSC · UPSSSC", en: "SSC · UPSSSC" }, note: { hi: "जल्द आएगा", en: "जल्द आएगा" } },
+        { id: "rail", label: { hi: "Railway (RRB)", en: "Railway (RRB)" }, note: { hi: "जल्द आएगा", en: "जल्द आएगा" } }
       ]
     }
   ],
