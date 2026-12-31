@@ -9,6 +9,12 @@ html, body, #root { margin: 0; min-height: 100%; }
 body { background: var(--ds-page); }
 
 .dw-stage {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
     --dw-paper: #f7f2e6;
     --dw-ink: #2a231b;
     --dw-soft: #6f6455;
@@ -32,6 +38,7 @@ body { background: var(--ds-page); }
 .dw-count { font-size: 11.5px; color: var(--dw-soft); letter-spacing: .06em; }
 
 .dw-book {
+    flex: 0 0 auto;
     position: relative; width: 100%; max-width: 396px; margin: 0 auto;
     aspect-ratio: 396 / 566;
     perspective: 2200px;
@@ -178,8 +185,85 @@ body { background: var(--ds-page); }
     .dw-book { max-width: 396px; }
 }
 
+/* fit the book to the viewport so it stays centered with controls visible */
+.dw-book {
+    width: auto;
+    height: min(calc(100dvh - 168px), calc((100vw - 28px) * 1.42929));
+    max-width: calc(100vw - 28px);
+    margin: 0 auto;
+}
+.dw-bar, .dw-foot, .dw-hint { flex: 0 0 auto; }
+
+@media (max-width: 620px) {
+    .dw-book {
+        height: min(56vh, calc((100vw - 28px) * 1.42929));
+        max-height: 430px;
+    }
+    .dw-stage { padding-top: 2px; padding-bottom: 8px; }
+    .dw-hint { font-size: 10.5px; margin-top: 4px; }
+}
+
+@media (max-width: 620px) {
+    .dw-stage { min-height: 0; justify-content: flex-start; padding: 8px 8px 12px; }
+    .dw-book { height: min(64vh, calc((100vw - 28px) * 1.42929)); }
+}
+
+/* mobile: book as large as the screen allows, controls overlaid so they take no space */
+@media (max-width: 620px) {
+    .dw-stage {
+        min-height: 100dvh;
+        justify-content: center;
+        position: relative;
+        padding: 0 5px;
+    }
+    .dw-bar { position: absolute; top: 2px; left: 6px; right: 6px; padding: 0; }
+    .dw-foot { position: absolute; bottom: 2px; left: 6px; right: 6px; }
+    .dw-hint { display: none; }
+    .dw-book {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        max-height: calc(100dvh - 88px);
+    }
+}
+
+/* the host page draws a header above the book, so sit the book just under it,
+   which centres it on the visible part of a phone screen */
+@media (max-width: 620px) {
+    .dw-stage { justify-content: flex-start; padding-top: 10px; padding-bottom: 0; }
+}
+
+@media (max-width: 620px) {
+    .dw-bar { position: static; padding: 0 4px 6px; }
+    .dw-foot { position: static; padding-top: 6px; }
+    .dw-book { height: min(calc(100dvh - 320px), calc((100vw - 20px) * 1.42929)); }
+    .dw-stage { padding-top: 4px; }
+}
+
+@media (max-width: 620px) {
+    .dw-book { height: min(calc(100dvh - 352px), calc((100vw - 20px) * 1.42929)); }
+    .dw-stage { padding-bottom: 6px; }
+}
+
+@media (max-width: 620px) {
+    .dw-book {
+        height: auto;
+        width: min(calc(100vw - 20px), calc((100dvh - 352px) / 1.42929));
+        aspect-ratio: 396 / 566;
+    }
+}
+
 html, body { margin:0; padding:0; background:#f3efe6; }
 #root { min-height:100vh; }
+
+/* standalone page: no host header, so the book fills the screen and sits centred */
+@media (max-width: 620px) {
+    .dw-stage { min-height: 100dvh; justify-content: center; padding: 6px 6px 10px; }
+    .dw-book { height: auto; width: min(calc(100vw - 14px), calc((100dvh - 150px) / 1.42929)); aspect-ratio: 396 / 566; }
+    .dw-bar { position: static; padding: 0 2px 6px; }
+    .dw-foot { position: static; padding-top: 6px; }
+    .dw-hint { display: block; font-size: 10.5px; margin-top: 4px; }
+}
 </style>
 </head>
 <body>
