@@ -472,7 +472,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       }
       if(h > H - 12 && /dw-tbl/.test(o.el.className || '') ){
         var rows = [].slice.call(o.el.querySelectorAll('tbody tr'));
-        if(rows.length > 2){
+        if(rows.length > 1){
           var half = Math.ceil(rows.length/2);
           var t1 = o.el.cloneNode(true), t2 = o.el.cloneNode(true);
           var b1 = t1.querySelector('tbody'), b2 = t2.querySelector('tbody');
