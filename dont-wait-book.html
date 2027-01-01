@@ -398,7 +398,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     var out = [];
     for(var i2=0;i2<PAGES.length;i2++){
       var p2 = PAGES[i2];
-      if(p2.k !== 'text'){ out.push({k:p2.k, html:p2.html}); continue; }
+      if(p2.k !== 'text' && p2.k !== 'toc'){ out.push({k:p2.k, html:p2.html}); continue; }
       probe.innerHTML = p2.html;
       var kids = [].slice.call(probe.children);
       for(var k=0;k<kids.length;k++){
