@@ -77,7 +77,7 @@ body { background: #f2f2f2; }
 .dw-run span:first-child { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
 .dw-run span:last-child { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; text-align: right; }
 .dw-body { position: absolute; top: 30px; bottom: 26px; left: 22px; right: 22px; }
-.dw-flow { height: 100%; overflow: hidden; }
+.dw-flow { height: 100%; overflow: visible; }
 .dw-folio { position: absolute; bottom: 7px; left: 0; right: 0; text-align: center;
     font-size: .58em; color: #8b7f6c; letter-spacing: .1em; }
 
@@ -468,8 +468,27 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     }
   }
 
+  function vpSize(){
+    var vv = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 800;
+    var vw = (window.visualViewport && window.visualViewport.width) || window.innerWidth || 390;
+    var w = Math.min(vw - 20, (vv - 132) / 1.43);
+    if(!(w > 200)) w = vw - 20;
+    var bk = document.querySelector('.dw-book');
+    if(bk){
+      bk.style.setProperty('width', Math.round(w) + 'px', 'important');
+      bk.style.setProperty('height', Math.round(w * 1.43) + 'px', 'important');
+    }
+  }
+  function bootAll(){
+    vpSize();
+    try { if(repaginate()){ render(); fixToc(); render(); } } catch(e) {}
+    if(sheet) fit(sheet);
+  }
   render();
-  try { if(repaginate()){ render(); fixToc(); render(); } } catch(e) {}
+  bootAll();
+  window.addEventListener('resize', function(){ setTimeout(bootAll, 80); });
+  window.addEventListener('orientationchange', function(){ setTimeout(bootAll, 250); });
+  if(window.visualViewport){ window.visualViewport.addEventListener('resize', function(){ setTimeout(bootAll, 80); }); }
   function refit(){ if(sheet) fit(sheet); }
   if(document.fonts && document.fonts.ready){ document.fonts.ready.then(refit); }
   window.addEventListener('load', function(){ refit(); setTimeout(refit, 250); setTimeout(refit, 900); });
