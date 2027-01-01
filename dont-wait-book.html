@@ -687,6 +687,9 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       PROBEHOST.removeChild(chk2);
     }
 
+    // 3f. drop empty text pages left behind by the shift pass
+    pages = pages.filter(function(pg){ return !(pg.k === 'text' && !(pg.html || '').replace(/\s/g, '').length); });
+
     // 4. number pages
     var num = 0, started = false;
     for(var q=0;q<pages.length;q++){
