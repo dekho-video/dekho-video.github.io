@@ -435,7 +435,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       var h = heights[n] || 0;
       var isOpen = /dw-open/.test(o.el.className || '');
       if(isOpen && cur.length){ closePage(); }
-      if(y + h > H && cur.length){ closePage(); }
+      if(y + h > H - 10 && cur.length){ closePage(); }
       cur.push(html); y += h;
     }
     closePage();
