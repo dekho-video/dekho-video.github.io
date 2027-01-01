@@ -439,6 +439,22 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       if(isOpen && cur.length){ closePage(); }
       if(o.from === 'text' && curKind === 'toc'){ closePage(); }
       curKind = o.from || curKind;
+      if(h > H - 12 && /dw-box/.test(o.el.className||'')){
+        var sp = o.el.querySelector('span');
+        if(sp){
+          var bt = sp.textContent || '';
+          var cutb = Math.floor(bt.length * ((H - 40) / h));
+          var ib = bt.lastIndexOf('।', cutb);
+          if(ib > 40){
+            var b1 = o.el.cloneNode(true), b2 = o.el.cloneNode(true);
+            b1.querySelector('span').textContent = bt.slice(0, ib+1);
+            b2.querySelector('span').textContent = bt.slice(ib+1);
+            cur.push(b1.outerHTML); y = H; closePage();
+            cur.push(b2.outerHTML); y = h * 0.5;
+            continue;
+          }
+        }
+      }
       if(h > H - 12 && (o.el.textContent||'').length > 120){
         var txt = o.el.textContent || '';
         var cutAt = Math.floor(txt.length * ((H - 14) / h));
