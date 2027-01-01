@@ -246,6 +246,7 @@ body { background: #f2f2f2; }
     }
 }
 
+.dw-sheet--copy .dw-fitbox { font-size: 11.6px !important; }
 .dw-book { width: 376px !important; height: 537px !important; max-width: none !important; height: 537px !important; }
 html, body { margin:0; padding:0; background:#f2f2f2; }
 #root { min-height:100vh; }
@@ -291,6 +292,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     var box = el.querySelector('.dw-fitbox'); var body = el.querySelector('.dw-flow');
     if(!box || !body) return;
     if(el.querySelector('.dw-partp')) return;
+    if(el.className && /dw-sheet--(cover|title|copy|ded)/.test(el.className)) return;
 
     var used = function(){
       var last = body.lastElementChild;
