@@ -303,7 +303,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       var H = body.clientHeight;
       var top = last.offsetTop;
       var free = H - top;
-      if(free > 16){ last.style.minHeight = Math.round(free - 14) + 'px'; }
+      if(free > 34){ last.style.minHeight = Math.round(free - 34) + 'px'; }
     }
   }
 
@@ -447,6 +447,21 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
           cur.push(e1.outerHTML); y = H;
           closePage();
           cur.push(e2.outerHTML); y = h * (rest.length / Math.max(1, txt.length));
+          continue;
+        }
+      }
+      if(h > H - 12 && /dw-tbl/.test(o.el.className || '') ){
+        var rows = [].slice.call(o.el.querySelectorAll('tbody tr'));
+        if(rows.length > 2){
+          var half = Math.ceil(rows.length/2);
+          var t1 = o.el.cloneNode(true), t2 = o.el.cloneNode(true);
+          var b1 = t1.querySelector('tbody'), b2 = t2.querySelector('tbody');
+          b1.innerHTML = ''; b2.innerHTML = '';
+          for(var ri=0;ri<rows.length;ri++){
+            (ri < half ? b1 : b2).appendChild(rows[ri].cloneNode(true));
+          }
+          cur.push(t1.outerHTML); y = H; closePage();
+          cur.push(t2.outerHTML); y = h * 0.55;
           continue;
         }
       }
