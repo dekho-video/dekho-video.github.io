@@ -340,7 +340,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       while(t && t !== flow){ if(t.getAttribute && t.getAttribute('data-p')){ e.stopPropagation(); jumpTo(parseInt(t.getAttribute('data-p'),10)); return; } t = t.parentNode; }
     });
     body.appendChild(flow); box.appendChild(body);
-    if(!noChrome){ var f = document.createElement('div'); f.className='dw-folio'; f.textContent = p.num; box.appendChild(f); }
+    if(!noChrome && p.num){ var f = document.createElement('div'); f.className='dw-folio'; f.textContent = p.num; box.appendChild(f); }
     s.appendChild(box);
     if(sheet){ book.removeChild(sheet); }
     book.appendChild(s); sheet = s;
