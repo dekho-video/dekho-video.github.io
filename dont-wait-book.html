@@ -510,7 +510,10 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
   }
 
   render();
-  try { if(repaginate()){ render(); fixToc(); render(); } } catch(e) { window.__ERR = String(e && e.message || e); }
+  function boot(){
+    try { if(repaginate()){ render(); fixToc(); render(); } } catch(e) { window.__ERR = String(e && e.message || e); }
+  }
+  if(document.fonts && document.fonts.ready){ document.fonts.ready.then(boot); } else { boot(); }
   function refit(){ if(sheet) fit(sheet); }
   if(document.fonts && document.fonts.ready){ document.fonts.ready.then(refit); }
   window.addEventListener('load', function(){ refit(); setTimeout(refit, 250); setTimeout(refit, 900); });
