@@ -303,7 +303,12 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       var H = body.clientHeight;
       var top = last.offsetTop;
       var free = H - top;
-      if(free > 34){ last.style.minHeight = Math.round(free - 34) + 'px'; }
+      if(free > 34){
+        var nat = last.offsetHeight || 0;
+        var cap = nat + 110;
+        var want = free - 34;
+        last.style.minHeight = Math.round(Math.min(want, cap)) + 'px';
+      }
     }
   }
 
