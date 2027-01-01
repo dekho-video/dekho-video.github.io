@@ -411,11 +411,13 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     meas.style.cssText = 'position:absolute;left:-9999px;top:0;width:'+W+'px;height:auto;overflow:visible;font-size:16px;line-height:1.5;';
     document.body.appendChild(meas);
     var heights = [];
+    var prevH = 0;
     for(var m=0;m<out.length;m++){
       if(out[m].k!=='blk'){ heights.push(0); continue; }
       meas.appendChild(out[m].el);
-      var prevTop = (m>0 && out[m-1].k==='blk') ? out[m-1].el.offsetTop : 0;
-      heights.push(out[m].el.offsetTop + out[m].el.offsetHeight - prevTop);
+      var nowH = meas.scrollHeight;
+      heights.push(nowH - prevH);
+      prevH = nowH;
     }
     document.body.removeChild(meas);
 
