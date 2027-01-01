@@ -626,63 +626,69 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     // 3d. verify again after TOC rebuild
     verifyPass();
 
+    // 3e. sentence-level fill on the real pages
+    fillReal();
+
 
     // 3e. fill pass: pull the next page's first paragraph in, splitting at a sentence
-    function fillPass(){
-      function usedH(el){ var l = el.lastElementChild; return l ? (l.offsetTop + l.offsetHeight) : 0; }
-      var chk2 = document.createElement('div');
-      chk2.className = 'dw-flow';
-      chk2.style.cssText = 'position:absolute;left:-9999px;top:0;width:'+W+'px;height:'+H+'px;overflow:hidden;font-size:16px;line-height:1.5;';
-      PROBEHOST.appendChild(chk2);
-      for(var pi3=0; pi3<pages.length-1; pi3++){
-        if(pages[pi3].k !== 'text') continue;
-        for(var r3=0; r3<4; r3++){
-          var nxt = pages[pi3+1];
-          if(!nxt || nxt.k !== 'text') break;
-          chk2.innerHTML = pages[pi3].html;
-          if(H - usedH(chk2) < 16) break;
+    // 3e. fill every text page to within one line, splitting paragraphs at a sentence
+    function fillReal(){
+      var keep = i;
+      for(var pi=0; pi<PAGES.length-1; pi++){
+        if(PAGES[pi].k !== 'text') continue;
+        var nxt = PAGES[pi+1];
+        if(!nxt || nxt.k !== 'text') continue;
+        for(var round=0; round<4; round++){
+          i = pi; render();
+          var f = document.querySelector('.dw-sheet .dw-flow');
+          if(!f) break;
+          var Hh = f.clientHeight, l = f.lastElementChild;
+          if(!l) break;
+          if(Hh - (l.offsetTop + l.offsetHeight) < 26) break;
           var np = document.createElement('div');
           np.innerHTML = nxt.html;
           var first = np.firstElementChild;
           if(!first) break;
           if(/dw-open|dw-toc|dw-partp/.test(first.className || '')) break;
-          var splittable = /dw-p/.test(first.className || '') && !first.children.length;
-          var txt = splittable ? first.textContent : '';
-          if(splittable && (!txt || txt.length < 40)) break;
-          var clone = first.cloneNode(true);
-          chk2.appendChild(clone);
-          if(usedH(chk2) <= H - 8){
-            pages[pi3].html = chk2.innerHTML;
+          var oldHtml = PAGES[pi].html;
+          // whole block first
+          PAGES[pi].html = oldHtml + first.outerHTML;
+          i = pi; render();
+          var f2 = document.querySelector('.dw-sheet .dw-flow');
+          if(f2.scrollHeight <= f2.clientHeight + 1){
             np.removeChild(first);
             nxt.html = np.innerHTML;
             continue;
           }
-          chk2.removeChild(clone);
-          if(!splittable) break;
-          var segs = txt.match(/[^।]*।\s*/g) || [];
-          segs = segs.filter(function(x){ return x && x.replace(/\s/g,'').length; });
+          PAGES[pi].html = oldHtml;
+          // sentence split (plain text paragraphs only)
+          if(!/dw-p/.test(first.className || '') || first.children.length) break;
+          var txt = first.textContent;
+          var segs = txt.split(/(?<=[।?!])\s+/);
+          if(segs.length < 2) segs = txt.split(/(?<=\.)\s+/);
           if(segs.length < 2) break;
           var best = 0;
           for(var kk=1; kk<segs.length; kk++){
-            var e2 = first.cloneNode(false);
-            e2.textContent = segs.slice(0,kk).join('');
-            chk2.appendChild(e2);
-            var fits = usedH(chk2) <= H - 8;
-            chk2.removeChild(e2);
-            if(fits) best = kk; else break;
+            var restTxt = segs.slice(kk).join(' ');
+            if(restTxt.replace(/\s/g,'').length < 30) continue;
+            var el2 = first.cloneNode(false);
+            el2.textContent = segs.slice(0,kk).join(' ');
+            PAGES[pi].html = oldHtml + el2.outerHTML;
+            i = pi; render();
+            var f3 = document.querySelector('.dw-sheet .dw-flow');
+            if(f3.scrollHeight <= f3.clientHeight + 1){ best = kk; } else { break; }
           }
-          if(best < 1) break;
+          if(best < 1){ PAGES[pi].html = oldHtml; break; }
           var e3 = first.cloneNode(false);
-          e3.textContent = segs.slice(0,best).join('');
-          chk2.appendChild(e3);
-          pages[pi3].html = chk2.innerHTML;
+          e3.textContent = segs.slice(0,best).join(' ');
+          PAGES[pi].html = oldHtml + e3.outerHTML;
           var e4 = first.cloneNode(false);
-          e4.textContent = segs.slice(best).join('');
+          e4.textContent = segs.slice(best).join(' ');
           np.replaceChild(e4, first);
           nxt.html = np.innerHTML;
         }
       }
-      PROBEHOST.removeChild(chk2);
+      i = keep; render();
     }
 
     // 3f. drop empty text pages left behind by the shift pass
