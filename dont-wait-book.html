@@ -627,10 +627,11 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
           var np = document.createElement('div');
           np.innerHTML = nxt.html;
           var first = np.firstElementChild;
-          if(!first || !/dw-p/.test(first.className || '')) break;
-          if(first.children.length) break;
-          var txt = first.textContent;
-          if(!txt || txt.length < 40) break;
+          if(!first) break;
+          if(/dw-open|dw-toc|dw-partp/.test(first.className || '')) break;
+          var splittable = /dw-p/.test(first.className || '') && !first.children.length;
+          var txt = splittable ? first.textContent : '';
+          if(splittable && (!txt || txt.length < 40)) break;
           var clone = first.cloneNode(true);
           chk2.appendChild(clone);
           if(usedH(chk2) <= H - 8){
@@ -640,6 +641,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
             continue;
           }
           chk2.removeChild(clone);
+          if(!splittable) break;
           var segs = txt.match(/[^।]*।\s*/g) || [];
           segs = segs.filter(function(x){ return x && x.replace(/\s/g,'').length; });
           if(segs.length < 2) break;
