@@ -460,30 +460,10 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
           continue;
         }
       }
-      if(y + h > H - 18 && cur.length){ closePage(); }
+      if(y + h > H - 40 && cur.length){ closePage(); }
       cur.push(html); y += h;
     }
     closePage();
-
-    // settle pass: push overflow blocks forward until no page overflows
-    var chk = document.createElement('div');
-    chk.style.cssText = 'position:absolute;left:-9999px;top:0;width:'+W+'px;height:'+H+'px;overflow:hidden;font-size:16px;line-height:1.5;';
-    document.body.appendChild(chk);
-    for(var pi=0; pi<pages.length; pi++){
-      if(pages[pi].k !== 'text') continue;
-      chk.innerHTML = pages[pi].html;
-      var guard = 0;
-      while(chk.scrollHeight > H - 2 && chk.children.length > 1 && guard < 40){
-        var lastEl = chk.lastElementChild;
-        chk.removeChild(lastEl);
-        if(!pages[pi+1]) pages[pi+1] = {k:'text', html:''};
-        pages[pi+1].html = lastEl.outerHTML + pages[pi+1].html;
-        if(pages[pi+1].k !== 'text'){ pages[pi+1].html = lastEl.outerHTML + pages[pi+1].html; }
-        guard++;
-      }
-      pages[pi].html = chk.innerHTML;
-    }
-    document.body.removeChild(chk);
 
     if(pages.length < PAGES.length * 0.6) return false;
 
