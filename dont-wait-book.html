@@ -417,7 +417,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     }
     flush();
     document.body.removeChild(probe);
-    if(!out.length) return false;
+    if(out.length < PAGES.length * 0.7) return false;
     var NEW = [], num = 0;
     for(var j=0;j<out.length;j++){ NEW.push({k: out[j].k, run:'', num:0, html: out[j].html}); }
     var bodyStart = NEW.length;
