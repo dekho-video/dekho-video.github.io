@@ -435,7 +435,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       var h = heights[n] || 0;
       var isOpen = /dw-open/.test(o.el.className || '');
       if(isOpen && cur.length){ closePage(); }
-      if(h > H - 12 && /dw-p/.test(o.el.className || '')){
+      if(h > H - 12 && (o.el.textContent||'').length > 120 && o.el.children.length === 0){
         var txt = o.el.textContent || '';
         var cutAt = Math.floor(txt.length * ((H - 14) / h));
         var idx = txt.lastIndexOf('।', cutAt);
