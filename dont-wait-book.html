@@ -612,6 +612,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
 
     // 3e. fill pass: pull the next page's first paragraph in, splitting at a sentence
     function fillPass(){
+      function usedH(el){ var l = el.lastElementChild; return l ? (l.offsetTop + l.offsetHeight) : 0; }
       var chk2 = document.createElement('div');
       chk2.className = 'dw-flow';
       chk2.style.cssText = 'position:absolute;left:-9999px;top:0;width:'+W+'px;height:'+H+'px;overflow:hidden;font-size:16px;line-height:1.5;';
@@ -622,7 +623,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
           var nxt = pages[pi3+1];
           if(!nxt || nxt.k !== 'text') break;
           chk2.innerHTML = pages[pi3].html;
-          if(H - chk2.scrollHeight < 12) break;
+          if(H - usedH(chk2) < 16) break;
           var np = document.createElement('div');
           np.innerHTML = nxt.html;
           var first = np.firstElementChild;
@@ -632,7 +633,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
           if(!txt || txt.length < 40) break;
           var clone = first.cloneNode(true);
           chk2.appendChild(clone);
-          if(chk2.scrollHeight <= H - 40){
+          if(usedH(chk2) <= H - 8){
             pages[pi3].html = chk2.innerHTML;
             np.removeChild(first);
             nxt.html = np.innerHTML;
@@ -644,11 +645,10 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
           if(segs.length < 2) break;
           var best = 0;
           for(var kk=1; kk<segs.length; kk++){
-            var pre = segs.slice(0,kk).join('');
             var e2 = first.cloneNode(false);
-            e2.textContent = pre;
+            e2.textContent = segs.slice(0,kk).join('');
             chk2.appendChild(e2);
-            var fits = chk2.scrollHeight <= H - 40;
+            var fits = usedH(chk2) <= H - 8;
             chk2.removeChild(e2);
             if(fits) best = kk; else break;
           }
