@@ -369,6 +369,8 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     progSpan.style.width = (TOTAL > 1 ? Math.round((p.num / TOTAL) * 100) : 0) + '%';
   }
 
+  function showPage(n){ i = n; render(); }
+
   function go(n, jump){
     var t = Math.max(0, Math.min(PAGES.length - 1, n));
     if(!jump){ if(t > i + 1) t = i + 1; if(t < i - 1) t = i - 1; }
@@ -634,13 +636,13 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     // 3e. fill pass: pull the next page's first paragraph in, splitting at a sentence
     // 3e. fill every text page to within one line, splitting paragraphs at a sentence
     function fillReal(){
-      var keep = i;
+      var keep = 0;
       for(var pi=0; pi<PAGES.length-1; pi++){
         if(PAGES[pi].k !== 'text') continue;
         var nxt = PAGES[pi+1];
         if(!nxt || nxt.k !== 'text') continue;
         for(var round=0; round<4; round++){
-          i = pi; render();
+          showPage(pi);
           var f = document.querySelector('.dw-sheet .dw-flow');
           if(!f) break;
           var Hh = f.clientHeight, l = f.lastElementChild;
@@ -654,7 +656,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
           var oldHtml = PAGES[pi].html;
           // whole block first
           PAGES[pi].html = oldHtml + first.outerHTML;
-          i = pi; render();
+          showPage(pi);
           var f2 = document.querySelector('.dw-sheet .dw-flow');
           if(f2.scrollHeight <= f2.clientHeight + 1){
             np.removeChild(first);
@@ -675,7 +677,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
             var el2 = first.cloneNode(false);
             el2.textContent = segs.slice(0,kk).join(' ');
             PAGES[pi].html = oldHtml + el2.outerHTML;
-            i = pi; render();
+            showPage(pi);
             var f3 = document.querySelector('.dw-sheet .dw-flow');
             if(f3.scrollHeight <= f3.clientHeight + 1){ best = kk; } else { break; }
           }
@@ -689,7 +691,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
           nxt.html = np.innerHTML;
         }
       }
-      i = keep; render();
+      showPage(keep);
     }
 
     // 3f. drop empty text pages left behind by the shift pass
