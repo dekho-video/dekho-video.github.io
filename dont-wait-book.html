@@ -296,23 +296,15 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       return last.getBoundingClientRect().bottom + mb - body.getBoundingClientRect().top;
     };
     var H = body.clientHeight;
-    var fs = 15.4; box.style.fontSize = fs + 'px';
+    box.style.lineHeight = '1.5';
+    var fs = 16; box.style.fontSize = '16px';
     var g = 0;
-    while(used() > H + 1 && fs > 9.2 && g < 90){ fs -= 0.2; box.style.fontSize = fs + 'px'; g++; }
-    while(used() < H * 0.97 && fs < 17.2 && g < 200){ fs += 0.2; box.style.fontSize = fs + 'px'; if(used() > H + 1){ fs -= 0.2; box.style.fontSize = fs + 'px'; break; } g++; }
+    while(used() > H + 1 && fs > 11 && g < 40){ fs -= 0.25; box.style.fontSize = fs.toFixed(2) + 'px'; g++; }
     var part = el.querySelector('.dw-partp');
     if(part){
-      var pf = parseFloat(box.style.fontSize) || 15.4; var pg = 0;
-      while(part.scrollHeight > part.clientHeight + 1 && pf > 9 && pg < 90){ pf -= 0.25; box.style.fontSize = pf + 'px'; pg++; }
-      return;
+      var pf = parseFloat(box.style.fontSize) || 16, pg = 0;
+      while(part.scrollHeight > part.clientHeight + 1 && pf > 10 && pg < 40){ pf -= 0.25; box.style.fontSize = pf.toFixed(2) + 'px'; pg++; }
     }
-    var lh = 1.64; box.style.lineHeight = lh;
-    var g2 = 0;
-    while(used() < H * 0.94 && lh < 2.3 && g2 < 60){ lh += 0.02; g2++; box.style.lineHeight = lh.toFixed(2); if(used() > H + 1){ lh -= 0.02; box.style.lineHeight = lh.toFixed(2); break; } }
-  }
-
-  function jumpTo(num){
-    for(var n=0;n<PAGES.length;n++){ if(PAGES[n].num === num){ go(n, true); return; } }
   }
 
   function render(){
@@ -374,6 +366,9 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
   window.addEventListener('resize', function(){ if(sheet) fit(sheet); });
 
   render();
+  function refit(){ if(sheet) fit(sheet); }
+  if(document.fonts && document.fonts.ready){ document.fonts.ready.then(refit); }
+  window.addEventListener('load', function(){ refit(); setTimeout(refit, 250); setTimeout(refit, 900); });
 })();
 </script>
 </body>
