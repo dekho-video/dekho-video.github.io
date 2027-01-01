@@ -298,6 +298,18 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     if(el.className && /dw-sheet--(cover|title|copy|ded)/.test(el.className)) return;
     box.style.lineHeight = '1.5';
     box.style.fontSize = '16px';
+    var last = body.lastElementChild;
+    if(last && last.className && /dw-box/.test(last.className)){
+      var H = body.clientHeight - 2;
+      var top = last.offsetTop;
+      var free = H - top;
+      if(free > 34){
+        var nat = last.offsetHeight || 0;
+        var cap = nat + 110;
+        var want = free - 44;
+        last.style.minHeight = Math.round(Math.min(want, cap)) + 'px';
+      }
+    }
   }
 
   function render(){
@@ -418,7 +430,6 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       meas.appendChild(el2);
       var cs = getComputedStyle(el2);
       var hh = el2.getBoundingClientRect().height + (parseFloat(cs.marginTop)||0) + (parseFloat(cs.marginBottom)||0);
-      if(/dw-open/.test(el2.className||'')) hh += 52;
       heights.push(hh);
     }
     document.body.removeChild(meas);
@@ -439,22 +450,6 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       if(isOpen && cur.length){ closePage(); }
       if(o.from === 'text' && curKind === 'toc'){ closePage(); }
       curKind = o.from || curKind;
-      if(h > H - 12 && /dw-box/.test(o.el.className||'')){
-        var sp = o.el.querySelector('span');
-        if(sp){
-          var bt = sp.textContent || '';
-          var cutb = Math.floor(bt.length * ((H - 40) / h));
-          var ib = bt.lastIndexOf('।', cutb);
-          if(ib > 40){
-            var b1 = o.el.cloneNode(true), b2 = o.el.cloneNode(true);
-            b1.querySelector('span').textContent = bt.slice(0, ib+1);
-            b2.querySelector('span').textContent = bt.slice(ib+1);
-            cur.push(b1.outerHTML); y = H; closePage();
-            cur.push(b2.outerHTML); y = h * 0.5;
-            continue;
-          }
-        }
-      }
       if(h > H - 12 && (o.el.textContent||'').length > 120){
         var txt = o.el.textContent || '';
         var cutAt = Math.floor(txt.length * ((H - 14) / h));
@@ -472,7 +467,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       }
       if(h > H - 12 && /dw-tbl/.test(o.el.className || '') ){
         var rows = [].slice.call(o.el.querySelectorAll('tbody tr'));
-        if(rows.length > 1){
+        if(rows.length > 2){
           var half = Math.ceil(rows.length/2);
           var t1 = o.el.cloneNode(true), t2 = o.el.cloneNode(true);
           var b1 = t1.querySelector('tbody'), b2 = t2.querySelector('tbody');
@@ -485,7 +480,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
           continue;
         }
       }
-      if(y + h > H - 58 && cur.length){ closePage(); }
+      if(y + h > H - 10 && cur.length){ closePage(); }
       cur.push(html); y += h;
     }
     closePage();
