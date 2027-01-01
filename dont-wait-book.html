@@ -410,6 +410,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       meas.appendChild(el2);
       var cs = getComputedStyle(el2);
       var hh = el2.getBoundingClientRect().height + (parseFloat(cs.marginTop)||0) + (parseFloat(cs.marginBottom)||0);
+      if(/dw-open/.test(el2.className||'')) hh += 52;
       heights.push(hh);
     }
     document.body.removeChild(meas);
