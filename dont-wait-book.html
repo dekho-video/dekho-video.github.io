@@ -453,6 +453,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     }
     CHPAGE = chPages;
     PAGES = pages;
+    window.__DBG = {n: pages.length, nums: pages.slice(0,6).map(function(x){return x.k+':'+x.num;})};
     return true;
   }
 
@@ -468,7 +469,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
   }
 
   render();
-  try { if(repaginate()){ render(); fixToc(); render(); } } catch(e) {}
+  try { if(repaginate()){ render(); fixToc(); render(); } } catch(e) { window.__ERR = String(e && e.message || e); }
   function refit(){ if(sheet) fit(sheet); }
   if(document.fonts && document.fonts.ready){ document.fonts.ready.then(refit); }
   window.addEventListener('load', function(){ refit(); setTimeout(refit, 250); setTimeout(refit, 900); });
