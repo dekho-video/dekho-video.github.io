@@ -478,7 +478,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     (function(){
       var tocPages = [], rowsAll = [];
       for(var ti=0; ti<pages.length; ti++){
-        if(pages[ti].k === 'toc'){
+        if(/dw-tocrow/.test(pages[ti].html || '')){
           tocPages.push(ti);
           var tmp = document.createElement('div');
           tmp.innerHTML = pages[ti].html;
@@ -519,8 +519,9 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
         var body = '<div class="dw-tocp">' + chunk.join('') + '</div>';
         newPages.push({k:'toc', html: (pi2===0 ? headHtml : '') + body, num:0});
       }
-      var first = tocPages[0], last = tocPages[tocPages.length-1];
-      pages.splice.apply(pages, [first, last-first+1].concat(newPages));
+      for(var xi=tocPages.length-1; xi>=0; xi--){ pages.splice(tocPages[xi], 1); }
+      var ins = tocPages[0];
+      pages.splice.apply(pages, [ins, 0].concat(newPages));
     })();
 
     // 4. number pages
