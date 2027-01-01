@@ -448,6 +448,78 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
 
     if(pages.length < PAGES.length * 0.6) return false;
 
+    // 3b. verify pass: guarantee no clipping, whatever the estimates said
+    var chk = document.createElement('div');
+    chk.className = 'dw-flow';
+    chk.style.cssText = 'position:absolute;left:-9999px;top:0;width:'+W+'px;height:'+H+'px;overflow:hidden;font-size:16px;line-height:1.5;';
+    document.body.appendChild(chk);
+    for(var round=0; round<20; round++){
+      var moved = false;
+      for(var pi=0; pi<pages.length; pi++){
+        if(pages[pi].k !== 'text') continue;
+        chk.innerHTML = pages[pi].html;
+        var guard = 0;
+        while(chk.scrollHeight > chk.clientHeight + 1 && chk.children.length > 1 && guard < 40){
+          var lastEl = chk.lastElementChild;
+          chk.removeChild(lastEl);
+          if(!pages[pi+1] || pages[pi+1].k !== 'text'){
+            pages.splice(pi+1, 0, {k:'text', html:'', num:0});
+          }
+          pages[pi+1].html = lastEl.outerHTML + pages[pi+1].html;
+          moved = true; guard++;
+        }
+        pages[pi].html = chk.innerHTML;
+      }
+      if(!moved) break;
+    }
+    document.body.removeChild(chk);
+
+    // 3c. TOC pages: distribute rows evenly
+    (function(){
+      var tocPages = [], rowsAll = [];
+      for(var ti=0; ti<pages.length; ti++){
+        if(pages[ti].k === 'toc'){
+          tocPages.push(ti);
+          var tmp = document.createElement('div');
+          tmp.innerHTML = pages[ti].html;
+          var rr = tmp.querySelectorAll('.dw-tocrow');
+          for(var ri=0; ri<rr.length; ri++){ rowsAll.push(rr[ri].outerHTML); }
+        }
+      }
+      if(!tocPages.length || !rowsAll.length) return;
+      var headHtml = '';
+      var firstTmp = document.createElement('div');
+      firstTmp.innerHTML = pages[tocPages[0]].html;
+      var hd = firstTmp.querySelector('.dw-open--toc');
+      if(hd) headHtml = hd.outerHTML;
+      // how many rows fit on one page
+      var probe2 = document.createElement('div');
+      probe2.className = 'dw-flow';
+      probe2.style.cssText = 'position:absolute;left:-9999px;top:0;width:'+W+'px;height:'+H+'px;overflow:hidden;font-size:16px;line-height:1.5;';
+      document.body.appendChild(probe2);
+      probe2.innerHTML = headHtml + '<div class="dw-tocp"></div>';
+      var wrap = probe2.querySelector('.dw-tocp');
+      var fit = 0;
+      for(var ci=0; ci<rowsAll.length; ci++){
+        wrap.insertAdjacentHTML('beforeend', rowsAll[ci]);
+        if(probe2.scrollHeight > probe2.clientHeight + 1){ wrap.lastElementChild.remove(); break; }
+        fit++;
+      }
+      document.body.removeChild(probe2);
+      if(fit < 5) fit = 5;
+      var npages = Math.ceil(rowsAll.length / fit);
+      var per = Math.ceil(rowsAll.length / npages);
+      var newPages = [];
+      for(var pi2=0; pi2<npages; pi2++){
+        var chunk = rowsAll.slice(pi2*per, (pi2+1)*per);
+        if(!chunk.length) break;
+        var body = '<div class="dw-tocp">' + chunk.join('') + '</div>';
+        newPages.push({k:'toc', html: (pi2===0 ? headHtml : '') + body, num:0});
+      }
+      var first = tocPages[0], last = tocPages[tocPages.length-1];
+      pages.splice.apply(pages, [first, last-first+1].concat(newPages));
+    })();
+
     // 4. number pages
     var num = 0, started = false;
     for(var q=0;q<pages.length;q++){
