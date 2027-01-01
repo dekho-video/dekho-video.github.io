@@ -246,7 +246,7 @@ body { background: #f2f2f2; }
     }
 }
 
-.dw-sheet--copy .dw-fitbox { font-size: 11.6px !important; }
+.dw-sheet--copy .dw-fitbox { font-size: 10.8px !important; }
 .dw-book { width: min(calc(100vw - 20px), calc((100vh - 132px) / 1.43)) !important;
   max-width: none !important; height: auto !important;
   aspect-ratio: 1 / 1.43 !important; margin: 0 auto !important; }
@@ -435,7 +435,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       var h = heights[n] || 0;
       var isOpen = /dw-open/.test(o.el.className || '');
       if(isOpen && cur.length){ closePage(); }
-      if(h > H - 12 && (o.el.textContent||'').length > 120 && o.el.children.length === 0){
+      if(h > H - 12 && (o.el.textContent||'').length > 120){
         var txt = o.el.textContent || '';
         var cutAt = Math.floor(txt.length * ((H - 14) / h));
         var idx = txt.lastIndexOf('।', cutAt);
@@ -485,6 +485,8 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     }
     CHPAGE = chPages;
     PAGES = pages;
+    TOTAL = num;
+    window.TOTAL = num;
     window.__DBG = {n: pages.length, nums: pages.slice(0,6).map(function(x){return x.k+':'+x.num;})};
     return true;
   }
