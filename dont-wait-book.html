@@ -316,7 +316,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       var H = body.clientHeight;
       var top = last.offsetTop;
       var free = H - top;
-      if(free > 18){ var lmb2 = parseFloat(getComputedStyle(last).marginBottom) || 0; last.style.minHeight = Math.max(20, Math.round(free - lmb2 - 4)) + 'px'; }
+      if(free > 34){ var lmb2 = parseFloat(getComputedStyle(last).marginBottom) || 0; last.style.minHeight = Math.max(20, Math.round(free - lmb2 - 14)) + 'px'; }
     }
   }
 
@@ -632,7 +632,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
           if(!txt || txt.length < 40) break;
           var clone = first.cloneNode(true);
           chk2.appendChild(clone);
-          if(chk2.scrollHeight <= H - 26){
+          if(chk2.scrollHeight <= H - 40){
             pages[pi3].html = chk2.innerHTML;
             np.removeChild(first);
             nxt.html = np.innerHTML;
@@ -648,7 +648,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
             var e2 = first.cloneNode(false);
             e2.textContent = pre;
             chk2.appendChild(e2);
-            var fits = chk2.scrollHeight <= H - 26;
+            var fits = chk2.scrollHeight <= H - 40;
             chk2.removeChild(e2);
             if(fits) best = kk; else break;
           }
