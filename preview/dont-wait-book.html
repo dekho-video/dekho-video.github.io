@@ -318,23 +318,22 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       var free = H - top;
       if(free > 34){ var lmb2 = parseFloat(getComputedStyle(last).marginBottom) || 0; last.style.minHeight = Math.max(20, Math.round(free - lmb2 - 14)) + 'px'; }
     }
-    // spread whatever space is left into the gaps between blocks (gaps only, never type)
+    // TOC pages: spread the rows so they fill the page evenly
     (function(){
-      var kk = [].slice.call(body.children);
-      if(kk.length === 2 && kk[1] && /dw-tocp/.test(kk[1].className || '')){ kk = [].slice.call(kk[1].children); }
-      if(kk.length < 2) return;
-      var H2 = body.clientHeight;
-      var lb = kk[kk.length - 1];
-      var fr = H2 - (lb.offsetTop + lb.offsetHeight);
-      if(fr < 15) return;
-      var gaps = kk.length - 1;
-      var per = Math.floor(fr / gaps) - 1;
-      if(per < 1) return;
-      for(var gi = 1; gi < kk.length; gi++){
-        var prev = kk[gi - 1];
-        var nb = parseFloat(getComputedStyle(prev).marginBottom) || 0;
-        var add = Math.min(per, nb * 2);
-        prev.style.marginBottom = Math.round(nb + add) + 'px';
+      var tp = el.querySelector('.dw-tocp');
+      if(!tp) return;
+      var rows = [].slice.call(tp.children);
+      if(rows.length < 2) return;
+      var H3 = body.clientHeight;
+      var lastRow = rows[rows.length - 1];
+      var freeT = H3 - (lastRow.offsetTop + lastRow.offsetHeight);
+      if(freeT < 6) return;
+      var addT = Math.floor(freeT / (rows.length - 1));
+      if(addT < 1) return;
+      for(var ri2 = 0; ri2 < rows.length - 1; ri2++){
+        var rowEl = rows[ri2];
+        var mbT = parseFloat(getComputedStyle(rowEl).marginBottom) || 0;
+        rowEl.style.marginBottom = Math.round(mbT + addT) + 'px';
       }
     })();
   }
@@ -625,9 +624,6 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     // 3d. verify again after TOC rebuild
     verifyPass();
 
-    // 3e. fill under-full pages from the next page's first paragraph
-    fillPass();
-    verifyPass();
 
     // 3e. fill pass: pull the next page's first paragraph in, splitting at a sentence
     function fillPass(){
