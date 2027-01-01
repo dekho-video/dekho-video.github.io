@@ -293,8 +293,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     var used = function(){
       var last = body.lastElementChild;
       if(!last) return 0;
-      var mb = parseFloat(getComputedStyle(last).marginBottom) || 0;
-      return last.getBoundingClientRect().bottom + mb - body.getBoundingClientRect().top;
+      return last.getBoundingClientRect().bottom - body.getBoundingClientRect().top;
     };
     var H = body.clientHeight;
     box.style.lineHeight = '1.5';
