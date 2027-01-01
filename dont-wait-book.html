@@ -298,18 +298,6 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     if(el.className && /dw-sheet--(cover|title|copy|ded)/.test(el.className)) return;
     box.style.lineHeight = '1.5';
     box.style.fontSize = '16px';
-    var last = body.lastElementChild;
-    if(last && last.className && /dw-box/.test(last.className)){
-      var H = body.clientHeight - 2;
-      var top = last.offsetTop;
-      var free = H - top;
-      if(free > 34){
-        var nat = last.offsetHeight || 0;
-        var cap = nat + 110;
-        var want = free - 44;
-        last.style.minHeight = Math.round(Math.min(want, cap)) + 'px';
-      }
-    }
   }
 
   function render(){
@@ -476,6 +464,26 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       cur.push(html); y += h;
     }
     closePage();
+
+    // settle pass: push overflow blocks forward until no page overflows
+    var chk = document.createElement('div');
+    chk.style.cssText = 'position:absolute;left:-9999px;top:0;width:'+W+'px;height:'+H+'px;overflow:hidden;font-size:16px;line-height:1.5;';
+    document.body.appendChild(chk);
+    for(var pi=0; pi<pages.length; pi++){
+      if(pages[pi].k !== 'text') continue;
+      chk.innerHTML = pages[pi].html;
+      var guard = 0;
+      while(chk.scrollHeight > H - 2 && chk.children.length > 1 && guard < 40){
+        var lastEl = chk.lastElementChild;
+        chk.removeChild(lastEl);
+        if(!pages[pi+1]) pages[pi+1] = {k:'text', html:''};
+        pages[pi+1].html = lastEl.outerHTML + pages[pi+1].html;
+        if(pages[pi+1].k !== 'text'){ pages[pi+1].html = lastEl.outerHTML + pages[pi+1].html; }
+        guard++;
+      }
+      pages[pi].html = chk.innerHTML;
+    }
+    document.body.removeChild(chk);
 
     if(pages.length < PAGES.length * 0.6) return false;
 
