@@ -6,7 +6,7 @@
 <title>Don't wait — KARAN THAKUR</title>
 <style>
 html, body, #root { margin: 0; min-height: 100%; }
-body { background: var(--ds-page); }
+body { background: #f2f2f2; }
 
 .dw-stage {
     min-height: 100vh;
@@ -15,11 +15,11 @@ body { background: var(--ds-page); }
     flex-direction: column;
     justify-content: center;
     box-sizing: border-box;
-    --dw-paper: #f7f2e6;
-    --dw-ink: #2a231b;
-    --dw-soft: #6f6455;
-    --dw-line: #ded2ba;
-    --dw-accent: #a5342a;
+    --dw-paper: #ffffff;
+    --dw-ink: #141414;
+    --dw-soft: #6b6b6b;
+    --dw-line: #e4e4e4;
+    --dw-accent: #141414;
     max-width: 520px;
     margin: 0 auto;
     padding: 6px 8px 22px;
@@ -45,16 +45,15 @@ body { background: var(--ds-page); }
     touch-action: pan-y;
 }
 .dw-spine { position: absolute; inset: 0; pointer-events: none; z-index: 5;
-    background: linear-gradient(90deg, rgba(60,40,20,.18), rgba(60,40,20,.02) 3.2%, rgba(255,255,255,0) 12%);
+    background: linear-gradient(90deg, rgba(0,0,0,.10), rgba(0,0,0,.015) 2.6%, rgba(255,255,255,0) 10%);
     border-radius: 3px 7px 7px 3px; }
 
 .dw-sheet {
     position: absolute; inset: 0; overflow: hidden;
     container-type: size;
     background: var(--dw-paper);
-    background-image: radial-gradient(120% 90% at 100% 0%, #fffdf6 0%, rgba(255,253,246,0) 60%);
     border-radius: 3px 7px 7px 3px;
-    box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 14px 30px -14px rgba(45,30,10,.45), 0 2px 6px rgba(45,30,10,.10);
+    box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 10px 24px -14px rgba(0,0,0,.22), 0 2px 6px rgba(0,0,0,.06);
     backface-visibility: hidden;
 }
 .dw-under { z-index: 1; }
@@ -72,7 +71,7 @@ body { background: var(--ds-page); }
     position: absolute; top: 12px; left: 22px; right: 22px;
     display: flex; justify-content: space-between; gap: 10px;
     font-size: .50em; letter-spacing: .07em; color: #8b7f6c;
-    padding-bottom: 5px; border-bottom: 1px solid rgba(120,100,70,.22);
+    padding-bottom: 5px; border-bottom: 1px solid #e4e4e4;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .dw-run span:first-child { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
@@ -90,12 +89,12 @@ body { background: var(--ds-page); }
 .dw-q { margin: .7em 0; padding: .05em 0 .05em .85em; border-left: 2px solid var(--dw-accent);
     font-style: italic; color: #4a4136; font-size: .95em; }
 .dw-q cite { display: block; font-style: normal; font-size: .82em; color: #8b7f6c; margin-top: .25em; }
-.dw-box { margin: .85em 0; padding: .6em .75em; background: #efe6d3; border: 1px solid #e2d6bd; border-radius: 3px; }
+.dw-box { margin: .85em 0; padding: .6em .75em; background: #f5f5f5; border: 1px solid #e3e3e3; border-radius: 6px; }
 .dw-box b { display: block; font-size: .72em; letter-spacing: .08em; text-transform: uppercase; color: var(--dw-accent); margin-bottom: .3em; }
 .dw-box span { display: block; font-size: .9em; line-height: 1.6; }
 .dw-tbl { width: 100%; border-collapse: collapse; font-size: .82em; margin: .6em 0; }
 .dw-tbl th, .dw-tbl td { border: 1px solid #d9cdb4; padding: .35em .45em; text-align: left; vertical-align: top; }
-.dw-tbl th { background: #efe6d3; font-weight: 700; }
+.dw-tbl th { background: #f2f2f2; font-weight: 700; }
 
 .dw-open { margin: 0 0 .85em; padding-top: .2em; }
 .dw-kicker { display: block; font-size: .58em; letter-spacing: .2em; text-transform: uppercase; color: var(--dw-accent); margin-bottom: .7em; }
@@ -172,7 +171,7 @@ body { background: var(--ds-page); }
 .dw-arrow { font: inherit; font-size: 20px; line-height: 1; width: 34px; height: 34px; border-radius: 50%;
     border: 1px solid var(--dw-line); background: transparent; color: var(--dw-ink); cursor: pointer; }
 .dw-arrow:hover { background: rgba(0,0,0,.04); }
-.dw-prog { flex: 1; height: 2px; background: rgba(120,100,70,.22); border-radius: 2px; overflow: hidden; }
+.dw-prog { flex: 1; height: 2px; background: #e4e4e4; border-radius: 2px; overflow: hidden; }
 .dw-prog span { display: block; height: 100%; background: var(--dw-accent); transition: width .3s ease; }
 .dw-hint { text-align: center; font-size: 11px; color: var(--dw-soft); margin: 10px 0 0; }
 
@@ -247,7 +246,7 @@ body { background: var(--ds-page); }
     }
 }
 
-html, body { margin:0; padding:0; background:#f3efe6; }
+html, body { margin:0; padding:0; background:#f2f2f2; }
 #root { min-height:100vh; }
 
 /* standalone page: no host header, so the book fills the screen and sits centred */
