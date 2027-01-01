@@ -398,10 +398,10 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     var out = [];
     for(var i2=0;i2<PAGES.length;i2++){
       var p2 = PAGES[i2];
-      if(p2.k !== 'text'){ out.push({k:p2.k, html:p2.html}); continue; }
+      if(p2.k !== 'text' && p2.k !== 'toc'){ out.push({k:p2.k, html:p2.html}); continue; }
       probe.innerHTML = p2.html;
       var kids = [].slice.call(probe.children);
-      for(var k=0;k<kids.length;k++){ out.push({k:'blk', el:kids[k]}); }
+      for(var k=0;k<kids.length;k++){ out.push({k:'blk', el:kids[k], from:p2.k}); }
     }
     document.body.removeChild(probe);
 
@@ -422,8 +422,8 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     document.body.removeChild(meas);
 
     // 3. greedy pack
-    var pages = [], cur = [], y = 0, chPages = {};
-    function closePage(){ if(cur.length){ pages.push({k:'text', html:cur.join('')}); cur = []; y = 0; } }
+    var pages = [], cur = [], y = 0, chPages = {}, curKind = null;
+    function closePage(){ if(cur.length){ pages.push({k:'text', html:cur.join('')}); cur = []; y = 0; curKind = null; } }
     for(var n=0;n<out.length;n++){
       var o = out[n];
       if(o.k!=='blk'){
@@ -435,6 +435,8 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       var h = heights[n] || 0;
       var isOpen = /dw-open/.test(o.el.className || '');
       if(isOpen && cur.length){ closePage(); }
+      if(o.from === 'text' && curKind === 'toc'){ closePage(); }
+      curKind = o.from || curKind;
       if(h > H - 12 && (o.el.textContent||'').length > 120){
         var txt = o.el.textContent || '';
         var cutAt = Math.floor(txt.length * ((H - 14) / h));
