@@ -137,7 +137,7 @@ body { background: #f2f2f2; }
 .dw-tp-line { font-size: .84em; line-height: 1.6; color: #6f6455; max-width: 88%; }
 .dw-tp-auth { margin-top: auto; font-size: .95em; letter-spacing: .2em; text-transform: uppercase; }
 .dw-sheet--copy .dw-fitbox { font-size: 12.4px; }
-.dw-sheet--copy .dw-body { top: 46%; bottom: 18px; left: 26px; right: 26px; }
+.dw-sheet--copy .dw-body { top: auto; bottom: 18px; left: 26px; right: 26px; height: auto; }
 .dw-sheet--copy .dw-p { font-size: .92em; line-height: 1.62; color: #4a4136; margin-bottom: .55em; text-align: left; }
 .dw-ded { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 14%; text-align: center; }
 .dw-ded p { font-size: 1.12em; line-height: 1.7; font-style: italic; color: #4a4136; margin: 0 0 .6em; }
@@ -297,7 +297,18 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     var box = el.querySelector('.dw-fitbox'); var body = el.querySelector('.dw-flow');
     if(!box || !body) return;
     if(el.querySelector('.dw-partp')) return;
-    if(el.className && /dw-sheet--(cover|title|copy|ded)/.test(el.className)) return;
+    if(el.className && /dw-sheet--copy/.test(el.className)){
+      var cbx = el.querySelector('.dw-fitbox'), cfl = el.querySelector('.dw-flow');
+      var g = 0, sheetTop = el.getBoundingClientRect().top;
+      while(cbx && cfl && g < 30){
+        var overTop = cfl.getBoundingClientRect().top < sheetTop + 8;
+        if(cfl.scrollHeight <= cfl.clientHeight + 1 && !overTop) break;
+        cbx.style.fontSize = (parseFloat(getComputedStyle(cbx).fontSize) - 0.3) + 'px';
+        g++;
+      }
+      return;
+    }
+    if(el.className && /dw-sheet--(cover|title|ded)/.test(el.className)) return;
     box.style.lineHeight = '1.5';
     box.style.fontSize = '16px';
     var last = body.lastElementChild;
@@ -381,6 +392,8 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
   }
   var CHPAGE = {};
 
+  var PROBEHOST = document.querySelector('.dw-stage') || document.body;
+
   function repaginate(){
     var real = document.querySelector('.dw-sheet .dw-flow');
     if(!real) return false;
@@ -395,7 +408,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     }
     var probe = document.createElement('div');
     probe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;width:'+W+'px;font-size:16px;line-height:1.5;';
-    document.body.appendChild(probe);
+    PROBEHOST.appendChild(probe);
 
     var out = [];
     for(var i2=0;i2<PAGES.length;i2++){
@@ -411,13 +424,13 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
         } else { out.push({k:'blk', el:el0}); }
       }
     }
-    document.body.removeChild(probe);
+    PROBEHOST.removeChild(probe);
 
     // 2. measure each block height in one continuous flow
     var meas = document.createElement('div');
     meas.className='dw-flow';
     meas.style.cssText = 'position:absolute;left:-9999px;top:0;width:'+W+'px;height:auto;overflow:visible;font-size:16px;line-height:1.5;';
-    document.body.appendChild(meas);
+    PROBEHOST.appendChild(meas);
     var heights = [];
     var prevH = 0;
     for(var m=0;m<out.length;m++){
@@ -427,7 +440,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       heights.push(nowH - prevH);
       prevH = nowH;
     }
-    document.body.removeChild(meas);
+    PROBEHOST.removeChild(meas);
 
     // 3. greedy pack
     var pages = [], cur = [], y = 0, chPages = {};
@@ -454,7 +467,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     var chk = document.createElement('div');
     chk.className = 'dw-flow';
     chk.style.cssText = 'position:absolute;left:-9999px;top:0;width:'+W+'px;height:'+H+'px;overflow:hidden;font-size:16px;line-height:1.5;';
-    document.body.appendChild(chk);
+    PROBEHOST.appendChild(chk);
     for(var round=0; round<20; round++){
       var moved = false;
       for(var pi=0; pi<pages.length; pi++){
@@ -470,11 +483,33 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
           pages[pi+1].html = lastEl.outerHTML + pages[pi+1].html;
           moved = true; guard++;
         }
+        if(chk.scrollHeight > chk.clientHeight + 1){
+          var sg = 0;
+          while(chk.scrollHeight > chk.clientHeight + 1 && sg < 40 && chk.children.length){
+            var did = false, le = chk.lastElementChild;
+            var lmb = parseFloat(getComputedStyle(le).marginBottom) || 0;
+            if(lmb > 0){ le.style.marginBottom = Math.max(0, lmb - 2) + 'px'; did = true; }
+            if(!did){
+              for(var cz = 0; cz < chk.children.length; cz++){
+                var cc = chk.children[cz];
+                var cmt = parseFloat(getComputedStyle(cc).marginTop) || 0;
+                if(cmt > 0){ cc.style.marginTop = Math.max(0, cmt - 1) + 'px'; did = true; }
+              }
+            }
+            if(!did){
+              var tb = chk.querySelector('table');
+              if(tb){ tb.style.marginTop = '0px'; tb.style.marginBottom = '0px'; var tds = tb.querySelectorAll('th,td');
+                for(var tq = 0; tq < tds.length; tq++){ tds[tq].style.paddingTop = '0.18em'; tds[tq].style.paddingBottom = '0.18em'; } }
+              break;
+            }
+            sg++;
+          }
+        }
         pages[pi].html = chk.innerHTML;
       }
       if(!moved) break;
     }
-    document.body.removeChild(chk);
+    PROBEHOST.removeChild(chk);
     }
 
     // 3b. verify pass
@@ -502,7 +537,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       var probe2 = document.createElement('div');
       probe2.className = 'dw-flow';
       probe2.style.cssText = 'position:absolute;left:-9999px;top:0;width:'+W+'px;height:'+H+'px;overflow:hidden;font-size:16px;line-height:1.5;';
-      document.body.appendChild(probe2);
+      PROBEHOST.appendChild(probe2);
       probe2.innerHTML = headHtml + '<div class="dw-tocp"></div>';
       var wrap = probe2.querySelector('.dw-tocp');
       var fit = 0;
@@ -511,7 +546,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
         if(probe2.scrollHeight > probe2.clientHeight + 1){ wrap.lastElementChild.remove(); break; }
         fit++;
       }
-      document.body.removeChild(probe2);
+      PROBEHOST.removeChild(probe2);
       if(fit < 5) fit = 5;
       var npages = Math.ceil(rowsAll.length / fit);
       var base = Math.floor(rowsAll.length / npages);
@@ -530,7 +565,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
         var elx = document.createElement('div');
         elx.className = 'dw-flow';
         elx.style.cssText = 'position:absolute;left:-9999px;top:0;width:'+W+'px;height:'+H+'px;overflow:hidden;font-size:16px;line-height:1.5;';
-        document.body.appendChild(elx);
+        PROBEHOST.appendChild(elx);
         elx.innerHTML = newPages[tp].html;
         var moved = [];
         var guard2 = 0;
@@ -542,7 +577,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
           guard2++;
         }
         newPages[tp].html = elx.innerHTML;
-        document.body.removeChild(elx);
+        PROBEHOST.removeChild(elx);
         if(moved.length && newPages[tp+1]){
           newPages[tp+1].html = newPages[tp+1].html.replace('<div class="dw-tocp">', '<div class="dw-tocp">' + moved.join(''));
         }
