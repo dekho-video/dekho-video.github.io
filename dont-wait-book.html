@@ -303,7 +303,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       var H = body.clientHeight;
       var top = last.offsetTop;
       var free = H - top;
-      if(free > 0){ last.style.minHeight = Math.round(free) + 'px'; }
+      if(free > 16){ last.style.minHeight = Math.round(free - 14) + 'px'; }
     }
   }
 
@@ -435,6 +435,21 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       var h = heights[n] || 0;
       var isOpen = /dw-open/.test(o.el.className || '');
       if(isOpen && cur.length){ closePage(); }
+      if(h > H - 12 && /dw-p/.test(o.el.className || '')){
+        var txt = o.el.textContent || '';
+        var cutAt = Math.floor(txt.length * ((H - 14) / h));
+        var idx = txt.lastIndexOf('।', cutAt);
+        if(idx > 40){
+          var first = txt.slice(0, idx + 1);
+          var rest = txt.slice(idx + 1);
+          var e1 = o.el.cloneNode(false); e1.textContent = first;
+          var e2 = o.el.cloneNode(false); e2.textContent = rest;
+          cur.push(e1.outerHTML); y = H;
+          closePage();
+          cur.push(e2.outerHTML); y = h * (rest.length / Math.max(1, txt.length));
+          continue;
+        }
+      }
       if(y + h > H - 10 && cur.length){ closePage(); }
       cur.push(html); y += h;
     }
