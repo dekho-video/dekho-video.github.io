@@ -396,10 +396,10 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     probe.style.cssText = 'position:absolute;left:-9999px;top:0;width:'+W+'px;height:auto;overflow:visible;font-size:16px;line-height:1.5;';
     document.body.appendChild(probe);
     var out = [], cur = [];
-    function flush(){ if(cur.length){ out.push(cur.join('')); cur = []; } }
+    function flush(){ if(cur.length){ out.push({k:'text', html:cur.join('')}); cur = []; } }
     for(var i=0;i<PAGES.length;i++){
       var p = PAGES[i];
-      if(p.k !== 'text'){ flush(); PMAP[i] = out.length; out.push(p.html); continue; }
+      if(p.k !== 'text'){ flush(); PMAP[i] = out.length; out.push({k:p.k, html:p.html}); continue; }
       var tmp = document.createElement('div');
       tmp.innerHTML = p.html;
       var kids = [].slice.call(tmp.children);
@@ -418,15 +418,10 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     flush();
     document.body.removeChild(probe);
     if(!out.length) return false;
-    var NEW = [], num = 0, started = false;
-    for(var j=0;j<out.length;j++){
-      var isFront = (j < 1);
-      NEW.push({k: isFront?'front':'text', run:'', num: 0, html: out[j]});
-    }
-    var bodyStart = 0;
-    for(var j2=0;j2<NEW.length;j2++){
-      if(NEW[j2].k==='text'){ bodyStart = j2; break; }
-    }
+    var NEW = [], num = 0;
+    for(var j=0;j<out.length;j++){ NEW.push({k: out[j].k, run:'', num:0, html: out[j].html}); }
+    var bodyStart = NEW.length;
+    for(var j2=0;j2<NEW.length;j2++){ if(NEW[j2].k==='text'){ bodyStart = j2; break; } }
     for(var j3=bodyStart;j3<NEW.length;j3++){ num++; NEW[j3].num = num; }
     PAGES = NEW;
     PMAPNEW = PMAP;
