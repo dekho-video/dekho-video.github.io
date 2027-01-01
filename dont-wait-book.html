@@ -525,6 +525,28 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
         var body = '<div class="dw-tocp">' + chunk.join('') + '</div>';
         newPages.push({k:'toc', html: (pi2===0 ? headHtml : '') + body, num:0});
       }
+      // fit-check each TOC page and carry overflow rows forward
+      for(var tp=0; tp<newPages.length; tp++){
+        var elx = document.createElement('div');
+        elx.className = 'dw-flow';
+        elx.style.cssText = 'position:absolute;left:-9999px;top:0;width:'+W+'px;height:'+H+'px;overflow:hidden;font-size:16px;line-height:1.5;';
+        document.body.appendChild(elx);
+        elx.innerHTML = newPages[tp].html;
+        var moved = [];
+        var guard2 = 0;
+        while(elx.scrollHeight > elx.clientHeight + 1 && elx.querySelectorAll('.dw-tocrow').length > 1 && guard2 < 60){
+          var wp = elx.querySelector('.dw-tocp');
+          var lr = wp.lastElementChild;
+          wp.removeChild(lr);
+          moved.unshift(lr.outerHTML);
+          guard2++;
+        }
+        newPages[tp].html = elx.innerHTML;
+        document.body.removeChild(elx);
+        if(moved.length && newPages[tp+1]){
+          newPages[tp+1].html = newPages[tp+1].html.replace('<div class="dw-tocp">', '<div class="dw-tocp">' + moved.join(''));
+        }
+      }
       for(var xi=tocPages.length-1; xi>=0; xi--){ pages.splice(tocPages[xi], 1); }
       var ins = tocPages[0];
       pages.splice.apply(pages, [ins, 0].concat(newPages));
