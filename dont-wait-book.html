@@ -508,10 +508,13 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       document.body.removeChild(probe2);
       if(fit < 5) fit = 5;
       var npages = Math.ceil(rowsAll.length / fit);
-      var per = Math.ceil(rowsAll.length / npages);
-      var newPages = [];
+      var base = Math.floor(rowsAll.length / npages);
+      var rem = rowsAll.length % npages;
+      var newPages = [], cursor = 0;
       for(var pi2=0; pi2<npages; pi2++){
-        var chunk = rowsAll.slice(pi2*per, (pi2+1)*per);
+        var take = base + (pi2 < rem ? 1 : 0);
+        var chunk = rowsAll.slice(cursor, cursor + take);
+        cursor += take;
         if(!chunk.length) break;
         var body = '<div class="dw-tocp">' + chunk.join('') + '</div>';
         newPages.push({k:'toc', html: (pi2===0 ? headHtml : '') + body, num:0});
