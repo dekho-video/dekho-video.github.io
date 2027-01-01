@@ -632,7 +632,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
           if(!txt || txt.length < 40) break;
           var clone = first.cloneNode(true);
           chk2.appendChild(clone);
-          if(chk2.scrollHeight <= H - 16){
+          if(chk2.scrollHeight <= H - 26){
             pages[pi3].html = chk2.innerHTML;
             np.removeChild(first);
             nxt.html = np.innerHTML;
@@ -648,7 +648,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
             var e2 = first.cloneNode(false);
             e2.textContent = pre;
             chk2.appendChild(e2);
-            var fits = chk2.scrollHeight <= H - 16;
+            var fits = chk2.scrollHeight <= H - 26;
             chk2.removeChild(e2);
             if(fits) best = kk; else break;
           }
