@@ -300,13 +300,13 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     box.style.fontSize = '16px';
     var last = body.lastElementChild;
     if(last && last.className && /dw-box/.test(last.className)){
-      var H = body.clientHeight;
+      var H = body.clientHeight - 2;
       var top = last.offsetTop;
       var free = H - top;
       if(free > 34){
         var nat = last.offsetHeight || 0;
         var cap = nat + 110;
-        var want = free - 34;
+        var want = free - 44;
         last.style.minHeight = Math.round(Math.min(want, cap)) + 'px';
       }
     }
