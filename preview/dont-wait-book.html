@@ -644,6 +644,8 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
         if(PAGES[pi].k !== 'text') continue;
         var nxt = PAGES[pi+1];
         if(!nxt || nxt.k !== 'text') continue;
+        var after = PAGES[pi+2];
+        if(after && after.k !== 'text') continue;   // never pull from a page that closes a section
         for(var round=0; round<4; round++){
           showPage(pi);
           var f = document.querySelector('.dw-sheet .dw-flow');
