@@ -290,6 +290,8 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
   function fit(el){
     var box = el.querySelector('.dw-fitbox'); var body = el.querySelector('.dw-flow');
     if(!box || !body) return;
+    if(el.querySelector('.dw-partp')) return;
+    if(el.className && /dw-sheet--(cover|title|copy|ded)/.test(el.className)) return;
     var used = function(){
       var last = body.lastElementChild;
       if(!last) return 0;
