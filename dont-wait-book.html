@@ -450,7 +450,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
 
     if(pages.length < PAGES.length * 0.6) return false;
 
-    // 3b. verify pass: guarantee no clipping, whatever the estimates said
+    function verifyPass(){
     var chk = document.createElement('div');
     chk.className = 'dw-flow';
     chk.style.cssText = 'position:absolute;left:-9999px;top:0;width:'+W+'px;height:'+H+'px;overflow:hidden;font-size:16px;line-height:1.5;';
@@ -475,6 +475,10 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       if(!moved) break;
     }
     document.body.removeChild(chk);
+    }
+
+    // 3b. verify pass
+    verifyPass();
 
     // 3c. TOC pages: distribute rows evenly
     (function(){
@@ -525,6 +529,9 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       var ins = tocPages[0];
       pages.splice.apply(pages, [ins, 0].concat(newPages));
     })();
+
+    // 3d. verify again after TOC rebuild
+    verifyPass();
 
     // 4. number pages
     var num = 0, started = false;
