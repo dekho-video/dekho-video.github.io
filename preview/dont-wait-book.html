@@ -631,6 +631,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     // 3e. sentence-level fill on the real pages
     PAGES = pages;
     fillReal();
+    balanceEnds();
 
 
     // 3e. fill pass: pull the next page's first paragraph in, splitting at a sentence
@@ -702,6 +703,35 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
         }
       }
       showPage(keep);
+    }
+
+    // 3e2. balance a nearly empty page by pulling blocks back from the page before it
+    function balanceEnds(){
+      for(var pi=1; pi<PAGES.length; pi++){
+        if(PAGES[pi].k !== 'text') continue;
+        for(var r=0; r<6; r++){
+          showPage(pi);
+          var f = document.querySelector('.dw-sheet .dw-flow');
+          if(!f) break;
+          var l = f.lastElementChild;
+          if(!l) break;
+          if(f.clientHeight - (l.offsetTop + l.offsetHeight) < f.clientHeight * 0.35) break;
+          var prev = PAGES[pi-1];
+          if(!prev || prev.k !== 'text') break;
+          var np2 = document.createElement('div');
+          np2.innerHTML = prev.html;
+          if(np2.children.length < 2) break;
+          var moved = np2.lastElementChild;
+          var prevOld = prev.html, curOld = PAGES[pi].html;
+          np2.removeChild(moved);
+          prev.html = np2.innerHTML;
+          PAGES[pi].html = moved.outerHTML + curOld;
+          showPage(pi);
+          var f2 = document.querySelector('.dw-sheet .dw-flow');
+          if(f2.scrollHeight > f2.clientHeight + 1){ prev.html = prevOld; PAGES[pi].html = curOld; break; }
+        }
+      }
+      showPage(0);
     }
 
     // 3f. drop empty text pages left behind by the shift pass
