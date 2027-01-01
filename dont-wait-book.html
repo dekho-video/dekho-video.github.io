@@ -291,7 +291,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     var box = el.querySelector('.dw-fitbox'); var body = el.querySelector('.dw-flow');
     if(!box || !body) return;
     if(el.querySelector('.dw-partp')) return;
-    if(el.className && /dw-sheet--(cover|title|copy|ded)/.test(el.className)) return;
+
     var used = function(){
       var last = body.lastElementChild;
       if(!last) return 0;
@@ -301,7 +301,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     box.style.lineHeight = '1.5';
     var fs = 16; box.style.fontSize = '16px';
     var g = 0;
-    while(used() > H - 1 && fs > 11 && g < 40){ fs -= 0.25; box.style.fontSize = fs.toFixed(2) + 'px'; g++; }
+    while(used() > H - 1 && fs > 12 && g < 40){ fs -= 0.25; box.style.fontSize = fs.toFixed(2) + 'px'; g++; }
     var part = el.querySelector('.dw-partp');
     if(part){
       var pf = parseFloat(box.style.fontSize) || 16, pg = 0;
