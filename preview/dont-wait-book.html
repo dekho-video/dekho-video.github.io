@@ -632,6 +632,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     PAGES = pages;
     fillReal();
     balanceEnds();
+    balanceEnds();
 
 
     // 3e. fill pass: pull the next page's first paragraph in, splitting at a sentence
@@ -729,6 +730,11 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
           showPage(pi);
           var f2 = document.querySelector('.dw-sheet .dw-flow');
           if(f2.scrollHeight > f2.clientHeight + 1){ prev.html = prevOld; PAGES[pi].html = curOld; break; }
+          showPage(pi - 1);
+          var f3 = document.querySelector('.dw-sheet .dw-flow');
+          var pl = f3 ? f3.lastElementChild : null;
+          var prevFill = (f3 && pl) ? ((pl.offsetTop + pl.offsetHeight) / f3.clientHeight) : 1;
+          if(prevFill < 0.45){ prev.html = prevOld; PAGES[pi].html = curOld; break; }
         }
       }
       showPage(0);
