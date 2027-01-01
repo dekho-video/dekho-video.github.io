@@ -293,7 +293,7 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     var used = function(){
       var last = body.lastElementChild;
       if(!last) return 0;
-      return last.getBoundingClientRect().bottom - body.getBoundingClientRect().top;
+      return (last.getBoundingClientRect().bottom - body.getBoundingClientRect().top) / (window.__SC || 1);
     };
     var H = body.clientHeight;
     box.style.lineHeight = '1.5';
@@ -364,10 +364,12 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
     }
   });
   function scaleBook(){
+    window.__SC = 1;
     var k = Math.min(1, (window.innerWidth - 16) / 376, (window.innerHeight - 150) / 537);
     if(!(k > 0.2)) k = 1;
     book.style.transformOrigin = 'top center';
     book.style.transform = 'scale(' + k.toFixed(4) + ')';
+    window.__SC = k;
     book.style.marginBottom = (-(1 - k) * 537) + 'px';
   }
   scaleBook();
