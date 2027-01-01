@@ -318,6 +318,25 @@ var PAGES = [{"k": "cover", "run": "", "html": "<div class=\"dw-cover\"><div cla
       var free = H - top;
       if(free > 34){ var lmb2 = parseFloat(getComputedStyle(last).marginBottom) || 0; last.style.minHeight = Math.max(20, Math.round(free - lmb2 - 14)) + 'px'; }
     }
+    // spread whatever space is left into the gaps between blocks (gaps only, never type)
+    (function(){
+      var kk = [].slice.call(body.children);
+      if(kk.length === 2 && kk[1] && /dw-tocp/.test(kk[1].className || '')){ kk = [].slice.call(kk[1].children); }
+      if(kk.length < 2) return;
+      var H2 = body.clientHeight;
+      var lb = kk[kk.length - 1];
+      var fr = H2 - (lb.offsetTop + lb.offsetHeight);
+      if(fr < 15) return;
+      var gaps = kk.length - 1;
+      var per = Math.floor(fr / gaps) - 1;
+      if(per < 1) return;
+      for(var gi = 1; gi < kk.length; gi++){
+        var prev = kk[gi - 1];
+        var nb = parseFloat(getComputedStyle(prev).marginBottom) || 0;
+        var add = Math.min(per, nb * 2);
+        prev.style.marginBottom = Math.round(nb + add) + 'px';
+      }
+    })();
   }
 
   function render(){
